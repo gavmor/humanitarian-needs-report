@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>People needing aid in 2026, weighted by 2025 conflict deaths — distributions, not points</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #faf7f2; color: #1c1917;
+         font-family: Georgia, 'Times New Roman', serif; }
+  .page { max-width: 1020px; margin: 0 auto; padding: 28px 28px 40px; }
+  h1 { font-size: 29px; line-height: 1.2; margin: 0 0 8px; }
+  .lede { font-size: 16px; line-height: 1.5; color: #44403c; margin: 0 0 20px; max-width: 940px; }
+  .lede b { color: #1c1917; }
+  .map { margin-bottom: 20px; }
+  .map svg { display: block; margin: 0 auto; }
+  .legend { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 6px;
+            padding: 16px 18px; margin-bottom: 6px; }
+  .legend h2 { font-size: 15px; margin: 0 0 8px; text-transform: uppercase;
+               letter-spacing: 0.04em; }
+  .legend p { font-size: 13.5px; line-height: 1.5; margin: 0 0 10px; color: #44403c; }
+  .legend p b { color: #1c1917; }
+  .formula { font-size: 14px; background: #f5f5f4; border-radius: 4px;
+             padding: 8px 10px; margin: 0 0 12px; }
+  .ramp { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 0 0 12px; }
+  .ramp .bar { flex: 1; height: 12px; border-radius: 2px;
+    background: linear-gradient(to right, #dc2626, #b61f1f,
+      #901818, #6b1111, #450a0a); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  th { text-align: left; font-size: 11.5px; text-transform: uppercase;
+       letter-spacing: 0.03em; color: #78716c; border-bottom: 1px solid #e7e5e4;
+       padding: 4px 4px; }
+  td { padding: 5px 4px 1px; vertical-align: top; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th.num { text-align: right; }
+  td .rg { color: #78716c; font-size: 11.5px; }
+  tr.driver td { padding: 0 4px 6px; font-size: 12px; color: #78716c;
+                 border-bottom: 1px solid #f5f5f4; }
+  .sw { display: inline-block; width: 11px; height: 11px; border-radius: 2px;
+        margin-right: 6px; vertical-align: -1px; }
+  .notes { margin-top: 22px; border-top: 1px solid #d6d3d1; padding-top: 14px; }
+  .notes h2 { font-size: 15px; margin: 0 0 8px; text-transform: uppercase;
+              letter-spacing: 0.04em; }
+  .notes ol { margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.55; color: #44403c; }
+  .notes li { margin-bottom: 6px; }
+  .sources { margin-top: 16px; font-size: 13px; line-height: 1.55; color: #57534e; }
+  @page { size: Letter landscape; margin: 0.5in; }
+  @media print {
+    .map svg { width: 100%; height: auto; }
+  }
+  @media screen and (max-width: 900px) {
+    .map svg { width: 100%; height: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>People needing humanitarian aid in 2026, weighted by 2025 conflict deaths</h1>
+  <p class="lede">Fourteen crises, <b>180.9 million people</b> in need
+  (P10&ndash;P90 175.8&ndash;186.1M). Each box&rsquo;s area is the
+  <b>median</b> of its weighted area: people needing aid multiplied by a death multiplier.
+  The weighted total is <b>231.0M</b>
+  (P10&ndash;P90 209.3&ndash;245.6M).
+  A darker inner core marks the P10 area, a dashed frame the P90 area &mdash; the spread
+  between sources, drawn on the chart instead of averaged away. Colour is the INFORM
+  Severity Index. Sudan is by far the largest box; Ukraine carries the highest multiplier.</p>
+
+  <div class="map">
+    <svg width="880" height="600" viewBox="0 0 880 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Treemap of fourteen humanitarian crises"><defs><clipPath id="c0"><rect x="0.0" y="0.0" width="424.1" height="343.6"/></clipPath><clipPath id="c1"><rect x="0.0" y="343.6" width="213.6" height="256.4"/></clipPath><clipPath id="c2"><rect x="213.6" y="343.6" width="210.5" height="256.4"/></clipPath><clipPath id="c3"><rect x="424.1" y="0.0" width="178.0" height="287.5"/></clipPath><clipPath id="c4"><rect x="602.1" y="0.0" width="277.9" height="143.9"/></clipPath><clipPath id="c5"><rect x="602.1" y="143.9" width="277.9" height="143.6"/></clipPath><clipPath id="c6"><rect x="424.1" y="287.5" width="200.2" height="195.8"/></clipPath><clipPath id="c7"><rect x="424.1" y="483.3" width="200.2" height="116.7"/></clipPath><clipPath id="c8"><rect x="624.3" y="287.5" width="135.1" height="135.4"/></clipPath><clipPath id="c9"><rect x="759.4" y="287.5" width="120.6" height="135.4"/></clipPath><clipPath id="c10"><rect x="624.3" y="422.9" width="147.3" height="103.6"/></clipPath><clipPath id="c11"><rect x="624.3" y="526.6" width="147.3" height="73.4"/></clipPath><clipPath id="c12"><rect x="771.6" y="422.9" width="108.4" height="90.8"/></clipPath><clipPath id="c13"><rect x="771.6" y="513.7" width="108.4" height="86.3"/></clipPath></defs><rect x="-16.7" y="-13.5" width="457.5" height="370.6" fill="none" stroke="#a8a29e" stroke-width="1" stroke-dasharray="4 3"/><rect x="0.0" y="0.0" width="424.1" height="343.6" fill="#6b1111" stroke="#ffffff" stroke-width="2"/><rect x="38.9" y="31.5" width="346.4" height="280.6" fill="#420b0b" opacity="0.85"/><g clip-path="url(#c0)" font-family="Georgia, 'Times New Roman', serif"><text x="8.0" y="24.0" font-size="16" font-weight="700" fill="#ffffff">Sudan</text><text x="8.0" y="40.5" font-size="12.5" fill="#ffffff">33.5M in need · severity 9.5</text><text x="8.0" y="56.0" font-size="11.5" fill="#fde8e8">×1.91 · 71,334 deaths in 2025</text></g><rect x="-10.8" y="330.7" width="235.2" height="282.3" fill="none" stroke="#a8a29e" stroke-width="1" stroke-dasharray="4 3"/><rect x="0.0" y="343.6" width="213.6" height="256.4" fill="#891717" stroke="#ffffff" stroke-width="2"/><rect x="3.7" y="348.0" width="206.3" height="247.6" fill="#550e0e" opacity="0.85"/><g clip-path="url(#c1)" font-family="Georgia, 'Times New Roman', serif"><text x="8.0" y="367.6" font-size="16" font-weight="700" fill="#ffffff">Ukraine</text><text x="8.0" y="384.1" font-size="12.5" fill="#ffffff">10.8M in need · severity 9.1</text><text x="8.0" y="399.6" font-size="11.5" fill="#fde8e8">×2.19 · 93,254 deaths in 2025</text></g><rect x="213.6" y="343.6" width="210.5" height="256.4" fill="#7a1414" stroke="#ffffff" stroke-width="2"/><rect x="224.0" y="356.2" width="189.8" height="231.2" fill="#4c0c0c" opacity="0.85"/><g clip-path="url(#c2)" font-family="Georgia, 'Times New Roman', serif"><text x="221.6" y="367.6" font-size="16" font-weight="700" fill="#ffffff">Yemen</text><text x="221.6" y="384.1" font-size="12.5" fill="#ffffff">22.8M in need · severity 9.3</text><text x="221.6" y="399.6" font-size="11.5" fill="#fde8e8">×1.02 · 1,716 deaths in 2025</text></g><rect x="424.1" y="0.0" width="178.0" height="287.5" fill="#811515" stroke="#ffffff" stroke-width="2"/><g clip-path="url(#c3)" font-family="Georgia, 'Times New Roman', serif"><text x="432.1" y="24.0" font-size="16" font-weight="700" fill="#ffffff">Afghanistan</text><text x="432.1" y="40.5" font-size="12.5" fill="#ffffff">22.0M in need</text><text x="432.1" y="56.0" font-size="11.5" fill="#fde8e8">×1.00 · 332 deaths in 2025</text></g><rect x="574.7" y="-14.2" width="332.6" height="172.2" fill="none" stroke="#a8a29e" stroke-width="1" stroke-dasharray="4 3"/><rect x="602.1" y="0.0" width="277.9" height="143.9" fill="#811515" stroke="#ffffff" stroke-width="2"/><rect x="606.5" y="2.3" width="269.1" height="139.3" fill="#500d0d" opacity="0.85"/><g clip-path="url(#c4)" font-family="Georgia, 'Times New Roman', serif"><text x="610.1" y="24.0" font-size="16" font-weight="700" fill="#ffffff">DR Congo</text><text x="610.1" y="40.5" font-size="12.5" fill="#ffffff">15.1M in need · severity 9.2</text><text x="610.1" y="56.0" font-size="11.5" fill="#fde8e8">×1.12 · 9,365 deaths in 2025</text></g><rect x="602.1" y="143.9" width="277.9" height="143.6" fill="#981919" stroke="#ffffff" stroke-width="2"/><g clip-path="url(#c5)" font-family="Georgia, 'Times New Roman', serif"><text x="610.1" y="167.9" font-size="16" font-weight="700" fill="#ffffff">Syria</text><text x="610.1" y="184.4" font-size="12.5" fill="#ffffff">16.5M in need · severity 8.9</text><text x="610.1" y="199.9" font-size="11.5" fill="#fde8e8">×1.04 · 3,450 deaths in 2025</text></g><rect x="411.2" y="274.9" width="225.9" height="220.9" fill="none" stroke="#a8a29e" stroke-width="1" stroke-dasharray="4 3"/><rect x="424.1" y="287.5" width="200.2" height="195.8" fill="#6b1111" stroke="#ffffff" stroke-width="2"/><rect x="426.1" y="289.5" width="196.1" height="191.8" fill="#420b0b" opacity="0.85"/><g clip-path="url(#c6)" font-family="Georgia, 'Times New Roman', serif"><text x="432.1" y="311.5" font-size="16" font-weight="700" fill="#ffffff">Myanmar</text><text x="432.1" y="328.0" font-size="12.5" fill="#ffffff">16.3M in need · severity 9.5</text><text x="432.1" y="343.5" font-size="11.5" fill="#fde8e8">×1.03 · 2,171 deaths in 2025</text></g><rect x="420.7" y="481.3" width="207.0" height="120.7" fill="none" stroke="#a8a29e" stroke-width="1" stroke-dasharray="4 3"/><rect x="424.1" y="483.3" width="200.2" height="116.7" fill="#6b1111" stroke="#ffffff" stroke-width="2"/><g clip-path="url(#c7)" font-family="Georgia, 'Times New Roman', serif"><text x="432.1" y="507.3" font-size="16" font-weight="700" fill="#ffffff">South Sudan</text><text x="432.1" y="523.8" font-size="12.5" fill="#ffffff">10.0M in need · severity 9.5</text><text x="432.1" y="539.3" font-size="11.5" fill="#fde8e8">×1.01 · 660 deaths in 2025</text></g><rect x="624.3" y="287.5" width="135.1" height="135.4" fill="#b61f1f" stroke="#ffffff" stroke-width="2"/><g clip-path="url(#c8)" font-family="Georgia, 'Times New Roman', serif"><text x="632.3" y="309.5" font-size="14" font-weight="700" fill="#ffffff">Venezuela</text><text x="632.3" y="326.0" font-size="12.5" fill="#ffffff">7.9M in need</text><text x="632.3" y="341.5" font-size="11.5" fill="#fde8e8">×1.00 · 2 deaths</text></g><rect x="754.6" y="282.1" width="130.1" height="146.1" fill="none" stroke="#a8a29e" stroke-width="1" stroke-dasharray="4 3"/><rect x="759.4" y="287.5" width="120.6" height="135.4" fill="#b61f1f" stroke="#ffffff" stroke-width="2"/><g clip-path="url(#c9)" font-family="Georgia, 'Times New Roman', serif"><text x="767.4" y="309.5" font-size="14" font-weight="700" fill="#ffffff">Colombia</text><text x="767.4" y="326.0" font-size="12.5" fill="#ffffff">7.0M in need</text><text x="767.4" y="341.5" font-size="11.5" fill="#fde8e8">×1.01</text><text x="767.4" y="357.0" font-size="11.5" fill="#fde8e8">987</text></g><rect x="624.3" y="422.9" width="147.3" height="103.6" fill="#981919" stroke="#ffffff" stroke-width="2"/><g clip-path="url(#c10)" font-family="Georgia, 'Times New Roman', serif"><text x="632.3" y="444.9" font-size="14" font-weight="700" fill="#ffffff">Haiti</text><text x="632.3" y="461.4" font-size="12.5" fill="#ffffff">6.4M in need</text><text x="632.3" y="476.9" font-size="11.5" fill="#fde8e8">×1.03 · 2,312 deaths</text></g><rect x="624.3" y="526.6" width="147.3" height="73.4" fill="#be2020" stroke="#ffffff" stroke-width="2"/><g clip-path="url(#c11)" font-family="Georgia, 'Times New Roman', serif"><text x="632.3" y="548.6" font-size="14" font-weight="700" fill="#ffffff">Burkina Faso</text><text x="632.3" y="565.1" font-size="12.5" fill="#ffffff">4.4M in need</text><text x="632.3" y="580.6" font-size="11.5" fill="#fde8e8">×1.06 · 4,502 deaths</text></g><rect x="771.6" y="422.9" width="108.4" height="90.8" fill="#be2020" stroke="#ffffff" stroke-width="2"/><g clip-path="url(#c12)" font-family="Georgia, 'Times New Roman', serif"><text x="779.6" y="442.9" font-size="12" font-weight="700" fill="#ffffff">Gaza &amp; OPT</text><text x="779.6" y="459.4" font-size="12.5" fill="#ffffff">3.6M in need</text><text x="779.6" y="474.9" font-size="11.5" fill="#fde8e8">×1.18</text><text x="779.6" y="490.4" font-size="11.5" fill="#fde8e8">14,170</text></g><rect x="768.4" y="511.2" width="114.7" height="91.3" fill="none" stroke="#a8a29e" stroke-width="1" stroke-dasharray="4 3"/><rect x="771.6" y="513.7" width="108.4" height="86.3" fill="#be2020" stroke="#ffffff" stroke-width="2"/><g clip-path="url(#c13)" font-family="Georgia, 'Times New Roman', serif"><text x="779.6" y="533.7" font-size="12" font-weight="700" fill="#ffffff">Chad</text><text x="779.6" y="550.2" font-size="12.5" fill="#ffffff">4.0M in need</text><text x="779.6" y="565.7" font-size="11.5" fill="#fde8e8">×1.00</text><text x="779.6" y="581.2" font-size="11.5" fill="#fde8e8">174</text></g></svg>
+  </div>
+
+  <aside class="legend">
+    <h2>How to read it</h2>
+    <p><b>Area</b> &mdash; median weighted area. <b>Inner core</b> &mdash; P10 area.
+    <b>Dashed frame</b> &mdash; P90 area. <b>Colour</b> &mdash; INFORM Severity Index
+    (ACAPS, September 2026), 0&ndash;10. Every figure below is a median, with its P10&ndash;P90
+    interval in grey.</p>
+    <p class="formula">Weighted area = need &times; (1 + deaths &divide; 78,350)<br>
+    78,350 is Ukraine&rsquo;s 2025 toll as counted by ACLED &mdash; the normaliser from v1,
+    kept so the multipliers stay comparable. It is no longer a 1.00&ndash;2.00 scale:
+    Ukraine&rsquo;s median multiplier is 2.19.</p>
+    <div class="ramp"><span>8.0</span><span class="bar"></span><span>10.0</span>
+    <span>&larr; INFORM Severity (all fourteen crises score 8.4&ndash;9.5, i.e. Very High)</span></div>
+    <table>
+      <tr><th>Crisis</th><th class="num">In need</th><th class="num">Deaths 2025</th>
+      <th class="num">&times;</th><th class="num">Weighted</th><th class="num">Sev.</th></tr>
+      <tr><td><span class="sw" style="background:#6b1111"></span>Sudan</td><td class="num">33.5M <span class="rg">(30.1–34.1)</span></td><td class="num">71,334 <span class="rg">(26,074–91,858)</span></td><td class="num">1.9 <span class="rg">(1.3–2.2)</span></td><td class="num">62.9M <span class="rg">(42.0–73.2)</span></td><td class="num">9.5</td></tr><tr class="driver"><td colspan="6">Army–RSF war; famine risk</td></tr><tr><td><span class="sw" style="background:#891717"></span>Ukraine</td><td class="num">10.8M <span class="rg">(10.8–10.8)</span></td><td class="num">93,254 <span class="rg">(81,684–129,558)</span></td><td class="num">2.2 <span class="rg">(2.0–2.6)</span></td><td class="num">23.6M <span class="rg">(22.1–28.7)</span></td><td class="num">9.1</td></tr><tr class="driver"><td colspan="6">Full-scale invasion; deadliest war by combat deaths</td></tr><tr><td><span class="sw" style="background:#7a1414"></span>Yemen</td><td class="num">22.8M <span class="rg">(18.6–23.6)</span></td><td class="num">1,716 <span class="rg">(1,056–2,055)</span></td><td class="num">1.0 <span class="rg">(1.0–1.0)</span></td><td class="num">23.3M <span class="rg">(18.9–24.1)</span></td><td class="num">9.3</td></tr><tr class="driver"><td colspan="6">Civil war; Houthi escalation</td></tr><tr><td><span class="sw" style="background:#811515"></span>Afghanistan</td><td class="num">22.0M <span class="rg">(22.0–22.0)</span></td><td class="num">332 <span class="rg">(332–332)</span></td><td class="num">1.0 <span class="rg">(1.0–1.0)</span></td><td class="num">22.1M <span class="rg">(22.1–22.1)</span></td><td class="num">9.2</td></tr><tr class="driver"><td colspan="6">Chronic conflict and economic crisis</td></tr><tr><td><span class="sw" style="background:#811515"></span>DR Congo</td><td class="num">15.1M <span class="rg">(14.6–18.6)</span></td><td class="num">9,365 <span class="rg">(7,932–29,396)</span></td><td class="num">1.1 <span class="rg">(1.1–1.4)</span></td><td class="num">17.3M <span class="rg">(16.2–24.7)</span></td><td class="num">9.2</td></tr><tr class="driver"><td colspan="6">M23 rebellion in the east; Ebola outbreak</td></tr><tr><td><span class="sw" style="background:#981919"></span>Syria</td><td class="num">16.5M <span class="rg">(16.5–16.5)</span></td><td class="num">3,450 <span class="rg">(3,148–3,758)</span></td><td class="num">1.0 <span class="rg">(1.0–1.1)</span></td><td class="num">17.2M <span class="rg">(17.2–17.3)</span></td><td class="num">8.9</td></tr><tr class="driver"><td colspan="6">Protracted war and recovery</td></tr><tr><td><span class="sw" style="background:#6b1111"></span>Myanmar</td><td class="num">16.3M <span class="rg">(15.8–20.0)</span></td><td class="num">2,171 <span class="rg">(1,750–6,207)</span></td><td class="num">1.0 <span class="rg">(1.0–1.1)</span></td><td class="num">16.9M <span class="rg">(16.2–21.6)</span></td><td class="num">9.5</td></tr><tr class="driver"><td colspan="6">Civil war and earthquake</td></tr><tr><td><span class="sw" style="background:#6b1111"></span>South Sudan</td><td class="num">10.0M <span class="rg">(9.9–10.7)</span></td><td class="num">660 <span class="rg">(621–823)</span></td><td class="num">1.0 <span class="rg">(1.0–1.0)</span></td><td class="num">10.1M <span class="rg">(10.0–10.8)</span></td><td class="num">9.5</td></tr><tr class="driver"><td colspan="6">Spillover from Sudan’s war, flooding, hunger</td></tr><tr><td><span class="sw" style="background:#b61f1f"></span>Venezuela</td><td class="num">7.9M <span class="rg">(7.9–7.9)</span></td><td class="num">2 <span class="rg">(2–2)</span></td><td class="num">1.0 <span class="rg">(1.0–1.0)</span></td><td class="num">7.9M <span class="rg">(7.9–7.9)</span></td><td class="num">8.5</td></tr><tr class="driver"><td colspan="6">Economic collapse; displacement</td></tr><tr><td><span class="sw" style="background:#b61f1f"></span>Colombia</td><td class="num">7.0M <span class="rg">(6.8–8.1)</span></td><td class="num">987 <span class="rg">(818–1,194)</span></td><td class="num">1.0 <span class="rg">(1.0–1.0)</span></td><td class="num">7.0M <span class="rg">(6.9–8.2)</span></td><td class="num">8.5</td></tr><tr class="driver"><td colspan="6">Armed conflict; displacement</td></tr><tr><td><span class="sw" style="background:#981919"></span>Haiti</td><td class="num">6.4M <span class="rg">(6.4–6.4)</span></td><td class="num">2,312 <span class="rg">(2,105–3,694)</span></td><td class="num">1.0 <span class="rg">(1.0–1.1)</span></td><td class="num">6.6M <span class="rg">(6.6–6.7)</span></td><td class="num">8.9</td></tr><tr class="driver"><td colspan="6">Gang violence</td></tr><tr><td><span class="sw" style="background:#be2020"></span>Burkina Faso</td><td class="num">4.4M <span class="rg">(4.4–4.5)</span></td><td class="num">4,502 <span class="rg">(4,277–6,257)</span></td><td class="num">1.1 <span class="rg">(1.1–1.1)</span></td><td class="num">4.7M <span class="rg">(4.6–4.8)</span></td><td class="num">8.4</td></tr><tr class="driver"><td colspan="6">Jihadist insurgency; displacement</td></tr><tr><td><span class="sw" style="background:#be2020"></span>Gaza &amp; OPT</td><td class="num">3.6M <span class="rg">(3.6–3.6)</span></td><td class="num">14,170 <span class="rg">(13,661–17,334)</span></td><td class="num">1.2 <span class="rg">(1.2–1.2)</span></td><td class="num">4.2M <span class="rg">(4.2–4.4)</span></td><td class="num">8.4</td></tr><tr class="driver"><td colspan="6">War; famine conditions</td></tr><tr><td><span class="sw" style="background:#be2020"></span>Chad</td><td class="num">4.0M <span class="rg">(4.0–4.5)</span></td><td class="num">174 <span class="rg">(150–190)</span></td><td class="num">1.0 <span class="rg">(1.0–1.0)</span></td><td class="num">4.0M <span class="rg">(4.0–4.5)</span></td><td class="num">8.4</td></tr><tr class="driver"><td colspan="6">Refugee influx from Sudan; Sahel crisis</td></tr>
+    </table>
+  </aside>
+
+  <div class="notes">
+    <h2>What this chart does not show</h2>
+    <ol>
+      <li><b>These are distributions, not counts.</b> Each crisis&rsquo;s deaths and need were
+      fitted as metalog distributions from the spread across sources (UCDP low/best/high
+      as P10/P50/P90, widened with the cross-source minimum and maximum as P5/P95), then
+      sampled 10,000 times. The chart shows medians with P10&ndash;P90. The fits are
+      smoothed three-term metalogs: fitted quantiles deviate from the stated source
+      points at the tails &mdash; most visibly Myanmar, whose fitted P90 deaths (6,207)
+      sit between UCDP&rsquo;s high (3,322) and the IISS figure (16,927).</li>
+      <li><b>Myanmar&rsquo;s toll is the widest spread on the chart: 2,317 to 16,927 deaths.</b>
+      UCDP counts 2,317; ACLED counts 15,468 and IISS 16,927. The median sits on
+      UCDP&rsquo;s count, the ACLED/IISS figures in the upper tail. Consequence: Myanmar&rsquo;s
+      median weighted area (16.9M) is <i>below</i> the v1 figure (19.4M) &mdash; not
+      because Myanmar improved, but because v1 used ACLED&rsquo;s toll alone and v2&rsquo;s
+      median uses UCDP&rsquo;s.</li>
+      <li><b>Sudan&rsquo;s toll runs 18,447 to 90,837.</b> ACLED counts 18,447; UCDP&rsquo;s
+      organised-violence total is 75,174 (low 20,890, high 90,837), of which 62,775
+      are one-sided killings of civilians &mdash; the figure Our World in Data reports.
+      The fitted median is 71,334 deaths.</li>
+      <li><b>Gaza&rsquo;s death figure and need figure cover different ground.</b> The deaths
+      cover the whole Israel&ndash;Palestine conflict (Gaza, the West Bank and Israel); the
+      3.6M in need covers Gaza and the occupied Palestinian territories only. UCDP
+      counts Gaza&rsquo;s deaths under Israel (14,563 in dataset v26.1; an earlier version
+      read 14,525).</li>
+      <li><b>Venezuela&rsquo;s multiplier is ~1.00 by construction, not by peace.</b> UCDP counts
+      2 organised-conflict deaths in Venezuela in 2025. Criminal homicide runs
+      ~6,884 a year (US State Department OSAC, 2024 data) &mdash; a different phenomenon,
+      not counted here and not in the fit.</li>
+      <li><b>The 1&ndash;2 weighting is a display choice, not a severity score.</b> Keeping
+      v1&rsquo;s denominator (78,350) means Ukraine&rsquo;s median multiplier is 2.19 and its
+      P90 is 2.65. A different denominator would rescale every box.</li>
+      <li><b>Need is also a range where agencies disagree.</b> Myanmar 16&ndash;20M, Yemen
+      18.6&ndash;23.1M, DR Congo 14.9&ndash;18.5M, Sudan 30&ndash;33.7M, Chad 4.0&ndash;4.5M, Colombia
+      6.9&ndash;8.1M, Burkina Faso 4.4&ndash;4.5M, South Sudan 9.9&ndash;10.7M. The other six
+      crises have single published figures, treated as points &mdash; no spread was invented.</li>
+      <li><b>Need and deaths are correlated in the simulation (rho&nbsp;=&nbsp;0.5).</b> No
+      source estimates that correlation; 0.5 is a judgement call. Totals are medians
+      of the joint totals across crises, not sums of the per-crisis medians (the boxes
+      sum to 228.0M at their medians; the joint weighted total&rsquo;s median is 231.0M).</li>
+      <li><b>Different years.</b> The need figures are for 2026; the deaths cover 2025 only.</li>
+      <li><b>Severity is one current scale.</b> INFORM Severity Index, ACAPS September 2026
+      release, 0&ndash;10. Gaza uses the Palestine country roll-up (8.4); the Gaza-specific
+      September score could not be isolated from the ACAPS archive.</li>
+      <li><b>Funding is thin almost everywhere.</b> As of about 1 December 2026, OCHA&rsquo;s
+      Financial Tracking Service has Venezuela 60.8% funded, Palestine 49.5%, Chad 49.0%,
+      Colombia 47.2%, Haiti 38.8%, South Sudan 35.7% and Burkina Faso 31.7% of requirements.</li>
+    </ol>
+    <p class="sources"><b>Sources.</b> People in need: OCHA Global Humanitarian Overview 2026
+    and country Humanitarian Needs and Response Plans / Humanitarian Programme Cycle data,
+    via Concern Worldwide&rsquo;s 2026 ranking. 2025 conflict deaths: UCDP Country-Year Dataset
+    on Organized Violence v26.1 (low/best/high per country), ACLED, IISS Armed Conflict
+    Survey 2025, UN-verified counts (BINUH for Haiti). Severity: ACAPS INFORM Severity
+    Index, September 2026. Method: per-crisis metalog distributions fitted from the source
+    spread and sampled 10,000 times with the sipkit kernel (branch <i>metalog-fit</i>,
+    HDR PRNG seed 1956, Gaussian copula rho 0.5); full data and fitted numbers in
+    <i>data-v2.csv</i>, <i>mc-spec-v2.json</i> and <i>weighted-v2.json</i>.
+    Built 3 December 2026. Supersedes the 2 December v1 chart.</p>
+  </div>
+</div>
+</body>
+</html>

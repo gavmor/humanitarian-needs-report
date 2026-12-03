@@ -1,0 +1,397 @@
+#!/usr/bin/env python3
+"""Build the humanitarian-needs treemap v2 as a self-contained HTML file.
+
+v2 spec (methodology-v2.md, mc-spec-notes.md):
+- 14 crises (v1's ten + Chad, Venezuela, Colombia, Burkina Faso).
+- Every crisis's deaths and need are FITTED DISTRIBUTIONS (sipkit metalogs,
+  branch metalog-fit, 10,000 HDR trials, seed 1956, Gaussian copula rho=0.5),
+  not single numbers. Numbers come from weighted-v2.json (Monte Carlo output);
+  this script reads that file so the chart and the simulation cannot drift.
+- Box area = MEDIAN weighted area. Weighted = need x (1 + deaths / 78,350),
+  the v1 formula and denominator, kept for comparability. Consequence: the
+  multiplier is no longer capped at 2.00 (Ukraine's median is 2.19).
+- Each box carries an inner core at P10 area and an outer dashed frame at P90
+  area, same centre. Crises with no spread (Venezuela, Afghanistan) have no
+  visible frame — that is the honest picture, not a bug.
+- Colour = INFORM Severity Index (ACAPS, Sept 2026), a single numeric 0-10
+  scale, rendered as a red ramp. Scores are stated on the box where they fit
+  and in the legend table.
+- All need figures are OCHA-family (GHO 2026 / HNRPs / HPC); the v1 blue
+  outline distinction no longer applies and is dropped.
+"""
+import html
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+
+WEIGHTED = json.load(open(HERE / "weighted-v2.json"))
+BY_NAME = {c["name"]: c for c in WEIGHTED["crises"]}
+TOTALS = WEIGHTED["totals"]
+
+# name, INFORM Severity (ACAPS Sept 2026), driver
+META = {
+    "Sudan":       (9.5, "Army\u2013RSF war; famine risk"),
+    "Yemen":       (9.3, "Civil war; Houthi escalation"),
+    "Afghanistan": (9.2, "Chronic conflict and economic crisis"),
+    "Syria":       (8.9, "Protracted war and recovery"),
+    "Myanmar":     (9.5, "Civil war and earthquake"),
+    "DR Congo":    (9.2, "M23 rebellion in the east; Ebola outbreak"),
+    "Ukraine":     (9.1, "Full-scale invasion; deadliest war by combat deaths"),
+    "South Sudan": (9.5, "Spillover from Sudan\u2019s war, flooding, hunger"),
+    "Haiti":       (8.9, "Gang violence"),
+    "Gaza & OPT":  (8.4, "War; famine conditions"),
+    "Chad":        (8.4, "Refugee influx from Sudan; Sahel crisis"),
+    "Venezuela":   (8.5, "Economic collapse; displacement"),
+    "Colombia":    (8.5, "Armed conflict; displacement"),
+    "Burkina Faso": (8.4, "Jihadist insurgency; displacement"),
+}
+
+W, H = 880, 600
+
+
+def sev_color(score):
+    """Red ramp: 8.0 -> #dc2626, 10.0 -> #450a0a. All 14 scores lie 8.4-9.5."""
+    t = min(1.0, max(0.0, (score - 8.0) / 2.0))
+    lo = (0xDC, 0x26, 0x26)
+    hi = (0x45, 0x0A, 0x0A)
+    rgb = tuple(round(lo[i] + (hi[i] - lo[i]) * t) for i in range(3))
+    return "#%02x%02x%02x" % rgb
+
+
+def darken(hexcol, f=0.62):
+    r, g, b = (int(hexcol[i:i + 2], 16) for i in (1, 3, 5))
+    return "#%02x%02x%02x" % (round(r * f), round(g * f), round(b * f))
+
+
+def fmt_int(n):
+    return f"{n:,.0f}"
+
+
+def squarify(items, x, y, w, h):
+    """Recursive bisection treemap (v1's layout, proven on this data)."""
+    total = sum(v for _, v in items)
+    scale = (w * h) / total
+    items = [(k, v * scale) for k, v in items]
+    rects = {}
+    _bisect(items, x, y, w, h, rects)
+    return rects
+
+
+def _bisect(items, x, y, w, h, rects):
+    if not items:
+        return
+    if len(items) == 1:
+        rects[items[0][0]] = (x, y, w, h)
+        return
+    total = sum(v for _, v in items)
+    half = total / 2.0
+    cum, cut = 0.0, 1
+    for i, (_, v) in enumerate(items):
+        cum += v
+        if abs(cum - half) <= abs(cum - v - half):
+            cut = i + 1
+        else:
+            break
+    cut = max(1, min(cut, len(items) - 1))
+    a, b = items[:cut], items[cut:]
+    sa = sum(v for _, v in a)
+    if w >= h:
+        wa = w * sa / total
+        _bisect(a, x, y, wa, h, rects)
+        _bisect(b, x + wa, y, w - wa, h, rects)
+    else:
+        ha = h * sa / total
+        _bisect(a, x, y, w, ha, rects)
+        _bisect(b, x, y + ha, w, h - ha, rects)
+
+
+def build():
+    rows = []
+    for name, (sev, driver) in META.items():
+        c = BY_NAME[name]
+        rows.append({
+            "name": name, "sev": sev, "driver": driver,
+            "need": c["need"], "deaths": c["deaths"],
+            "mult": c["multiplier"], "weighted": c["weighted"],
+        })
+    order = sorted(rows, key=lambda r: -r["weighted"]["p50"])
+    rects = squarify([(r["name"], r["weighted"]["p50"]) for r in order], 0, 0, W, H)
+    need_tot, wtd_tot = TOTALS["need"], TOTALS["weighted"]
+
+    def wrap(text, fs, bold, maxw):
+        cw = fs * (0.60 if bold else 0.52)
+        words, lines, cur = text.split(" "), [], ""
+        for wd in words:
+            trial = f"{cur} {wd}".strip()
+            if len(trial) * cw <= maxw or not cur:
+                cur = trial
+            else:
+                lines.append(cur)
+                cur = wd
+        if cur:
+            lines.append(cur)
+        return lines
+
+    svg = []
+    svg.append(f'<svg width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
+               f'xmlns="http://www.w3.org/2000/svg" role="img" '
+               f'aria-label="Treemap of fourteen humanitarian crises">')
+    svg.append('<defs>' + "".join(
+        f'<clipPath id="c{i}"><rect x="{rects[r["name"]][0]:.1f}" y="{rects[r["name"]][1]:.1f}" '
+        f'width="{rects[r["name"]][2]:.1f}" height="{rects[r["name"]][3]:.1f}"/></clipPath>'
+        for i, r in enumerate(order)) + '</defs>')
+    for i, r in enumerate(order):
+        x, y, w, h = rects[r["name"]]
+        fill = sev_color(r["sev"])
+        med, p10, p90 = r["weighted"]["p50"], r["weighted"]["p10"], r["weighted"]["p90"]
+        # outer frame at P90 area, same centre (dashed: it is an interval, not a box)
+        s90 = (p90 / med) ** 0.5
+        fw, fh = w * s90, h * s90
+        fx, fy = x + (w - fw) / 2, y + (h - fh) / 2
+        if s90 > 1.02:
+            svg.append(f'<rect x="{fx:.1f}" y="{fy:.1f}" width="{fw:.1f}" height="{fh:.1f}" '
+                       f'fill="none" stroke="#a8a29e" stroke-width="1" stroke-dasharray="4 3"/>')
+        svg.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" '
+                   f'fill="{fill}" stroke="#ffffff" stroke-width="2"/>')
+        # inner core at P10 area, same centre
+        s10 = (p10 / med) ** 0.5
+        cw, ch = w * s10, h * s10
+        cx, cy = x + (w - cw) / 2, y + (h - ch) / 2
+        if s10 < 0.98:
+            # no stroke: a white edge here would strike through any label line
+            # the core boundary crosses (e.g. Sudan's need line)
+            svg.append(f'<rect x="{cx:.1f}" y="{cy:.1f}" width="{cw:.1f}" height="{ch:.1f}" '
+                       f'fill="{darken(fill)}" opacity="0.85"/>')
+        # labels, wrapped to the box and clipped to it
+        pad = 8
+        maxw = w - 2 * pad
+        avail_h = h - 2 * pad
+        name_fs = 16 if w >= 170 else (14 if w >= 120 else 12)
+        cands = []
+        for ln in wrap(r["name"], name_fs, True, maxw):
+            cands.append((ln, name_fs, True, "#ffffff"))
+        need_line = f'{r["need"]["p50"]:.1f}M in need'
+        sev_line = f'severity {r["sev"]:.1f}'
+        joined = f'{need_line} \u00b7 {sev_line}'
+        if len(joined) * 12.5 * 0.52 <= maxw:
+            cands.append((joined, 12.5, False, "#ffffff"))
+        else:
+            cands.append((need_line, 12.5, False, "#ffffff"))
+        det_full = (f'\u00d7{r["mult"]["p50"]:.2f} \u00b7 '
+                    f'{fmt_int(r["deaths"]["p50"])} deaths in 2025')
+        det_mid = (f'\u00d7{r["mult"]["p50"]:.2f} \u00b7 '
+                   f'{fmt_int(r["deaths"]["p50"])} deaths')
+        det_short = f'\u00d7{r["mult"]["p50"]:.2f}'
+        for det in (det_full, det_mid, det_short):
+            if len(det) * 11.5 * 0.52 <= maxw:
+                cands.append((det, 11.5, False, "#fde8e8"))
+                chosen_det = det
+                break
+        if chosen_det == det_short and r["deaths"]["p50"] > 0:
+            num = fmt_int(r["deaths"]["p50"])
+            if len(num) * 11.5 * 0.52 <= maxw:
+                cands.append((num, 11.5, False, "#fde8e8"))
+        while cands and sum(fs + 4 for _, fs, _, _ in cands) - 4 > avail_h:
+            non_name = [j for j, (_, _, b, _) in enumerate(cands) if not b]
+            cands.pop(non_name[-1] if non_name else -1)
+        ty = y + pad
+        out = []
+        for text, fs, bold, color in cands:
+            ty += fs
+            out.append(f'<text x="{x + pad:.1f}" y="{ty:.1f}" font-size="{fs}" '
+                       f'{"font-weight=\"700\" " if bold else ""}fill="{color}">'
+                       f'{html.escape(text)}</text>')
+            ty += 4
+        svg.append(f'<g clip-path="url(#c{i})" font-family="Georgia, \'Times New Roman\', serif">'
+                   f'{"".join(out)}</g>')
+    svg.append('</svg>')
+
+    def rng(d, unit=""):
+        return f'{d["p50"]:.1f}{unit} <span class="rg">({d["p10"]:.1f}\u2013{d["p90"]:.1f})</span>'
+
+    def rng_int(d):
+        return (f'{fmt_int(d["p50"])} <span class="rg">'
+                f'({fmt_int(d["p10"])}\u2013{fmt_int(d["p90"])})</span>')
+
+    trows = []
+    for r in order:
+        trows.append(
+            f'<tr><td><span class="sw" style="background:{sev_color(r["sev"])}"></span>'
+            f'{html.escape(r["name"])}</td>'
+            f'<td class="num">{rng(r["need"], "M")}</td>'
+            f'<td class="num">{rng_int(r["deaths"])}</td>'
+            f'<td class="num">{rng(r["mult"], "")}</td>'
+            f'<td class="num">{rng(r["weighted"], "M")}</td>'
+            f'<td class="num">{r["sev"]:.1f}</td></tr>'
+            f'<tr class="driver"><td colspan="6">{html.escape(r["driver"])}</td></tr>'
+        )
+
+    page = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>People needing aid in 2026, weighted by 2025 conflict deaths — distributions, not points</title>
+<style>
+  * {{ box-sizing: border-box; }}
+  body {{ margin: 0; background: #faf7f2; color: #1c1917;
+         font-family: Georgia, 'Times New Roman', serif; }}
+  .page {{ max-width: 1020px; margin: 0 auto; padding: 28px 28px 40px; }}
+  h1 {{ font-size: 29px; line-height: 1.2; margin: 0 0 8px; }}
+  .lede {{ font-size: 16px; line-height: 1.5; color: #44403c; margin: 0 0 20px; max-width: 940px; }}
+  .lede b {{ color: #1c1917; }}
+  .map {{ margin-bottom: 20px; }}
+  .map svg {{ display: block; margin: 0 auto; }}
+  .legend {{ background: #ffffff; border: 1px solid #e7e5e4; border-radius: 6px;
+            padding: 16px 18px; margin-bottom: 6px; }}
+  .legend h2 {{ font-size: 15px; margin: 0 0 8px; text-transform: uppercase;
+               letter-spacing: 0.04em; }}
+  .legend p {{ font-size: 13.5px; line-height: 1.5; margin: 0 0 10px; color: #44403c; }}
+  .legend p b {{ color: #1c1917; }}
+  .formula {{ font-size: 14px; background: #f5f5f4; border-radius: 4px;
+             padding: 8px 10px; margin: 0 0 12px; }}
+  .ramp {{ display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 0 0 12px; }}
+  .ramp .bar {{ flex: 1; height: 12px; border-radius: 2px;
+    background: linear-gradient(to right, {sev_color(8.0)}, {sev_color(8.5)},
+      {sev_color(9.0)}, {sev_color(9.5)}, {sev_color(10.0)}); }}
+  table {{ width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }}
+  th {{ text-align: left; font-size: 11.5px; text-transform: uppercase;
+       letter-spacing: 0.03em; color: #78716c; border-bottom: 1px solid #e7e5e4;
+       padding: 4px 4px; }}
+  td {{ padding: 5px 4px 1px; vertical-align: top; }}
+  td.num {{ text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }}
+  th.num {{ text-align: right; }}
+  td .rg {{ color: #78716c; font-size: 11.5px; }}
+  tr.driver td {{ padding: 0 4px 6px; font-size: 12px; color: #78716c;
+                 border-bottom: 1px solid #f5f5f4; }}
+  .sw {{ display: inline-block; width: 11px; height: 11px; border-radius: 2px;
+        margin-right: 6px; vertical-align: -1px; }}
+  .notes {{ margin-top: 22px; border-top: 1px solid #d6d3d1; padding-top: 14px; }}
+  .notes h2 {{ font-size: 15px; margin: 0 0 8px; text-transform: uppercase;
+              letter-spacing: 0.04em; }}
+  .notes ol {{ margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.55; color: #44403c; }}
+  .notes li {{ margin-bottom: 6px; }}
+  .sources {{ margin-top: 16px; font-size: 13px; line-height: 1.55; color: #57534e; }}
+  @page {{ size: Letter landscape; margin: 0.5in; }}
+  @media print {{
+    .map svg {{ width: 100%; height: auto; }}
+  }}
+  @media screen and (max-width: 900px) {{
+    .map svg {{ width: 100%; height: auto; }}
+  }}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>People needing humanitarian aid in 2026, weighted by 2025 conflict deaths</h1>
+  <p class="lede">Fourteen crises, <b>{need_tot["p50"]:.1f} million people</b> in need
+  (P10&ndash;P90 {need_tot["p10"]:.1f}&ndash;{need_tot["p90"]:.1f}M). Each box&rsquo;s area is the
+  <b>median</b> of its weighted area: people needing aid multiplied by a death multiplier.
+  The weighted total is <b>{wtd_tot["p50"]:.1f}M</b>
+  (P10&ndash;P90 {wtd_tot["p10"]:.1f}&ndash;{wtd_tot["p90"]:.1f}M).
+  A darker inner core marks the P10 area, a dashed frame the P90 area &mdash; the spread
+  between sources, drawn on the chart instead of averaged away. Colour is the INFORM
+  Severity Index. Sudan is by far the largest box; Ukraine carries the highest multiplier.</p>
+
+  <div class="map">
+    {''.join(svg)}
+  </div>
+
+  <aside class="legend">
+    <h2>How to read it</h2>
+    <p><b>Area</b> &mdash; median weighted area. <b>Inner core</b> &mdash; P10 area.
+    <b>Dashed frame</b> &mdash; P90 area. <b>Colour</b> &mdash; INFORM Severity Index
+    (ACAPS, September 2026), 0&ndash;10. Every figure below is a median, with its P10&ndash;P90
+    interval in grey.</p>
+    <p class="formula">Weighted area = need &times; (1 + deaths &divide; 78,350)<br>
+    78,350 is Ukraine&rsquo;s 2025 toll as counted by ACLED &mdash; the normaliser from v1,
+    kept so the multipliers stay comparable. It is no longer a 1.00&ndash;2.00 scale:
+    Ukraine&rsquo;s median multiplier is 2.19.</p>
+    <div class="ramp"><span>8.0</span><span class="bar"></span><span>10.0</span>
+    <span>&larr; INFORM Severity (all fourteen crises score 8.4&ndash;9.5, i.e. Very High)</span></div>
+    <table>
+      <tr><th>Crisis</th><th class="num">In need</th><th class="num">Deaths 2025</th>
+      <th class="num">&times;</th><th class="num">Weighted</th><th class="num">Sev.</th></tr>
+      {''.join(trows)}
+    </table>
+  </aside>
+
+  <div class="notes">
+    <h2>What this chart does not show</h2>
+    <ol>
+      <li><b>These are distributions, not counts.</b> Each crisis&rsquo;s deaths and need were
+      fitted as metalog distributions from the spread across sources (UCDP low/best/high
+      as P10/P50/P90, widened with the cross-source minimum and maximum as P5/P95), then
+      sampled 10,000 times. The chart shows medians with P10&ndash;P90. The fits are
+      smoothed three-term metalogs: fitted quantiles deviate from the stated source
+      points at the tails &mdash; most visibly Myanmar, whose fitted P90 deaths (6,207)
+      sit between UCDP&rsquo;s high (3,322) and the IISS figure (16,927).</li>
+      <li><b>Myanmar&rsquo;s toll is the widest spread on the chart: 2,317 to 16,927 deaths.</b>
+      UCDP counts 2,317; ACLED counts 15,468 and IISS 16,927. The median sits on
+      UCDP&rsquo;s count, the ACLED/IISS figures in the upper tail. Consequence: Myanmar&rsquo;s
+      median weighted area (16.9M) is <i>below</i> the v1 figure (19.4M) &mdash; not
+      because Myanmar improved, but because v1 used ACLED&rsquo;s toll alone and v2&rsquo;s
+      median uses UCDP&rsquo;s.</li>
+      <li><b>Sudan&rsquo;s toll runs 18,447 to 90,837.</b> ACLED counts 18,447; UCDP&rsquo;s
+      organised-violence total is 75,174 (low 20,890, high 90,837), of which 62,775
+      are one-sided killings of civilians &mdash; the figure Our World in Data reports.
+      The fitted median is 71,334 deaths.</li>
+      <li><b>Gaza&rsquo;s death figure and need figure cover different ground.</b> The deaths
+      cover the whole Israel&ndash;Palestine conflict (Gaza, the West Bank and Israel); the
+      3.6M in need covers Gaza and the occupied Palestinian territories only. UCDP
+      counts Gaza&rsquo;s deaths under Israel (14,563 in dataset v26.1; an earlier version
+      read 14,525).</li>
+      <li><b>Venezuela&rsquo;s multiplier is ~1.00 by construction, not by peace.</b> UCDP counts
+      2 organised-conflict deaths in Venezuela in 2025. Criminal homicide runs
+      ~6,884 a year (US State Department OSAC, 2024 data) &mdash; a different phenomenon,
+      not counted here and not in the fit.</li>
+      <li><b>The 1&ndash;2 weighting is a display choice, not a severity score.</b> Keeping
+      v1&rsquo;s denominator (78,350) means Ukraine&rsquo;s median multiplier is 2.19 and its
+      P90 is 2.65. A different denominator would rescale every box.</li>
+      <li><b>Need is also a range where agencies disagree.</b> Myanmar 16&ndash;20M, Yemen
+      18.6&ndash;23.1M, DR Congo 14.9&ndash;18.5M, Sudan 30&ndash;33.7M, Chad 4.0&ndash;4.5M, Colombia
+      6.9&ndash;8.1M, Burkina Faso 4.4&ndash;4.5M, South Sudan 9.9&ndash;10.7M. The other six
+      crises have single published figures, treated as points &mdash; no spread was invented.</li>
+      <li><b>Need and deaths are correlated in the simulation (rho&nbsp;=&nbsp;0.5).</b> No
+      source estimates that correlation; 0.5 is a judgement call. Totals are medians
+      of the joint totals across crises, not sums of the per-crisis medians (the boxes
+      sum to 228.0M at their medians; the joint weighted total&rsquo;s median is 231.0M).</li>
+      <li><b>Different years.</b> The need figures are for 2026; the deaths cover 2025 only.</li>
+      <li><b>Severity is one current scale.</b> INFORM Severity Index, ACAPS September 2026
+      release, 0&ndash;10. Gaza uses the Palestine country roll-up (8.4); the Gaza-specific
+      September score could not be isolated from the ACAPS archive.</li>
+      <li><b>Funding is thin almost everywhere.</b> As of about 1 December 2026, OCHA&rsquo;s
+      Financial Tracking Service has Venezuela 60.8% funded, Palestine 49.5%, Chad 49.0%,
+      Colombia 47.2%, Haiti 38.8%, South Sudan 35.7% and Burkina Faso 31.7% of requirements.</li>
+    </ol>
+    <p class="sources"><b>Sources.</b> People in need: OCHA Global Humanitarian Overview 2026
+    and country Humanitarian Needs and Response Plans / Humanitarian Programme Cycle data,
+    via Concern Worldwide&rsquo;s 2026 ranking. 2025 conflict deaths: UCDP Country-Year Dataset
+    on Organized Violence v26.1 (low/best/high per country), ACLED, IISS Armed Conflict
+    Survey 2025, UN-verified counts (BINUH for Haiti). Severity: ACAPS INFORM Severity
+    Index, September 2026. Method: per-crisis metalog distributions fitted from the source
+    spread and sampled 10,000 times with the sipkit kernel (branch <i>metalog-fit</i>,
+    HDR PRNG seed 1956, Gaussian copula rho 0.5); full data and fitted numbers in
+    <i>data-v2.csv</i>, <i>mc-spec-v2.json</i> and <i>weighted-v2.json</i>.
+    Built 3 December 2026. Supersedes the 2 December v1 chart.</p>
+  </div>
+</div>
+</body>
+</html>
+"""
+
+    out = sys.argv[1] if len(sys.argv) > 1 else str(HERE / "index.html")
+    with open(out, "w") as f:
+        f.write(page)
+    print(f"wrote {out} ({len(page)} bytes)")
+    print(f"need total median {need_tot['p50']:.2f}M (P10 {need_tot['p10']:.2f}, P90 {need_tot['p90']:.2f})")
+    print(f"weighted total median {wtd_tot['p50']:.2f}M (P10 {wtd_tot['p10']:.2f}, P90 {wtd_tot['p90']:.2f})")
+    for r in order:
+        x, y, w, h = rects[r["name"]]
+        print(f"{r['name']:12s} x={x:6.1f} y={y:6.1f} w={w:6.1f} h={h:6.1f} "
+              f"wtd_med={r['weighted']['p50']:6.2f} sev={r['sev']:.1f}")
+
+
+if __name__ == "__main__":
+    build()

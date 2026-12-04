@@ -22,6 +22,7 @@ v2 spec (methodology-v2.md, mc-spec-notes.md):
 import html
 import json
 import sys
+import textwrap
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -56,9 +57,37 @@ CHART_TITLE = ("People needing humanitarian aid in 2026, "
                "weighted by 2025 conflict deaths")
 CHART_SLUG = "humanitarian-needs-treemap-2026"
 
+# Attribution carried by the PNG export only. These are literals, not derived
+# from the clock: the build is byte-deterministic and datetime.now().year would
+# silently invalidate that on 1 January. REPORT_YEAR is the year the chart is
+# about (it is also inside CHART_TITLE and CHART_SLUG); BUILT_DATE matches the
+# "Built ..." sentence in p.sources.
+REPORT_YEAR = 2026
+BUILT_DATE = "3 December 2026"
+REPORT_URL = "https://www.gavmor.com/humanitarian-needs-report/"
+
+# The citation block, verbatim from p.sources below (entities and <i> flattened
+# to plain text). The PNG footer wraps this, so the exported image cites exactly
+# what the page cites.
+SOURCES_TEXT = (
+    "Sources. People in need: OCHA Global Humanitarian Overview 2026 and "
+    "country Humanitarian Needs and Response Plans / Humanitarian Programme "
+    "Cycle data, via Concern Worldwide\u2019s 2026 ranking. 2025 conflict "
+    "deaths: UCDP Country-Year Dataset on Organized Violence v26.1 "
+    "(low/best/high per country), ACLED, IISS Armed Conflict Survey 2025, "
+    "UN-verified counts (BINUH for Haiti). Severity: ACAPS INFORM Severity "
+    "Index, September 2026. Method: per-crisis metalog distributions fitted "
+    "from the source spread and sampled 10,000 times with the sipkit kernel "
+    "(branch metalog-fit, HDR PRNG seed 1956, Gaussian copula rho 0.5); full "
+    "data and fitted numbers in data-v2.csv, mc-spec-v2.json and "
+    "weighted-v2.json. Built " + BUILT_DATE + ". Supersedes the 2 December "
+    "v1 chart."
+)
+
 # Page background (#faf7f2) is painted under the chart so the PNG is never
-# transparent; 2x plus a 12px quiet margin gives a 1784x1224 export off the
-# 880x600 SVG.
+# transparent; 2x plus a 12px quiet margin on all four sides gives a 1808x2018
+# export off the 880x600 SVG plus the 385-unit export-only legend band
+# (see build_export_legend, which owns PNG_LEGEND_H).
 PNG_BG = "#faf7f2"
 PNG_SCALE = 2
 PNG_PAD = 12
@@ -69,12 +98,21 @@ PNG_PAD = 12
 # is self-contained (no external images, no web fonts), so the canvas is never
 # tainted and no dependency is needed. Kept as a plain string, not part of the
 # f-string template, so the JS braces need no escaping.
-CHART_DOWNLOAD_JS = r"""
+#
+# The export is self-contained in the other sense too: the on-page legend is an
+# HTML <aside> whose styling lives in page CSS and therefore does not survive
+# XMLSerializer, so a legend + attribution band (build_export_legend) is parsed
+# and appended to the DETACHED clone only. The live <svg> — and with it the
+# on-screen and printed page — is never touched.
+_CHART_DOWNLOAD_JS = r"""
 (function () {
   'use strict';
   var SCALE = %(scale)d;
   var PAD = %(pad)d;
   var BG = '%(bg)s';
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var LEGEND_H = %(legend_h)s;
+  var LEGEND_MARKUP = %(legend_markup)s;
   var figures = document.querySelectorAll('figure.chart');
   if (!figures.length) { return; }
   var probe = document.createElement('canvas');
@@ -106,25 +144,62 @@ CHART_DOWNLOAD_JS = r"""
     }
   }
 
+  // Append the export-only legend/attribution band to a DETACHED clone.
+  // Returns the user-space height it added, or 0 if it could not be built —
+  // a failure here degrades to the previous chart-only PNG, never to no PNG.
+  function appendLegend(clone) {
+    if (!LEGEND_MARKUP || typeof DOMParser === 'undefined') { return 0; }
+    var doc;
+    try {
+      doc = new DOMParser().parseFromString(
+        '<svg xmlns="' + SVGNS + '">' + LEGEND_MARKUP + '</svg>',
+        'image/svg+xml');
+    } catch (e) { return 0; }
+    if (!doc || !doc.documentElement) { return 0; }
+    if (doc.getElementsByTagName('parsererror').length) { return 0; }
+    var nodes = Array.prototype.slice.call(doc.documentElement.childNodes);
+    if (!nodes.length) { return 0; }
+    for (var i = 0; i < nodes.length; i++) {
+      clone.appendChild(document.importNode(nodes[i], true));
+    }
+    return LEGEND_H;
+  }
+
   function render(fig, done) {
     var svg = fig.querySelector('svg');
     if (!svg) { done('no chart found'); return; }
     var size = svgSize(svg);
     var clone = svg.cloneNode(true);
-    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    clone.setAttribute('width', size[0]);
-    clone.setAttribute('height', size[1]);
+    clone.setAttribute('xmlns', SVGNS);
+    // The legend is authored in the chart's own user units, directly below
+    // y = size[1], so the clone grows in the viewBox as well as in the
+    // width/height attributes. The live svg keeps 880x600 / '0 0 880 600'.
+    var extra = appendLegend(clone);
+    var outW = size[0];
+    var outH = size[1] + extra;
+    clone.setAttribute('width', outW);
+    clone.setAttribute('height', outH);
+    clone.setAttribute('viewBox', '0 0 ' + outW + ' ' + outH);
+    // Opaque fill as the clone's first child, so the serialized SVG stands on
+    // its own; the canvas fillRect below stays as belt and braces.
+    var bg = document.createElementNS(SVGNS, 'rect');
+    bg.setAttribute('x', '0');
+    bg.setAttribute('y', '0');
+    bg.setAttribute('width', outW);
+    bg.setAttribute('height', outH);
+    bg.setAttribute('fill', BG);
+    clone.insertBefore(bg, clone.firstChild);
     var markup = new XMLSerializer().serializeToString(clone);
     var img = new Image();
     img.onload = function () {
       var canvas = document.createElement('canvas');
-      canvas.width = Math.round((size[0] + PAD * 2) * SCALE);
-      canvas.height = Math.round((size[1] + PAD * 2) * SCALE);
+      canvas.width = Math.round((outW + PAD * 2) * SCALE);
+      canvas.height = Math.round((outH + PAD * 2) * SCALE);
       var ctx = canvas.getContext('2d');
       ctx.fillStyle = BG;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, PAD * SCALE, PAD * SCALE,
-                    Math.round(size[0] * SCALE), Math.round(size[1] * SCALE));
+                    Math.round(outW * SCALE), Math.round(outH * SCALE));
       var name = (fig.getAttribute('data-chart-slug') || 'chart') + '.png';
       if (canvas.toBlob) {
         canvas.toBlob(function (blob) {
@@ -162,7 +237,7 @@ CHART_DOWNLOAD_JS = r"""
     });
   });
 }());
-""" % {"scale": PNG_SCALE, "pad": PNG_PAD, "bg": PNG_BG}
+"""
 
 
 def sev_color(score):
@@ -177,6 +252,148 @@ def sev_color(score):
 def darken(hexcol, f=0.62):
     r, g, b = (int(hexcol[i:i + 2], 16) for i in (1, 3, 5))
     return "#%02x%02x%02x" % (round(r * f), round(g * f), round(b * f))
+
+
+def build_export_legend():
+    """SVG markup for the export-only legend/attribution band, plus its height.
+
+    The on-page legend is an HTML <aside> styled by page CSS, and page CSS does
+    not travel with a serialized SVG, so the band is re-authored here in SVG
+    with presentation attributes only (font-size, fill, font-family on the
+    wrapping <g>) and no <foreignObject>, no <image>, no web fonts — the
+    export canvas must stay untainted.
+
+    Coordinates are the chart's own user units and start at y = H, i.e. the
+    band hangs directly below the 880x600 treemap. The markup is appended to
+    the DETACHED export clone only; it never enters the live DOM, so neither
+    the screen rendering nor the print/PDF text changes.
+
+    Every line is hard-wrapped at authoring time rather than fitted to measured
+    text width: Georgia is absent on Linux and the substituted serif differs in
+    metrics, so width-fitted layout would differ per machine. The 14-row
+    severity table is deliberately left out — it restates chart data rather
+    than explaining an encoding.
+    """
+    pal = sev_color(9.1)          # a mid-ramp fill, as used by Ukraine's box
+    core = darken(pal)            # inner-core fill, exactly as on the chart
+    ink, body, mute = "#1c1917", "#44403c", "#57534e"
+    rule = "#d6d3d1"
+
+    def n(v):
+        return f"{v:g}"
+
+    def esc(s):
+        return html.escape(s, quote=False)
+
+    def text(x, y, inner, size, fill, weight=None, extra=""):
+        w = f' font-weight="{weight}"' if weight else ""
+        return (f'<text x="{n(x)}" y="{n(y)}" font-size="{n(size)}" '
+                f'fill="{fill}"{w}{extra}>{inner}</text>')
+
+    def term(label, rest):
+        """A bold lead-in term followed by plain prose, as in the page legend."""
+        return (f'<tspan font-weight="700" fill="{ink}">{esc(label)}</tspan>'
+                f'{esc(rest)}')
+
+    # --- vertical rhythm ------------------------------------------------
+    y_rule_top = H + 18
+    y_head = y_rule_top + 26
+    mark_top = y_head + 14
+    mark_h = 40
+    y_mark_label = mark_top + 58
+    y_ramp = y_mark_label + 32
+    y_f1 = y_ramp + 32
+    y_f2 = y_f1 + 19
+    y_rule_bot = y_f2 + 20
+    y_title = y_rule_bot + 22
+    y_url = y_title + 18
+    y_src = y_url + 22
+    src_lead = 15.0
+    src_lines = textwrap.wrap(SOURCES_TEXT, width=118)
+    bottom = y_src + (len(src_lines) - 1) * src_lead + 14
+    legend_h = bottom - H
+
+    cols = (0, 250, 500)
+    box_w = 64
+
+    parts = [
+        '<defs><linearGradient id="exportRamp" x1="0" y1="0" x2="1" y2="0">'
+        + "".join(
+            f'<stop offset="{n(i / 4)}" stop-color="{sev_color(8.0 + i * 0.5)}"/>'
+            for i in range(5)
+        )
+        + "</linearGradient></defs>",
+        '<g font-family="Georgia, \'Times New Roman\', serif">',
+        f'<line x1="0" y1="{n(y_rule_top)}" x2="{n(W)}" y2="{n(y_rule_top)}" '
+        f'stroke="{rule}" stroke-width="1"/>',
+        text(0, y_head, esc("HOW TO READ IT"), 15, ink, "700",
+             ' letter-spacing="0.6"'),
+
+        # 1. box = median weighted area
+        f'<rect x="{n(cols[0])}" y="{n(mark_top)}" width="{n(box_w)}" '
+        f'height="{n(mark_h)}" fill="{pal}" stroke="#ffffff" stroke-width="2"/>',
+        text(cols[0], y_mark_label,
+             term("Area", " \u2014 median weighted area"), 12.5, body),
+
+        # 2. inner core = P10 area, same centre
+        f'<rect x="{n(cols[1])}" y="{n(mark_top)}" width="{n(box_w)}" '
+        f'height="{n(mark_h)}" fill="{pal}" stroke="#ffffff" stroke-width="2"/>',
+        f'<rect x="{n(cols[1] + 12)}" y="{n(mark_top + 7.5)}" width="40" '
+        f'height="25" fill="{core}" opacity="0.85"/>',
+        text(cols[1], y_mark_label,
+             term("Inner core", " \u2014 P10 area"), 12.5, body),
+
+        # 3. dashed frame = P90 area, same centre
+        f'<rect x="{n(cols[2])}" y="{n(mark_top - 5)}" width="80" height="50" '
+        f'fill="none" stroke="#a8a29e" stroke-width="1" stroke-dasharray="4 3"/>',
+        f'<rect x="{n(cols[2] + 8)}" y="{n(mark_top)}" width="{n(box_w)}" '
+        f'height="{n(mark_h)}" fill="{pal}" stroke="#ffffff" stroke-width="2"/>',
+        text(cols[2], y_mark_label,
+             term("Dashed frame", " \u2014 P90 area"), 12.5, body),
+
+        # 4. colour ramp
+        text(0, y_ramp, "8.0", 13, body),
+        f'<rect x="28" y="{n(y_ramp - 10)}" width="150" height="12" rx="2" '
+        f'fill="url(#exportRamp)"/>',
+        text(186, y_ramp, "10.0", 13, body),
+        text(228, y_ramp,
+             term("Colour", " \u2014 INFORM Severity Index (ACAPS, September "
+                  "2026); all fourteen crises score 8.4\u20139.5 (Very High)"),
+             13, body),
+
+        # 5. the weighting formula
+        text(0, y_f1, esc(
+            "Weighted area = need \u00d7 (1 + deaths \u00f7 78,350) \u2014 "
+            "78,350 is Ukraine\u2019s 2025 toll as counted by ACLED,"), 13, body),
+        text(0, y_f2, esc(
+            "the normaliser from v1, kept so the multipliers stay comparable. "
+            "Ukraine\u2019s median multiplier is 2.19."), 13, body),
+
+        # 6. attribution footer
+        f'<line x1="0" y1="{n(y_rule_bot)}" x2="{n(W)}" y2="{n(y_rule_bot)}" '
+        f'stroke="{rule}" stroke-width="1"/>',
+        text(0, y_title, esc(CHART_TITLE), 12.5, ink, "700"),
+        text(0, y_url, esc(f"{REPORT_URL} \u00b7 {REPORT_YEAR}"), 12, mute),
+    ]
+    parts += [
+        text(0, y_src + i * src_lead, esc(line), 11.5, mute)
+        for i, line in enumerate(src_lines)
+    ]
+    parts.append("</g>")
+    return "".join(parts), legend_h
+
+
+EXPORT_LEGEND_SVG, PNG_LEGEND_H = build_export_legend()
+
+CHART_DOWNLOAD_JS = _CHART_DOWNLOAD_JS % {
+    "scale": PNG_SCALE,
+    "pad": PNG_PAD,
+    "bg": PNG_BG,
+    "legend_h": f"{PNG_LEGEND_H:g}",
+    # json.dumps gives an ASCII-safe JS string literal, so the apostrophes and
+    # dashes in the legend copy need no hand-escaping.
+    "legend_markup": json.dumps(EXPORT_LEGEND_SVG),
+}
 
 
 def fmt_int(n):

@@ -50,6 +50,120 @@ META = {
 
 W, H = 880, 600
 
+# Chart identity, used for the figcaption-free <figure> metadata and for the
+# filename of the PNG the download button produces.
+CHART_TITLE = ("People needing humanitarian aid in 2026, "
+               "weighted by 2025 conflict deaths")
+CHART_SLUG = "humanitarian-needs-treemap-2026"
+
+# Page background (#faf7f2) is painted under the chart so the PNG is never
+# transparent; 2x plus a 12px quiet margin gives a 1784x1224 export off the
+# 880x600 SVG.
+PNG_BG = "#faf7f2"
+PNG_SCALE = 2
+PNG_PAD = 12
+
+# Client-side PNG export. No chart library is in play here — the figure is
+# hand-built inline SVG — so the native browser path is used end to end:
+# XMLSerializer -> data: URL -> <img> -> <canvas> -> canvas.toBlob(). The SVG
+# is self-contained (no external images, no web fonts), so the canvas is never
+# tainted and no dependency is needed. Kept as a plain string, not part of the
+# f-string template, so the JS braces need no escaping.
+CHART_DOWNLOAD_JS = r"""
+(function () {
+  'use strict';
+  var SCALE = %(scale)d;
+  var PAD = %(pad)d;
+  var BG = '%(bg)s';
+  var figures = document.querySelectorAll('figure.chart');
+  if (!figures.length) { return; }
+  var probe = document.createElement('canvas');
+  if (!probe.getContext || !probe.getContext('2d')) { return; }
+
+  function svgSize(svg) {
+    var w = parseFloat(svg.getAttribute('width'));
+    var h = parseFloat(svg.getAttribute('height'));
+    if (!w || !h) {
+      var vb = (svg.getAttribute('viewBox') || '').split(/[\s,]+/);
+      w = w || parseFloat(vb[2]);
+      h = h || parseFloat(vb[3]);
+    }
+    return [w || 880, h || 600];
+  }
+
+  function save(blobOrUrl, name) {
+    var a = document.createElement('a');
+    var url = typeof blobOrUrl === 'string'
+      ? blobOrUrl : URL.createObjectURL(blobOrUrl);
+    a.href = url;
+    a.download = name;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    if (typeof blobOrUrl !== 'string') {
+      setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+    }
+  }
+
+  function render(fig, done) {
+    var svg = fig.querySelector('svg');
+    if (!svg) { done('no chart found'); return; }
+    var size = svgSize(svg);
+    var clone = svg.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', size[0]);
+    clone.setAttribute('height', size[1]);
+    var markup = new XMLSerializer().serializeToString(clone);
+    var img = new Image();
+    img.onload = function () {
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.round((size[0] + PAD * 2) * SCALE);
+      canvas.height = Math.round((size[1] + PAD * 2) * SCALE);
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = BG;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, PAD * SCALE, PAD * SCALE,
+                    Math.round(size[0] * SCALE), Math.round(size[1] * SCALE));
+      var name = (fig.getAttribute('data-chart-slug') || 'chart') + '.png';
+      if (canvas.toBlob) {
+        canvas.toBlob(function (blob) {
+          if (!blob) { done('export failed'); return; }
+          save(blob, name);
+          done(null);
+        }, 'image/png');
+      } else {
+        save(canvas.toDataURL('image/png'), name);
+        done(null);
+      }
+    };
+    img.onerror = function () { done('export failed'); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup);
+  }
+
+  Array.prototype.forEach.call(figures, function (fig) {
+    var btn = fig.querySelector('.dl-png');
+    var status = fig.querySelector('.chart-status');
+    if (!btn) { return; }
+    btn.hidden = false;
+    btn.addEventListener('click', function () {
+      var label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Preparing\u2026';
+      if (status) { status.textContent = 'Preparing PNG\u2026'; }
+      render(fig, function (err) {
+        btn.disabled = false;
+        btn.textContent = label;
+        if (status) {
+          status.textContent = err ? ('PNG ' + err) : 'PNG downloaded.';
+          setTimeout(function () { status.textContent = ''; }, 6000);
+        }
+      });
+    });
+  });
+}());
+""" % {"scale": PNG_SCALE, "pad": PNG_PAD, "bg": PNG_BG}
+
 
 def sev_color(score):
     """Red ramp: 8.0 -> #dc2626, 10.0 -> #450a0a. All 14 scores lie 8.4-9.5."""
@@ -241,8 +355,17 @@ def build():
   h1 {{ font-size: 29px; line-height: 1.2; margin: 0 0 8px; }}
   .lede {{ font-size: 16px; line-height: 1.5; color: #44403c; margin: 0 0 20px; max-width: 940px; }}
   .lede b {{ color: #1c1917; }}
-  .map {{ margin-bottom: 20px; }}
+  .map {{ margin: 0 0 20px; }}
   .map svg {{ display: block; margin: 0 auto; }}
+  .chart-toolbar {{ display: flex; justify-content: flex-end; align-items: center;
+                   gap: 10px; max-width: {W}px; margin: 8px auto 0; }}
+  .chart-status {{ font-size: 12.5px; color: #78716c; }}
+  .btn {{ font-family: inherit; font-size: 13px; line-height: 1; color: #44403c;
+        background: #ffffff; border: 1px solid #d6d3d1; border-radius: 4px;
+        padding: 7px 11px; cursor: pointer; }}
+  .btn:hover {{ background: #f5f5f4; color: #1c1917; }}
+  .btn:focus-visible {{ outline: 2px solid #6b1111; outline-offset: 2px; }}
+  .btn[disabled] {{ opacity: 0.6; cursor: default; }}
   .legend {{ background: #ffffff; border: 1px solid #e7e5e4; border-radius: 6px;
             padding: 16px 18px; margin-bottom: 6px; }}
   .legend h2 {{ font-size: 15px; margin: 0 0 8px; text-transform: uppercase;
@@ -276,6 +399,7 @@ def build():
   @page {{ size: Letter landscape; margin: 0.5in; }}
   @media print {{
     .map svg {{ width: 100%; height: auto; }}
+    .chart-toolbar {{ display: none !important; }}
   }}
   @media screen and (max-width: 900px) {{
     .map svg {{ width: 100%; height: auto; }}
@@ -294,9 +418,15 @@ def build():
   between sources, drawn on the chart instead of averaged away. Colour is the INFORM
   Severity Index. Sudan is by far the largest box; Ukraine carries the highest multiplier.</p>
 
-  <div class="map">
+  <figure class="map chart" data-chart-slug="{CHART_SLUG}"
+          data-chart-title="{html.escape(CHART_TITLE)}">
     {''.join(svg)}
-  </div>
+    <div class="chart-toolbar">
+      <span class="chart-status" role="status" aria-live="polite"></span>
+      <button type="button" class="btn dl-png" hidden
+              aria-label="Download this treemap as a PNG image">Download PNG</button>
+    </div>
+  </figure>
 
   <aside class="legend">
     <h2>How to read it</h2>
@@ -377,6 +507,7 @@ def build():
     Built 3 December 2026. Supersedes the 2 December v1 chart.</p>
   </div>
 </div>
+<script>{CHART_DOWNLOAD_JS}</script>
 </body>
 </html>
 """

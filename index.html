@@ -11,8 +11,17 @@
   h1 { font-size: 29px; line-height: 1.2; margin: 0 0 8px; }
   .lede { font-size: 16px; line-height: 1.5; color: #44403c; margin: 0 0 20px; max-width: 940px; }
   .lede b { color: #1c1917; }
-  .map { margin-bottom: 20px; }
+  .map { margin: 0 0 20px; }
   .map svg { display: block; margin: 0 auto; }
+  .chart-toolbar { display: flex; justify-content: flex-end; align-items: center;
+                   gap: 10px; max-width: 880px; margin: 8px auto 0; }
+  .chart-status { font-size: 12.5px; color: #78716c; }
+  .btn { font-family: inherit; font-size: 13px; line-height: 1; color: #44403c;
+        background: #ffffff; border: 1px solid #d6d3d1; border-radius: 4px;
+        padding: 7px 11px; cursor: pointer; }
+  .btn:hover { background: #f5f5f4; color: #1c1917; }
+  .btn:focus-visible { outline: 2px solid #6b1111; outline-offset: 2px; }
+  .btn[disabled] { opacity: 0.6; cursor: default; }
   .legend { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 6px;
             padding: 16px 18px; margin-bottom: 6px; }
   .legend h2 { font-size: 15px; margin: 0 0 8px; text-transform: uppercase;
@@ -46,6 +55,7 @@
   @page { size: Letter landscape; margin: 0.5in; }
   @media print {
     .map svg { width: 100%; height: auto; }
+    .chart-toolbar { display: none !important; }
   }
   @media screen and (max-width: 900px) {
     .map svg { width: 100%; height: auto; }
@@ -64,9 +74,15 @@
   between sources, drawn on the chart instead of averaged away. Colour is the INFORM
   Severity Index. Sudan is by far the largest box; Ukraine carries the highest multiplier.</p>
 
-  <div class="map">
+  <figure class="map chart" data-chart-slug="humanitarian-needs-treemap-2026"
+          data-chart-title="People needing humanitarian aid in 2026, weighted by 2025 conflict deaths">
     <svg width="880" height="600" viewBox="0 0 880 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Treemap of fourteen humanitarian crises"><defs><clipPath id="c0"><rect x="0.0" y="0.0" width="424.1" height="343.6"/></clipPath><clipPath id="c1"><rect x="0.0" y="343.6" width="213.6" height="256.4"/></clipPath><clipPath id="c2"><rect x="213.6" y="343.6" width="210.5" height="256.4"/></clipPath><clipPath id="c3"><rect x="424.1" y="0.0" width="178.0" height="287.5"/></clipPath><clipPath id="c4"><rect x="602.1" y="0.0" width="277.9" height="143.9"/></clipPath><clipPath id="c5"><rect x="602.1" y="143.9" width="277.9" height="143.6"/></clipPath><clipPath id="c6"><rect x="424.1" y="287.5" width="200.2" height="195.8"/></clipPath><clipPath id="c7"><rect x="424.1" y="483.3" width="200.2" height="116.7"/></clipPath><clipPath id="c8"><rect x="624.3" y="287.5" width="135.1" height="135.4"/></clipPath><clipPath id="c9"><rect x="759.4" y="287.5" width="120.6" height="135.4"/></clipPath><clipPath id="c10"><rect x="624.3" y="422.9" width="147.3" height="103.6"/></clipPath><clipPath id="c11"><rect x="624.3" y="526.6" width="147.3" height="73.4"/></clipPath><clipPath id="c12"><rect x="771.6" y="422.9" width="108.4" height="90.8"/></clipPath><clipPath id="c13"><rect x="771.6" y="513.7" width="108.4" height="86.3"/></clipPath></defs><rect x="-16.7" y="-13.5" width="457.5" height="370.6" fill="none" stroke="#a8a29e" stroke-width="1" stroke-dasharray="4 3"/><rect x="0.0" y="0.0" width="424.1" height="343.6" fill="#6b1111" stroke="#ffffff" stroke-width="2"/><rect x="38.9" y="31.5" width="346.4" height="280.6" fill="#420b0b" opacity="0.85"/><g clip-path="url(#c0)" font-family="Georgia, 'Times New Roman', serif"><text x="8.0" y="24.0" font-size="16" font-weight="700" fill="#ffffff">Sudan</text><text x="8.0" y="40.5" font-size="12.5" fill="#ffffff">33.5M in need · severity 9.5</text><text x="8.0" y="56.0" font-size="11.5" fill="#fde8e8">×1.91 · 71,334 deaths in 2025</text></g><rect x="-10.8" y="330.7" width="235.2" height="282.3" fill="none" stroke="#a8a29e" stroke-width="1" stroke-dasharray="4 3"/><rect x="0.0" y="343.6" width="213.6" height="256.4" fill="#891717" stroke="#ffffff" stroke-width="2"/><rect x="3.7" y="348.0" width="206.3" height="247.6" fill="#550e0e" opacity="0.85"/><g clip-path="url(#c1)" font-family="Georgia, 'Times New Roman', serif"><text x="8.0" y="367.6" font-size="16" font-weight="700" fill="#ffffff">Ukraine</text><text x="8.0" y="384.1" font-size="12.5" fill="#ffffff">10.8M in need · severity 9.1</text><text x="8.0" y="399.6" font-size="11.5" fill="#fde8e8">×2.19 · 93,254 deaths in 2025</text></g><rect x="213.6" y="343.6" width="210.5" height="256.4" fill="#7a1414" stroke="#ffffff" stroke-width="2"/><rect x="224.0" y="356.2" width="189.8" height="231.2" fill="#4c0c0c" opacity="0.85"/><g clip-path="url(#c2)" font-family="Georgia, 'Times New Roman', serif"><text x="221.6" y="367.6" font-size="16" font-weight="700" fill="#ffffff">Yemen</text><text x="221.6" y="384.1" font-size="12.5" fill="#ffffff">22.8M in need · severity 9.3</text><text x="221.6" y="399.6" font-size="11.5" fill="#fde8e8">×1.02 · 1,716 deaths in 2025</text></g><rect x="424.1" y="0.0" width="178.0" height="287.5" fill="#811515" stroke="#ffffff" stroke-width="2"/><g clip-path="url(#c3)" font-family="Georgia, 'Times New Roman', serif"><text x="432.1" y="24.0" font-size="16" font-weight="700" fill="#ffffff">Afghanistan</text><text x="432.1" y="40.5" font-size="12.5" fill="#ffffff">22.0M in need</text><text x="432.1" y="56.0" font-size="11.5" fill="#fde8e8">×1.00 · 332 deaths in 2025</text></g><rect x="574.7" y="-14.2" width="332.6" height="172.2" fill="none" stroke="#a8a29e" stroke-width="1" stroke-dasharray="4 3"/><rect x="602.1" y="0.0" width="277.9" height="143.9" fill="#811515" stroke="#ffffff" stroke-width="2"/><rect x="606.5" y="2.3" width="269.1" height="139.3" fill="#500d0d" opacity="0.85"/><g clip-path="url(#c4)" font-family="Georgia, 'Times New Roman', serif"><text x="610.1" y="24.0" font-size="16" font-weight="700" fill="#ffffff">DR Congo</text><text x="610.1" y="40.5" font-size="12.5" fill="#ffffff">15.1M in need · severity 9.2</text><text x="610.1" y="56.0" font-size="11.5" fill="#fde8e8">×1.12 · 9,365 deaths in 2025</text></g><rect x="602.1" y="143.9" width="277.9" height="143.6" fill="#981919" stroke="#ffffff" stroke-width="2"/><g clip-path="url(#c5)" font-family="Georgia, 'Times New Roman', serif"><text x="610.1" y="167.9" font-size="16" font-weight="700" fill="#ffffff">Syria</text><text x="610.1" y="184.4" font-size="12.5" fill="#ffffff">16.5M in need · severity 8.9</text><text x="610.1" y="199.9" font-size="11.5" fill="#fde8e8">×1.04 · 3,450 deaths in 2025</text></g><rect x="411.2" y="274.9" width="225.9" height="220.9" fill="none" stroke="#a8a29e" stroke-width="1" stroke-dasharray="4 3"/><rect x="424.1" y="287.5" width="200.2" height="195.8" fill="#6b1111" stroke="#ffffff" stroke-width="2"/><rect x="426.1" y="289.5" width="196.1" height="191.8" fill="#420b0b" opacity="0.85"/><g clip-path="url(#c6)" font-family="Georgia, 'Times New Roman', serif"><text x="432.1" y="311.5" font-size="16" font-weight="700" fill="#ffffff">Myanmar</text><text x="432.1" y="328.0" font-size="12.5" fill="#ffffff">16.3M in need · severity 9.5</text><text x="432.1" y="343.5" font-size="11.5" fill="#fde8e8">×1.03 · 2,171 deaths in 2025</text></g><rect x="420.7" y="481.3" width="207.0" height="120.7" fill="none" stroke="#a8a29e" stroke-width="1" stroke-dasharray="4 3"/><rect x="424.1" y="483.3" width="200.2" height="116.7" fill="#6b1111" stroke="#ffffff" stroke-width="2"/><g clip-path="url(#c7)" font-family="Georgia, 'Times New Roman', serif"><text x="432.1" y="507.3" font-size="16" font-weight="700" fill="#ffffff">South Sudan</text><text x="432.1" y="523.8" font-size="12.5" fill="#ffffff">10.0M in need · severity 9.5</text><text x="432.1" y="539.3" font-size="11.5" fill="#fde8e8">×1.01 · 660 deaths in 2025</text></g><rect x="624.3" y="287.5" width="135.1" height="135.4" fill="#b61f1f" stroke="#ffffff" stroke-width="2"/><g clip-path="url(#c8)" font-family="Georgia, 'Times New Roman', serif"><text x="632.3" y="309.5" font-size="14" font-weight="700" fill="#ffffff">Venezuela</text><text x="632.3" y="326.0" font-size="12.5" fill="#ffffff">7.9M in need</text><text x="632.3" y="341.5" font-size="11.5" fill="#fde8e8">×1.00 · 2 deaths</text></g><rect x="754.6" y="282.1" width="130.1" height="146.1" fill="none" stroke="#a8a29e" stroke-width="1" stroke-dasharray="4 3"/><rect x="759.4" y="287.5" width="120.6" height="135.4" fill="#b61f1f" stroke="#ffffff" stroke-width="2"/><g clip-path="url(#c9)" font-family="Georgia, 'Times New Roman', serif"><text x="767.4" y="309.5" font-size="14" font-weight="700" fill="#ffffff">Colombia</text><text x="767.4" y="326.0" font-size="12.5" fill="#ffffff">7.0M in need</text><text x="767.4" y="341.5" font-size="11.5" fill="#fde8e8">×1.01</text><text x="767.4" y="357.0" font-size="11.5" fill="#fde8e8">987</text></g><rect x="624.3" y="422.9" width="147.3" height="103.6" fill="#981919" stroke="#ffffff" stroke-width="2"/><g clip-path="url(#c10)" font-family="Georgia, 'Times New Roman', serif"><text x="632.3" y="444.9" font-size="14" font-weight="700" fill="#ffffff">Haiti</text><text x="632.3" y="461.4" font-size="12.5" fill="#ffffff">6.4M in need</text><text x="632.3" y="476.9" font-size="11.5" fill="#fde8e8">×1.03 · 2,312 deaths</text></g><rect x="624.3" y="526.6" width="147.3" height="73.4" fill="#be2020" stroke="#ffffff" stroke-width="2"/><g clip-path="url(#c11)" font-family="Georgia, 'Times New Roman', serif"><text x="632.3" y="548.6" font-size="14" font-weight="700" fill="#ffffff">Burkina Faso</text><text x="632.3" y="565.1" font-size="12.5" fill="#ffffff">4.4M in need</text><text x="632.3" y="580.6" font-size="11.5" fill="#fde8e8">×1.06 · 4,502 deaths</text></g><rect x="771.6" y="422.9" width="108.4" height="90.8" fill="#be2020" stroke="#ffffff" stroke-width="2"/><g clip-path="url(#c12)" font-family="Georgia, 'Times New Roman', serif"><text x="779.6" y="442.9" font-size="12" font-weight="700" fill="#ffffff">Gaza &amp; OPT</text><text x="779.6" y="459.4" font-size="12.5" fill="#ffffff">3.6M in need</text><text x="779.6" y="474.9" font-size="11.5" fill="#fde8e8">×1.18</text><text x="779.6" y="490.4" font-size="11.5" fill="#fde8e8">14,170</text></g><rect x="768.4" y="511.2" width="114.7" height="91.3" fill="none" stroke="#a8a29e" stroke-width="1" stroke-dasharray="4 3"/><rect x="771.6" y="513.7" width="108.4" height="86.3" fill="#be2020" stroke="#ffffff" stroke-width="2"/><g clip-path="url(#c13)" font-family="Georgia, 'Times New Roman', serif"><text x="779.6" y="533.7" font-size="12" font-weight="700" fill="#ffffff">Chad</text><text x="779.6" y="550.2" font-size="12.5" fill="#ffffff">4.0M in need</text><text x="779.6" y="565.7" font-size="11.5" fill="#fde8e8">×1.00</text><text x="779.6" y="581.2" font-size="11.5" fill="#fde8e8">174</text></g></svg>
-  </div>
+    <div class="chart-toolbar">
+      <span class="chart-status" role="status" aria-live="polite"></span>
+      <button type="button" class="btn dl-png" hidden
+              aria-label="Download this treemap as a PNG image">Download PNG</button>
+    </div>
+  </figure>
 
   <aside class="legend">
     <h2>How to read it</h2>
@@ -147,5 +163,99 @@
     Built 3 December 2026. Supersedes the 2 December v1 chart.</p>
   </div>
 </div>
+<script>
+(function () {
+  'use strict';
+  var SCALE = 2;
+  var PAD = 12;
+  var BG = '#faf7f2';
+  var figures = document.querySelectorAll('figure.chart');
+  if (!figures.length) { return; }
+  var probe = document.createElement('canvas');
+  if (!probe.getContext || !probe.getContext('2d')) { return; }
+
+  function svgSize(svg) {
+    var w = parseFloat(svg.getAttribute('width'));
+    var h = parseFloat(svg.getAttribute('height'));
+    if (!w || !h) {
+      var vb = (svg.getAttribute('viewBox') || '').split(/[\s,]+/);
+      w = w || parseFloat(vb[2]);
+      h = h || parseFloat(vb[3]);
+    }
+    return [w || 880, h || 600];
+  }
+
+  function save(blobOrUrl, name) {
+    var a = document.createElement('a');
+    var url = typeof blobOrUrl === 'string'
+      ? blobOrUrl : URL.createObjectURL(blobOrUrl);
+    a.href = url;
+    a.download = name;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    if (typeof blobOrUrl !== 'string') {
+      setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+    }
+  }
+
+  function render(fig, done) {
+    var svg = fig.querySelector('svg');
+    if (!svg) { done('no chart found'); return; }
+    var size = svgSize(svg);
+    var clone = svg.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', size[0]);
+    clone.setAttribute('height', size[1]);
+    var markup = new XMLSerializer().serializeToString(clone);
+    var img = new Image();
+    img.onload = function () {
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.round((size[0] + PAD * 2) * SCALE);
+      canvas.height = Math.round((size[1] + PAD * 2) * SCALE);
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = BG;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, PAD * SCALE, PAD * SCALE,
+                    Math.round(size[0] * SCALE), Math.round(size[1] * SCALE));
+      var name = (fig.getAttribute('data-chart-slug') || 'chart') + '.png';
+      if (canvas.toBlob) {
+        canvas.toBlob(function (blob) {
+          if (!blob) { done('export failed'); return; }
+          save(blob, name);
+          done(null);
+        }, 'image/png');
+      } else {
+        save(canvas.toDataURL('image/png'), name);
+        done(null);
+      }
+    };
+    img.onerror = function () { done('export failed'); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup);
+  }
+
+  Array.prototype.forEach.call(figures, function (fig) {
+    var btn = fig.querySelector('.dl-png');
+    var status = fig.querySelector('.chart-status');
+    if (!btn) { return; }
+    btn.hidden = false;
+    btn.addEventListener('click', function () {
+      var label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Preparing\u2026';
+      if (status) { status.textContent = 'Preparing PNG\u2026'; }
+      render(fig, function (err) {
+        btn.disabled = false;
+        btn.textContent = label;
+        if (status) {
+          status.textContent = err ? ('PNG ' + err) : 'PNG downloaded.';
+          setTimeout(function () { status.textContent = ''; }, 6000);
+        }
+      });
+    });
+  });
+}());
+</script>
 </body>
 </html>

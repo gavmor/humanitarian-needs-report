@@ -18,6 +18,16 @@ Live: https://gavmor.github.io/humanitarian-needs-report/
 - **Totals (medians of the joint totals)**: 181.0M people in need (P10–P90
   175.8–186.1); 231.0M weighted (209.3–245.6).
 
+## Downloading the chart
+
+A **Download PNG** button sits under the treemap and saves it as
+`humanitarian-needs-treemap-2026.png` — 1808×1248, drawn on the page
+background so it is never transparent. It uses only the browser: the inline
+SVG is serialised with `XMLSerializer`, loaded into an `<img>`, painted onto a
+`<canvas>` and handed to `canvas.toBlob()`. No chart library, no dependency.
+The button is injected by script, so it never appears in the printed page or
+the WeasyPrint render.
+
 ## Why distributions
 
 Sources disagree wildly because they use different definitions, not because of

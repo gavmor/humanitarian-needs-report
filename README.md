@@ -44,6 +44,10 @@ and the judgement calls (including the ones that did not verify cleanly).
 - `build_treemap_v2.py` — rebuilds `index.html` from `weighted-v2.json`.
 - `render_check.py` — render-checks the page via WeasyPrint to PDF/PNG
   (the step that catches layout errors before delivery).
+- `export_check.py` — checks the PNG-export contract: that every `<svg>` on the
+  page sits in an exportable `figure.chart` with a real, labelled, print-hidden
+  button, and (given PNG paths) that each file is a structurally valid,
+  non-blank, fully opaque PNG. Stdlib only: `python3 export_check.py [*.png]`.
 - `data-v2.csv` — every figure with its source and what it actually counts
   (79 rows).
 - `mc-spec-v2.json`, `mc-spec-notes.md` — the Monte Carlo spec and notes.

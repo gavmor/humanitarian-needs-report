@@ -144,6 +144,25 @@ _CHART_DOWNLOAD_JS = r"""
     }
   }
 
+  // Move the chart's own children into a nested <svg> viewport of exactly the
+  // live chart's size. On the page the root viewBox clips everything outside
+  // 880x600 (the P90 dashed frames overhang that edge by design); the export
+  // grows the root viewBox to make room for the legend, which would otherwise
+  // un-clip that overhang and leak stray marks into the gap below the treemap.
+  // The nested viewport restores the page's clip, and because the legend is
+  // appended AFTER this it sits outside the clip and still renders.
+  function clipChart(clone, w, h) {
+    var inner = document.createElementNS(SVGNS, 'svg');
+    inner.setAttribute('x', '0');
+    inner.setAttribute('y', '0');
+    inner.setAttribute('width', w);
+    inner.setAttribute('height', h);
+    inner.setAttribute('viewBox', clone.getAttribute('viewBox') || ('0 0 ' + w + ' ' + h));
+    inner.setAttribute('overflow', 'hidden');
+    while (clone.firstChild) { inner.appendChild(clone.firstChild); }
+    clone.appendChild(inner);
+  }
+
   // Append the export-only legend/attribution band to a DETACHED clone.
   // Returns the user-space height it added, or 0 if it could not be built —
   // a failure here degrades to the previous chart-only PNG, never to no PNG.
@@ -171,6 +190,9 @@ _CHART_DOWNLOAD_JS = r"""
     var size = svgSize(svg);
     var clone = svg.cloneNode(true);
     clone.setAttribute('xmlns', SVGNS);
+    // Keep the chart inside its own 880x600 viewport before the root viewBox
+    // grows for the legend, so the export clips exactly as the page does.
+    clipChart(clone, size[0], size[1]);
     // The legend is authored in the chart's own user units, directly below
     // y = size[1], so the clone grows in the viewBox as well as in the
     // width/height attributes. The live svg keeps 880x600 / '0 0 880 600'.

@@ -169,6 +169,9 @@
   var SCALE = 2;
   var PAD = 12;
   var BG = '#faf7f2';
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var LEGEND_H = 385;
+  var LEGEND_MARKUP = "<defs><linearGradient id=\"exportRamp\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#dc2626\"/><stop offset=\"0.25\" stop-color=\"#b61f1f\"/><stop offset=\"0.5\" stop-color=\"#901818\"/><stop offset=\"0.75\" stop-color=\"#6b1111\"/><stop offset=\"1\" stop-color=\"#450a0a\"/></linearGradient></defs><g font-family=\"Georgia, 'Times New Roman', serif\"><line x1=\"0\" y1=\"618\" x2=\"880\" y2=\"618\" stroke=\"#d6d3d1\" stroke-width=\"1\"/><text x=\"0\" y=\"644\" font-size=\"15\" fill=\"#1c1917\" font-weight=\"700\" letter-spacing=\"0.6\">HOW TO READ IT</text><rect x=\"0\" y=\"658\" width=\"64\" height=\"40\" fill=\"#891717\" stroke=\"#ffffff\" stroke-width=\"2\"/><text x=\"0\" y=\"716\" font-size=\"12.5\" fill=\"#44403c\"><tspan font-weight=\"700\" fill=\"#1c1917\">Area</tspan> \u2014 median weighted area</text><rect x=\"250\" y=\"658\" width=\"64\" height=\"40\" fill=\"#891717\" stroke=\"#ffffff\" stroke-width=\"2\"/><rect x=\"262\" y=\"665.5\" width=\"40\" height=\"25\" fill=\"#550e0e\" opacity=\"0.85\"/><text x=\"250\" y=\"716\" font-size=\"12.5\" fill=\"#44403c\"><tspan font-weight=\"700\" fill=\"#1c1917\">Inner core</tspan> \u2014 P10 area</text><rect x=\"500\" y=\"653\" width=\"80\" height=\"50\" fill=\"none\" stroke=\"#a8a29e\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><rect x=\"508\" y=\"658\" width=\"64\" height=\"40\" fill=\"#891717\" stroke=\"#ffffff\" stroke-width=\"2\"/><text x=\"500\" y=\"716\" font-size=\"12.5\" fill=\"#44403c\"><tspan font-weight=\"700\" fill=\"#1c1917\">Dashed frame</tspan> \u2014 P90 area</text><text x=\"0\" y=\"748\" font-size=\"13\" fill=\"#44403c\">8.0</text><rect x=\"28\" y=\"738\" width=\"150\" height=\"12\" rx=\"2\" fill=\"url(#exportRamp)\"/><text x=\"186\" y=\"748\" font-size=\"13\" fill=\"#44403c\">10.0</text><text x=\"228\" y=\"748\" font-size=\"13\" fill=\"#44403c\"><tspan font-weight=\"700\" fill=\"#1c1917\">Colour</tspan> \u2014 INFORM Severity Index (ACAPS, September 2026); all fourteen crises score 8.4\u20139.5 (Very High)</text><text x=\"0\" y=\"780\" font-size=\"13\" fill=\"#44403c\">Weighted area = need \u00d7 (1 + deaths \u00f7 78,350) \u2014 78,350 is Ukraine\u2019s 2025 toll as counted by ACLED,</text><text x=\"0\" y=\"799\" font-size=\"13\" fill=\"#44403c\">the normaliser from v1, kept so the multipliers stay comparable. Ukraine\u2019s median multiplier is 2.19.</text><line x1=\"0\" y1=\"819\" x2=\"880\" y2=\"819\" stroke=\"#d6d3d1\" stroke-width=\"1\"/><text x=\"0\" y=\"841\" font-size=\"12.5\" fill=\"#1c1917\" font-weight=\"700\">People needing humanitarian aid in 2026, weighted by 2025 conflict deaths</text><text x=\"0\" y=\"859\" font-size=\"12\" fill=\"#57534e\">https://www.gavmor.com/humanitarian-needs-report/ \u00b7 2026</text><text x=\"0\" y=\"881\" font-size=\"11.5\" fill=\"#57534e\">Sources. People in need: OCHA Global Humanitarian Overview 2026 and country Humanitarian Needs and Response Plans /</text><text x=\"0\" y=\"896\" font-size=\"11.5\" fill=\"#57534e\">Humanitarian Programme Cycle data, via Concern Worldwide\u2019s 2026 ranking. 2025 conflict deaths: UCDP Country-Year</text><text x=\"0\" y=\"911\" font-size=\"11.5\" fill=\"#57534e\">Dataset on Organized Violence v26.1 (low/best/high per country), ACLED, IISS Armed Conflict Survey 2025, UN-verified</text><text x=\"0\" y=\"926\" font-size=\"11.5\" fill=\"#57534e\">counts (BINUH for Haiti). Severity: ACAPS INFORM Severity Index, September 2026. Method: per-crisis metalog</text><text x=\"0\" y=\"941\" font-size=\"11.5\" fill=\"#57534e\">distributions fitted from the source spread and sampled 10,000 times with the sipkit kernel (branch metalog-fit, HDR</text><text x=\"0\" y=\"956\" font-size=\"11.5\" fill=\"#57534e\">PRNG seed 1956, Gaussian copula rho 0.5); full data and fitted numbers in data-v2.csv, mc-spec-v2.json and</text><text x=\"0\" y=\"971\" font-size=\"11.5\" fill=\"#57534e\">weighted-v2.json. Built 3 December 2026. Supersedes the 2 December v1 chart.</text></g>";
   var figures = document.querySelectorAll('figure.chart');
   if (!figures.length) { return; }
   var probe = document.createElement('canvas');
@@ -200,25 +203,84 @@
     }
   }
 
+  // Move the chart's own children into a nested <svg> viewport of exactly the
+  // live chart's size. On the page the root viewBox clips everything outside
+  // 880x600 (the P90 dashed frames overhang that edge by design); the export
+  // grows the root viewBox to make room for the legend, which would otherwise
+  // un-clip that overhang and leak stray marks into the gap below the treemap.
+  // The nested viewport restores the page's clip, and because the legend is
+  // appended AFTER this it sits outside the clip and still renders.
+  function clipChart(clone, w, h) {
+    var inner = document.createElementNS(SVGNS, 'svg');
+    inner.setAttribute('x', '0');
+    inner.setAttribute('y', '0');
+    inner.setAttribute('width', w);
+    inner.setAttribute('height', h);
+    inner.setAttribute('viewBox', clone.getAttribute('viewBox') || ('0 0 ' + w + ' ' + h));
+    inner.setAttribute('overflow', 'hidden');
+    while (clone.firstChild) { inner.appendChild(clone.firstChild); }
+    clone.appendChild(inner);
+  }
+
+  // Append the export-only legend/attribution band to a DETACHED clone.
+  // Returns the user-space height it added, or 0 if it could not be built —
+  // a failure here degrades to the previous chart-only PNG, never to no PNG.
+  function appendLegend(clone) {
+    if (!LEGEND_MARKUP || typeof DOMParser === 'undefined') { return 0; }
+    var doc;
+    try {
+      doc = new DOMParser().parseFromString(
+        '<svg xmlns="' + SVGNS + '">' + LEGEND_MARKUP + '</svg>',
+        'image/svg+xml');
+    } catch (e) { return 0; }
+    if (!doc || !doc.documentElement) { return 0; }
+    if (doc.getElementsByTagName('parsererror').length) { return 0; }
+    var nodes = Array.prototype.slice.call(doc.documentElement.childNodes);
+    if (!nodes.length) { return 0; }
+    for (var i = 0; i < nodes.length; i++) {
+      clone.appendChild(document.importNode(nodes[i], true));
+    }
+    return LEGEND_H;
+  }
+
   function render(fig, done) {
     var svg = fig.querySelector('svg');
     if (!svg) { done('no chart found'); return; }
     var size = svgSize(svg);
     var clone = svg.cloneNode(true);
-    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    clone.setAttribute('width', size[0]);
-    clone.setAttribute('height', size[1]);
+    clone.setAttribute('xmlns', SVGNS);
+    // Keep the chart inside its own 880x600 viewport before the root viewBox
+    // grows for the legend, so the export clips exactly as the page does.
+    clipChart(clone, size[0], size[1]);
+    // The legend is authored in the chart's own user units, directly below
+    // y = size[1], so the clone grows in the viewBox as well as in the
+    // width/height attributes. The live svg keeps 880x600 / '0 0 880 600'.
+    var extra = appendLegend(clone);
+    var outW = size[0];
+    var outH = size[1] + extra;
+    clone.setAttribute('width', outW);
+    clone.setAttribute('height', outH);
+    clone.setAttribute('viewBox', '0 0 ' + outW + ' ' + outH);
+    // Opaque fill as the clone's first child, so the serialized SVG stands on
+    // its own; the canvas fillRect below stays as belt and braces.
+    var bg = document.createElementNS(SVGNS, 'rect');
+    bg.setAttribute('x', '0');
+    bg.setAttribute('y', '0');
+    bg.setAttribute('width', outW);
+    bg.setAttribute('height', outH);
+    bg.setAttribute('fill', BG);
+    clone.insertBefore(bg, clone.firstChild);
     var markup = new XMLSerializer().serializeToString(clone);
     var img = new Image();
     img.onload = function () {
       var canvas = document.createElement('canvas');
-      canvas.width = Math.round((size[0] + PAD * 2) * SCALE);
-      canvas.height = Math.round((size[1] + PAD * 2) * SCALE);
+      canvas.width = Math.round((outW + PAD * 2) * SCALE);
+      canvas.height = Math.round((outH + PAD * 2) * SCALE);
       var ctx = canvas.getContext('2d');
       ctx.fillStyle = BG;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, PAD * SCALE, PAD * SCALE,
-                    Math.round(size[0] * SCALE), Math.round(size[1] * SCALE));
+                    Math.round(outW * SCALE), Math.round(outH * SCALE));
       var name = (fig.getAttribute('data-chart-slug') || 'chart') + '.png';
       if (canvas.toBlob) {
         canvas.toBlob(function (blob) {

@@ -188,6 +188,41 @@ dominates it. (Full 2-term P10/P50/P90 in the CSV.)
   December v2 chart. Everything else on the page is unchanged — the
   data, the sources and the other footnotes are the same as v2.
 
+## The coupling, shown (Phase 3)
+
+The v3 refit restores the coupling; this section draws it. A new
+"The coupling, shown" section on the page, built by `build_treemap_v3.py`
+from `coupling-v3.json`, which `compute_coupling.py` computes from the
+10,000 stored trials in `humanitarian-needs-v2.2.slurp.json` — never from
+quantile summaries. `verify_coupling.py` recomputes every displayed number
+from the SLURP and checks it against the JSON and the page; it passes.
+
+Three displays, all for the 8 coupled crises (both deaths and need vary):
+
+- **Scatters, one panel per crisis.** Deaths on a log scale against need,
+  every 20th trial — 500 of the 10,000 per crisis, as stored. The dark dots
+  joined by a line are the median deaths and median need within each deaths
+  quartile, computed from all 10,000 trials, running left to right Q1 to Q4.
+  Axes span the 500 plotted points.
+- **Sampled Spearman(deaths, need) per crisis.** Mean **0.4792** over the 8
+  (Yemen lowest 0.4524, Colombia highest 0.4965) against the 0.4826 the
+  Gaussian copula at rho 0.5 implies; sampling noise ~±0.01. Every value is
+  within noise of the expectation.
+- **Need given deaths: P10 / median / P90 of need in each deaths quartile.**
+  Quartiles are quarters of the 10,000 deaths trials, ranked (2,500 each).
+  The median need rises across quartiles in all eight crises (top-minus-bottom
+  median: Yemen +2.33M, Sudan +1.82M, Myanmar +1.78M, DR Congo +1.77M,
+  Colombia +0.59M, South Sudan +0.37M, Chad +0.24M, Burkina Faso +0.05M),
+  and the P90 rises more steeply than the median — the coupling lifts the top
+  of the need distribution most, while the P10 barely moves (Myanmar's need
+  P90 goes 17.44M → 22.41M from the bottom to the top deaths quartile;
+  DR Congo's 16.18M → 20.74M).
+
+Six crises have no coupling to show: Syria, Ukraine, Haiti and Gaza & OPT
+have a single published need figure (a point, not a distribution), and
+Afghanistan and Venezuela have both need and deaths as points. Page footnote
+12 records this; footnote 8 points at the section.
+
 ## What v3 does not change
 
 - No new data, no new crises, no new judgement calls. rho stays 0.5

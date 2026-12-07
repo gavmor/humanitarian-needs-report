@@ -26,6 +26,11 @@ v3 spec (methodology-v3.md, mc-spec-notes.md):
   and in the legend table.
 - All need figures are OCHA-family (GHO 2026 / HNRPs / HPC); the v1 blue
   outline distinction no longer applies and is dropped.
+- Coupling displays (Phase 3): a "The coupling, shown" section built from
+  coupling-v3.json (compute_coupling.py, from the SLURP trial arrays) —
+  per-crisis deaths-vs-need scatters (every 20th trial, 500 per crisis),
+  sampled Spearman per coupled crisis, and need P10/P50/P90 conditional on
+  deaths quartile.
 """
 import html
 import json
@@ -38,6 +43,13 @@ HERE = Path(__file__).resolve().parent
 WEIGHTED = json.load(open(HERE / "weighted-v3.json"))
 BY_NAME = {c["name"]: c for c in WEIGHTED["crises"]}
 TOTALS = WEIGHTED["totals"]
+
+# Coupling displays (Phase 3): computed from the stored SLURP trials by
+# compute_coupling.py — Spearman per coupled crisis, need conditional on
+# deaths quartile, and a stride-20 scatter subsample. The build fails loudly
+# if this file is absent, so the page can never silently show stale coupling
+# numbers.
+COUPLING = json.load(open(HERE / "coupling-v3.json"))
 
 # name, INFORM Severity (ACAPS Sept 2026), driver
 META = {
@@ -415,6 +427,228 @@ def build_export_legend():
 
 EXPORT_LEGEND_SVG, PNG_LEGEND_H = build_export_legend()
 
+def _fmt_deaths(n):
+    return f"{n:,.0f}"
+
+
+def _fmt_need_tick(v, decimals):
+    return f"{v:.{decimals}f}"
+
+
+def build_scatter_panel(name, sev):
+    """One small-multiple scatter: deaths (log x) vs need (linear y).
+
+    Points are the stride-20 subsample stored in coupling-v3.json (every 20th
+    trial, 500 per crisis, as stored). The dark dots joined by a line are the
+    median deaths and median need within each deaths quartile, computed from
+    all 10,000 trials. Axes span the plotted points.
+    """
+    import math
+    row = COUPLING["per_crisis"][name]
+    sc = COUPLING["scatter"][name]
+    color = sev_color(sev)
+    PW, PH = 440, 235
+    ML, MR, MT, MB = 46, 10, 10, 34
+    plot_w, plot_h = PW - ML - MR, PH - MT - MB
+    deaths = sc["deaths"]
+    need = sc["need"]
+    lx = [math.log10(v) for v in deaths]
+    lx0, lx1 = min(lx), max(lx)
+    lx0 -= 0.02 * (lx1 - lx0)
+    lx1 += 0.02 * (lx1 - lx0)
+    n0, n1 = min(need), max(need)
+    n0 -= 0.04 * (n1 - n0)
+    n1 += 0.04 * (n1 - n0)
+
+    def X(v):
+        return ML + (math.log10(v) - lx0) / (lx1 - lx0) * plot_w
+
+    def Y(v):
+        return MT + (1 - (v - n0) / (n1 - n0)) * plot_h
+
+    parts = [f'<svg width="{PW}" height="{PH}" viewBox="0 0 {PW} {PH}" '
+             f'xmlns="http://www.w3.org/2000/svg" role="img" '
+             f'aria-label="Scatter of deaths against need for {html.escape(name)}">']
+    # gridlines + ticks: powers of ten on log deaths; nice ticks on need
+    xticks = [10 ** k for k in range(math.ceil(lx0), math.floor(lx1) + 1)]
+    if len(xticks) < 2:
+        xticks = [10 ** lx0, 10 ** lx1]
+    for t in xticks:
+        x = X(t)
+        parts.append(f'<line x1="{x:.1f}" y1="{MT}" x2="{x:.1f}" y2="{MT + plot_h}" '
+                     f'stroke="#e7e5e4" stroke-width="1"/>')
+        parts.append(f'<text x="{x:.1f}" y="{MT + plot_h + 14:.1f}" font-size="10" '
+                     f'fill="#78716c" text-anchor="middle">{_fmt_deaths(t)}</text>')
+    dec = 1 if (n1 - n0) >= 1.0 else 2
+    dmin, dmax = min(need), max(need)
+    for t in (dmin, (dmin + dmax) / 2, dmax):
+        y = Y(t)
+        parts.append(f'<line x1="{ML}" y1="{y:.1f}" x2="{ML + plot_w}" y2="{y:.1f}" '
+                     f'stroke="#e7e5e4" stroke-width="1"/>')
+        parts.append(f'<text x="{ML - 5:.1f}" y="{y + 3:.1f}" font-size="10" '
+                     f'fill="#78716c" text-anchor="end">{_fmt_need_tick(t, dec)}</text>')
+    # axes
+    parts.append(f'<line x1="{ML}" y1="{MT + plot_h}" x2="{ML + plot_w}" y2="{MT + plot_h}" '
+                 f'stroke="#a8a29e" stroke-width="1"/>')
+    parts.append(f'<line x1="{ML}" y1="{MT}" x2="{ML}" y2="{MT + plot_h}" '
+                 f'stroke="#a8a29e" stroke-width="1"/>')
+    parts.append(f'<text x="{ML + plot_w / 2:.1f}" y="{PH - 6:.1f}" font-size="10" '
+                 f'fill="#78716c" text-anchor="middle">deaths in 2025 (log scale)</text>')
+    parts.append(f'<text x="11" y="{MT + plot_h / 2:.1f}" font-size="10" fill="#78716c" '
+                 f'text-anchor="middle" transform="rotate(-90 11 {MT + plot_h / 2:.1f})">'
+                 f'in need (millions)</text>')
+    # the 500 subsampled trials
+    pts = "".join(
+        f'<circle cx="{X(d):.1f}" cy="{Y(n):.1f}" r="1.8"/>'
+        for d, n in zip(deaths, need))
+    parts.append(f'<g fill="{color}" fill-opacity="0.32">{pts}</g>')
+    # quartile medians (full 10,000 trials): dark dots joined by a line
+    cond = row["need_given_deaths_quartile"]
+    qpts = [(cond[q]["deaths_p50"], cond[q]["p50"]) for q in ("Q1", "Q2", "Q3", "Q4")]
+    qxy = [(X(d), Y(n)) for d, n in qpts]
+    for (x, y) in qxy:
+        assert ML - 1 <= x <= ML + plot_w + 1 and MT - 1 <= y <= MT + plot_h + 1, \
+            (name, x, y)
+    line = " ".join(f"{x:.1f},{y:.1f}" for x, y in qxy)
+    parts.append(f'<polyline points="{line}" fill="none" stroke="#1c1917" '
+                 f'stroke-width="1.5"/>')
+    # No per-dot labels: the quartile medians sit close together and the
+    # labels collided. The dots run left to right Q1 to Q4 by construction
+    # (deaths quartiles are ordered), stated in the section text.
+    for (x, y) in qxy:
+        parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" fill="#1c1917" '
+                     f'stroke="#ffffff" stroke-width="1"/>')
+    parts.append('</svg>')
+    return "".join(parts)
+
+
+def build_coupling_section():
+    """The three coupling displays: scatters, Spearman table, conditional table.
+
+    All numbers come from COUPLING (coupling-v3.json), computed from the SLURP
+    trial arrays by compute_coupling.py — nothing here is hand-typed.
+    """
+    coupled = COUPLING["coupled_crises"]
+    per = COUPLING["per_crisis"]
+
+    panels = []
+    for name in coupled:
+        sev = META[name][0]
+        rho = per[name]["spearman"]
+        panels.append(
+            f'<div class="panel"><h4>{html.escape(name)} '
+            f'<span>&mdash; Spearman {rho:.3f} &middot; 500 plotted trials</span></h4>'
+            f'{build_scatter_panel(name, sev)}</div>')
+    scatter_grid = '<div class="scatter-grid">' + "".join(panels) + "</div>"
+
+    srows = []
+    for name in coupled:
+        srows.append(f'<tr><td><span class="sw" style="background:{sev_color(META[name][0])}"></span>'
+                     f'{html.escape(name)}</td>'
+                     f'<td class="num">{per[name]["spearman"]:.3f}</td></tr>')
+    spearman_table = (
+        '<table><tr><th>Crisis</th>'
+        '<th class="num">Sampled Spearman (deaths, need)</th></tr>'
+        + "".join(srows) +
+        f'<tr><td><b>Mean, 8 coupled crises</b></td>'
+        f'<td class="num"><b>{COUPLING["spearman_mean"]:.4f}</b></td></tr>'
+        f'<tr><td>Gaussian-copula expectation at rho&nbsp;=&nbsp;0.5</td>'
+        f'<td class="num">{COUPLING["gaussian_expectation_rho_0.5"]:.4f}</td></tr>'
+        '</table>')
+
+    def cond_cell(q):
+        c = q
+        return (f'{c["p50"]:.2f} <span class="rg">({c["p10"]:.2f}\u2013{c["p90"]:.2f})</span>')
+
+    crows = []
+    for name in coupled:
+        row = per[name]
+        cond = row["need_given_deaths_quartile"]
+        dq = row["deaths_quartiles"]
+        shift = cond["Q4"]["p50"] - cond["Q1"]["p50"]
+        crows.append(
+            f'<tr><td>{html.escape(name)}<br><span class="rg" style="white-space:nowrap">'
+            f'Q1 &lt; {_fmt_deaths(dq["q1"])}</span><br>'
+            f'<span class="rg" style="white-space:nowrap">Q4 &ge; {_fmt_deaths(dq["q3"])}</span></td>'
+            + "".join(f'<td class="num">{cond_cell(cond[q])}</td>'
+                      for q in ("Q1", "Q2", "Q3", "Q4"))
+            + f'<td class="num">+{shift:.2f}M</td></tr>')
+    cond_table = (
+        '<table><tr><th>Crisis</th>'
+        '<th class="num">Bottom quarter of deaths</th>'
+        '<th class="num">Second quarter</th>'
+        '<th class="num">Third quarter</th>'
+        '<th class="num">Top quarter of deaths</th>'
+        '<th class="num">Top &minus; bottom (median)</th></tr>'
+        + "".join(crows) + '</table>')
+
+    excl_names = [c for c in ("Syria", "Ukraine", "Haiti", "Gaza & OPT")
+                  if c in COUPLING["excluded"]]
+    excl_line = (
+        f'Six crises have no coupling to show: {", ".join(excl_names)} have a '
+        f'single published need figure &mdash; a point, not a distribution &mdash; '
+        f'and Afghanistan and Venezuela have both need and deaths as points, '
+        f'so there is nothing to correlate.')
+    lo = min(coupled, key=lambda c: per[c]["spearman"])
+    hi = max(coupled, key=lambda c: per[c]["spearman"])
+    # the two crises where the P90 lift across quartiles is steepest in
+    # absolute terms, named in the paragraph below
+    lift = {c: per[c]["need_given_deaths_quartile"]["Q4"]["p90"]
+            - per[c]["need_given_deaths_quartile"]["Q1"]["p90"] for c in coupled}
+    lift_names = sorted(coupled, key=lambda c: -lift[c])[:2]
+    lift_sentence = "; ".join(
+        f'{html.escape(c)}&rsquo;s need P90 goes from '
+        f'{per[c]["need_given_deaths_quartile"]["Q1"]["p90"]:.2f}M in the '
+        f'bottom deaths quartile to '
+        f'{per[c]["need_given_deaths_quartile"]["Q4"]["p90"]:.2f}M in the top'
+        for c in lift_names)
+
+    return f"""
+  <section class="coupling">
+    <h2>The coupling, shown</h2>
+    <p>The treemap shows the two distributions side by side; this section shows
+    them <b>jointly</b>. In the simulation each crisis&rsquo;s deaths and need are
+    drawn together with a Gaussian copula at rho&nbsp;=&nbsp;0.5 &mdash; a judgement
+    call, no source estimates the correlation &mdash; so a trial with high deaths
+    tends to be a trial with high need. The v2 fits broke that link (sampled
+    Spearman 0.34); the v3 refit restores it. Everything below is computed from
+    the 10,000 stored trials in <i>humanitarian-needs-v2.2.slurp.json</i>, never
+    from the quantile summaries.</p>
+
+    <h3>Deaths against need, trial by trial</h3>
+    <p>One point per plotted trial, deaths on a log scale. Each panel shows every
+    20th trial &mdash; 500 of the 10,000 per crisis, as stored. The dark dots
+    joined by a line are the median deaths and median need within each deaths
+    quartile, computed from all 10,000 trials and running left to right from
+    the bottom quartile (Q1) to the top (Q4): the cloud is the subsample, the
+    line is the full run.</p>
+    {scatter_grid}
+
+    <h3>Sampled Spearman correlation, deaths vs need</h3>
+    <p>The rank correlation of the stored trial pairs, per coupled crisis. The
+    Gaussian copula at rho&nbsp;=&nbsp;0.5 implies {COUPLING["gaussian_expectation_rho_0.5"]:.4f}; sampling noise is
+    about &plusmn;0.01. {html.escape(lo)} is the lowest at {per[lo]["spearman"]:.3f}, {html.escape(hi)} the highest at
+    {per[hi]["spearman"]:.3f}. {excl_line}</p>
+    {spearman_table}
+
+    <h3>Need given deaths: P10 / median / P90 of need in each deaths quartile</h3>
+    <p>Quartiles are quarters of the 10,000 deaths trials, ranked; each holds
+    exactly 2,500 trials. Each cell is the median people in need within that
+    deaths quartile, with its P10&ndash;P90 in grey. The coupling lifts the top
+    of the need distribution most: the P10 of need barely moves across deaths
+    quartiles, while the median rises and the P90 rises steeply &mdash; {lift_sentence}.</p>
+    {cond_table}
+    <p class="method-note">Method note. Spearman is the rank correlation of the
+    stored (deaths, need) trial pairs; the Gaussian-copula expectation
+    6/&pi;&nbsp;&middot;&nbsp;arcsin(0.25)&nbsp;=&nbsp;0.4826 is what rho&nbsp;=&nbsp;0.5
+    implies for a Spearman. The displays use the trials as stored in the SLURP,
+    including the metalog&rsquo;s far-tail draws; the axes of each scatter span
+    its 500 plotted points. Exact per-crisis numbers, including the deaths
+    quartile cut-offs, are in <i>coupling-v3.json</i>.</p>
+  </section>
+"""
+
+
 CHART_DOWNLOAD_JS = _CHART_DOWNLOAD_JS % {
     "scale": PNG_SCALE,
     "pad": PNG_PAD,
@@ -589,6 +823,8 @@ def build():
             f'<tr class="driver"><td colspan="6">{html.escape(r["driver"])}</td></tr>'
         )
 
+    coupling_section = build_coupling_section()
+
     page = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -643,6 +879,21 @@ def build():
   .notes ol {{ margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.55; color: #44403c; }}
   .notes li {{ margin-bottom: 6px; }}
   .sources {{ margin-top: 16px; font-size: 13px; line-height: 1.55; color: #57534e; }}
+  .coupling {{ margin-top: 22px; border-top: 1px solid #d6d3d1; padding-top: 14px; }}
+  .coupling h2 {{ font-size: 15px; margin: 0 0 8px; text-transform: uppercase;
+              letter-spacing: 0.04em; }}
+  .coupling h3 {{ font-size: 14px; margin: 18px 0 6px; }}
+  .coupling h3:first-of-type {{ margin-top: 12px; }}
+  .coupling p {{ font-size: 13.5px; line-height: 1.55; color: #44403c; margin: 0 0 10px; }}
+  .coupling p b {{ color: #1c1917; }}
+  .coupling p.method-note {{ font-size: 12.5px; color: #78716c; }}
+  .scatter-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px;
+                   margin: 10px 0 4px; }}
+  .panel {{ background: #ffffff; border: 1px solid #e7e5e4; border-radius: 6px;
+           padding: 10px 12px 8px; }}
+  .panel h4 {{ font-size: 13.5px; margin: 0 0 4px; }}
+  .panel h4 span {{ color: #78716c; font-weight: 400; }}
+  .panel svg {{ display: block; width: 100%; height: auto; }}
   @page {{ size: Letter landscape; margin: 0.5in; }}
   @media print {{
     .map svg {{ width: 100%; height: auto; }}
@@ -650,6 +901,7 @@ def build():
   }}
   @media screen and (max-width: 900px) {{
     .map svg {{ width: 100%; height: auto; }}
+    .scatter-grid {{ grid-template-columns: 1fr; }}
   }}
 </style>
 </head>
@@ -693,6 +945,8 @@ def build():
       {''.join(trows)}
     </table>
   </aside>
+
+  {coupling_section}
 
   <div class="notes">
     <h2>What this chart does not show</h2>
@@ -743,7 +997,8 @@ def build():
       <li><b>Need and deaths are correlated in the simulation (rho&nbsp;=&nbsp;0.5).</b> No
       source estimates that correlation; 0.5 is a judgement call. Totals are medians
       of the joint totals across crises, not sums of the per-crisis medians (the boxes
-      sum to 228.0M at their medians; the joint weighted total&rsquo;s median is 230.9M).</li>
+      sum to 228.0M at their medians; the joint weighted total&rsquo;s median is 230.9M).
+      The coupling is drawn, not just stated, in the section above.</li>
       <li><b>Different years.</b> The need figures are for 2026; the deaths cover 2025 only.</li>
       <li><b>Severity is one current scale.</b> INFORM Severity Index, ACAPS September 2026
       release, 0&ndash;10. Gaza uses the Palestine country roll-up (8.4); the Gaza-specific
@@ -751,6 +1006,14 @@ def build():
       <li><b>Funding is thin almost everywhere.</b> As of about 1 December 2026, OCHA&rsquo;s
       Financial Tracking Service has Venezuela 60.8% funded, Palestine 49.5%, Chad 49.0%,
       Colombia 47.2%, Haiti 38.8%, South Sudan 35.7% and Burkina Faso 31.7% of requirements.</li>
+      <li><b>The coupling is drawn, not just stated.</b> The section above plots the joint
+      trials: per-crisis scatters of deaths against need, the sampled Spearman
+      correlation for each coupled crisis, and need conditional on deaths quartile.
+      Eight crises have a coupling to show; the other six have a point-valued need
+      (and Afghanistan and Venezuela point-valued deaths too), so there is nothing
+      to correlate. The correlation is a modelling choice (rho&nbsp;=&nbsp;0.5,
+      Gaussian copula), not a measured fact &mdash; the displays show what that
+      choice does to the joint distribution, not what the world does.</li>
     </ol>
     <p class="sources"><b>Sources.</b> People in need: OCHA Global Humanitarian Overview 2026
     and country Humanitarian Needs and Response Plans / Humanitarian Programme Cycle data,

@@ -41,7 +41,11 @@ v3 (7 December 2026) refits the same data with monotone-constrained metalogs:
 the unconstrained v2 fits dipped (13 of 20 distributions), scrambling the
 need–deaths ranks; the refit recovers the expected correlation and moves the
 published percentiles by under 2% except Myanmar deaths (P10 +8.5%, P50 +7.2%),
-DR Congo deaths P50 (+4.9%) and Haiti deaths (+2.8%/+2.4%/+1.8%).
+DR Congo deaths P50 (+4.9%) and Haiti deaths (+2.8%/+2.4%/+1.8%). The page also
+shows the coupling itself ("The coupling, shown"): per-crisis deaths-vs-need
+scatters from the stored trials, the sampled Spearman per coupled crisis
+(mean 0.4792), and need conditional on deaths quartile — see
+`methodology-v3.md` and `coupling-v3.json`.
 
 ## Files
 
@@ -56,6 +60,12 @@ DR Congo deaths P50 (+4.9%) and Haiti deaths (+2.8%/+2.4%/+1.8%).
   weighted area, plus the joint totals.
 - `methodology-v3.md` — the full methodology write-up.
 - `humanitarian-needs-v2.2.slurp.json` — the SLURP storing the constrained run.
+- `coupling-v3.json` — the coupling displays' numbers: sampled Spearman per
+  coupled crisis, need P10/P50/P90 conditional on deaths quartile, and the
+  stride-20 scatter subsample — all computed from the SLURP trials.
+- `compute_coupling.py` — computes `coupling-v3.json` from the SLURP.
+- `verify_coupling.py` — recomputes every displayed coupling number from the
+  SLURP and checks it against `coupling-v3.json` and `index.html`.
 - v2 files (`build_treemap_v2.py`, `data-v2.csv`, `mc-spec-v2.json`,
   `weighted-v2.json`, `methodology-v2.md`) remain in the repo for the record.
 
@@ -64,8 +74,12 @@ DR Congo deaths P50 (+4.9%) and Haiti deaths (+2.8%/+2.4%/+1.8%).
 The Monte Carlo step lives in [gavmor/sipkit](https://github.com/gavmor/sipkit)
 (PR #11, branch `metalog-fit`): `cargo run --example treemap_v2 --
 mc-spec-v3.json weighted-v3.json`. That regenerates `weighted-v3.json`;
-`python3 build_treemap_v3.py` then rebuilds the page. The HTML rebuild needs
-only Python 3 and the committed JSON — no sipkit checkout required.
+`python3 compute_coupling.py` then recomputes `coupling-v3.json` from the
+SLURP, and `python3 build_treemap_v3.py` rebuilds the page (it fails loudly
+if `coupling-v3.json` is absent, so the page can never show stale coupling
+numbers). `python3 verify_coupling.py` rechecks every displayed coupling
+number against the SLURP. The HTML rebuild needs only Python 3 and the
+committed JSON — no sipkit checkout required.
 
 ## Sources
 

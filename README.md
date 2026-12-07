@@ -11,12 +11,13 @@ Live: https://gavmor.github.io/humanitarian-needs-report/
   where 78,350 is Ukraine's 2025 toll, the highest single figure. The multiplier
   is a display choice, stated on the chart — it is not a severity score.
 - **Each box carries its uncertainty**: a dark inner core at P10 and a faint
-  dashed frame at P90. Boxes with no visible frame (Venezuela, Afghanistan) have
-  no spread in the data — that is the honest picture, not a bug.
+  dashed frame at P90. Venezuela has no visible frame (a point in both
+  dimensions); Afghanistan's weighted P10–P90 band is 22.05–22.24M, too narrow
+  to draw at this scale — likewise the honest picture, not a bug.
 - **Colour** is the ACAPS INFORM Severity Index (September 2026, 0–10), a single
   current numeric scale. All fourteen crises score 8.4–9.5, i.e. Very High.
 - **Totals (medians of the joint totals)**: 180.9M people in need (P10–P90
-  176.0–185.8); 230.9M weighted (209.4–245.2).
+  176.0–185.8); 230.9M weighted (209.5–245.2).
 
 ## Downloading the chart
 
@@ -46,38 +47,56 @@ shows the coupling itself ("The coupling, shown"): per-crisis deaths-vs-need
 scatters from the stored trials, the sampled Spearman per coupled crisis
 (mean 0.4792), and need conditional on deaths quartile — see
 `methodology-v3.md` and `coupling-v3.json`.
+v4 (7 December 2026) turns Afghanistan's deaths from a point into a range:
+UCDP v26.1 low/best/high 180/332/870 as P10/P50/P90, retrieved from UCDP's
+own country-year file (the low/high were "NOT RETRIEVED" in v2/v3). The
+3-term fit needed no compromise — it was already monotone and hits all three
+points exactly. Afghanistan's weighted area is now 22.05M–22.24M (P10–P90)
+around the unchanged 22.09M median; the totals move under 0.1% in every
+cell. Afghanistan joins the vertical-line group in "The coupling, shown";
+Venezuela is the only single point left. See `methodology-v4.md`.
 
 ## Files
 
 - `index.html` — the report itself (self-contained, inline SVG).
-- `build_treemap_v3.py` — rebuilds `index.html` from `weighted-v3.json`.
+- `build_treemap_v4.py` — rebuilds `index.html` from `weighted-v4.json`.
 - `render_check.py` — render-checks the page via WeasyPrint to PDF/PNG
   (the step that catches layout errors before delivery).
-- `data-v3.csv` — every figure with its source and what it actually counts
-  (79 rows; identical to `data-v2.csv` — v3 changed the fit, not the data).
-- `mc-spec-v3.json`, `mc-spec-notes.md` — the Monte Carlo spec and notes.
-- `weighted-v3.json` — per-crisis P10/P50/P90 of need, deaths, multiplier and
+- `data-v4.csv` — every figure with its source and what it actually counts
+  (80 rows; the Afghanistan low/high filled in, the Venezuela note corrected).
+- `mc-spec-v4.json`, `mc-spec-notes.md` — the Monte Carlo spec and notes.
+- `weighted-v4.json` — per-crisis P10/P50/P90 of need, deaths, multiplier and
   weighted area, plus the joint totals.
-- `methodology-v3.md` — the full methodology write-up.
-- `humanitarian-needs-v2.2.slurp.json` — the SLURP storing the constrained run.
-- `coupling-v3.json` — the coupling displays' numbers: sampled Spearman per
+- `compute_weighted_v4.py` — computes `weighted-v4.json` from the SLURP
+  trials; run against the v2.2 SLURP it reproduces `weighted-v3.json`
+  byte-for-byte (percentile method "lower").
+- `methodology-v4.md` — the v4 delta: the retrieval, the fit, what moved.
+- `humanitarian-needs-v2.3.slurp.json` — the SLURP storing the v4 run
+  (version 3 of the `humanitarian-needs-v2` model).
+- `coupling-v4.json` — the coupling displays' numbers: sampled Spearman per
   coupled crisis, need P10/P50/P90 conditional on deaths quartile, and the
   stride-20 scatter subsample — all computed from the SLURP trials.
-- `compute_coupling.py` — computes `coupling-v3.json` from the SLURP.
-- `verify_coupling.py` — recomputes every displayed coupling number from the
-  SLURP and checks it against `coupling-v3.json` and `index.html`.
-- v2 files (`build_treemap_v2.py`, `data-v2.csv`, `mc-spec-v2.json`,
+- `compute_coupling_v4.py` — computes `coupling-v4.json` from the SLURP.
+- `verify_coupling_v4.py` — recomputes every displayed coupling number from
+  the SLURP and checks it against `coupling-v4.json` and `index.html`.
+- v3 files (`build_treemap_v3.py`, `data-v3.csv`, `mc-spec-v3.json`,
+  `weighted-v3.json`, `methodology-v3.md`, `coupling-v3.json`,
+  `compute_coupling.py`, `verify_coupling.py`) and v2 files
+  (`build_treemap_v2.py`, `data-v2.csv`, `mc-spec-v2.json`,
   `weighted-v2.json`, `methodology-v2.md`) remain in the repo for the record.
 
 ## Rebuilding
 
 The Monte Carlo step lives in [gavmor/sipkit](https://github.com/gavmor/sipkit)
-(PR #11, branch `metalog-fit`): `cargo run --example treemap_v2 --
-mc-spec-v3.json weighted-v3.json`. That regenerates `weighted-v3.json`;
-`python3 compute_coupling.py` then recomputes `coupling-v3.json` from the
-SLURP, and `python3 build_treemap_v3.py` rebuilds the page (it fails loudly
-if `coupling-v3.json` is absent, so the page can never show stale coupling
-numbers). `python3 verify_coupling.py` rechecks every displayed coupling
+(PR #11, branch `metalog-fit`) and in `rerun-slurp-v3` (working directory):
+it regenerates the SLURP from `mc-spec-v4.json` and
+`constrained-coeffs-v4.json`. `python3 compute_weighted_v4.py
+humanitarian-needs-v2.3.slurp.json weighted-v4.json` then computes the
+weighted percentiles from the stored trials, `python3
+compute_coupling_v4.py` recomputes `coupling-v4.json` from the SLURP, and
+`python3 build_treemap_v4.py` rebuilds the page (it fails loudly if
+`coupling-v4.json` is absent, so the page can never show stale coupling
+numbers). `python3 verify_coupling_v4.py` rechecks every displayed coupling
 number against the SLURP. The HTML rebuild needs only Python 3 and the
 committed JSON — no sipkit checkout required.
 
@@ -87,9 +106,9 @@ Need: UN OCHA Global Humanitarian Overview 2026 and country Humanitarian
 Response Plans, via Concern Worldwide's 2026 ranking. Deaths: UCDP (Uppsala
 Conflict Data Program, v26.1), ACLED, IISS Armed Conflict Survey 2025, and
 UN-verified counts (OHCHR/BINUH). Severity: ACAPS INFORM Severity Index,
-September 2026. Full per-figure sourcing is in `data-v3.csv`.
+September 2026. Full per-figure sourcing is in `data-v4.csv`.
 
 ## Licence
 
 CC BY 4.0 — see `LICENSE`. The underlying figures remain the property of
-their sources; cite them as `data-v3.csv` does.
+their sources; cite them as `data-v4.csv` does.

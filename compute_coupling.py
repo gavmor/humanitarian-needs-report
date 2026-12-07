@@ -34,26 +34,67 @@ def load():
 
 
 def is_constant(a):
-    return float(a.min()) == float(a.max())
+    """Point-valued at any precision the page displays.
+
+    Afghanistan/Venezuela deaths are 332/2 plus float noise ~1e-13 from the
+    metalog evaluation — twelve orders below the published figure. Exact float
+    equality would call them varying; a 1e-9 relative tolerance calls them
+    what they are: points.
+    """
+    lo, hi = float(a.min()), float(a.max())
+    return hi - lo <= 1e-9 * max(1.0, abs(float(np.median(a))))
 
 
 def pct(a, q):
     return float(np.percentile(a, q, method="linear"))
 
 
+def cond_rows(deaths, need):
+    """Need P10/P50/P90 + deaths median within each deaths quartile.
+
+    Quartile membership by rank: exact quarters of the 10,000 trials.
+    """
+    order = np.argsort(deaths, kind="stable")
+    quart = np.empty(10000, dtype=int)
+    for i in range(4):
+        quart[order[i * 2500:(i + 1) * 2500]] = i
+    cond = {}
+    for i, label in enumerate(["Q1", "Q2", "Q3", "Q4"]):
+        sub = need[quart == i]
+        sub_d = deaths[quart == i]
+        assert len(sub) == 2500
+        cond[label] = {"p10": pct(sub, 10), "p50": pct(sub, 50),
+                       "p90": pct(sub, 90),
+                       "deaths_p50": pct(sub_d, 50)}
+    return cond
+
+
 def main():
     d = load()
-    coupled, excluded = [], {}
+    kinds, degenerate = {}, {}
     for c in CRISES:
         deaths, need = d[f"{c}/deaths"], d[f"{c}/need"]
         dc, nc = is_constant(deaths), is_constant(need)
-        if dc or nc:
-            excluded[c] = ("both constant" if dc and nc else
-                           "deaths constant" if dc else "need constant")
+        if dc and nc:
+            kinds[c] = "both-points"
+        elif nc:
+            kinds[c] = "need-point"
+        elif dc:
+            # Not present in this data: deaths a point, need a distribution.
+            # Fail loudly rather than ship a display shape nobody designed.
+            raise ValueError(f"{c}: deaths point-valued but need varies")
         else:
-            coupled.append(c)
+            kinds[c] = "coupled"
+        if kinds[c] != "coupled":
+            degenerate[c] = {
+                "kind": kinds[c],
+                "reason": ("need and deaths are both single published "
+                           "figures (points)" if kinds[c] == "both-points" else
+                           "need is a single published figure (point)"),
+            }
+    coupled = [c for c in CRISES if kinds[c] == "coupled"]
     print(f"coupled ({len(coupled)}): {', '.join(coupled)}")
-    print(f"excluded ({len(excluded)}): {excluded}")
+    print(f"degenerate ({len(degenerate)}): {degenerate}")
 
     rows = {}
     for c in coupled:
@@ -61,19 +102,7 @@ def main():
         rho, _ = spearmanr(deaths, need)
         # deaths quartiles (trial quartiles, linear interpolation)
         q1, q2, q3 = pct(deaths, 25), pct(deaths, 50), pct(deaths, 75)
-        # quartile membership by rank: exact quarters of 10,000 trials
-        order = np.argsort(deaths, kind="stable")
-        quart = np.empty(10000, dtype=int)
-        for i in range(4):
-            quart[order[i * 2500:(i + 1) * 2500]] = i
-        cond = {}
-        for i, label in enumerate(["Q1", "Q2", "Q3", "Q4"]):
-            sub = need[quart == i]
-            sub_d = deaths[quart == i]
-            assert len(sub) == 2500
-            cond[label] = {"p10": pct(sub, 10), "p50": pct(sub, 50),
-                           "p90": pct(sub, 90),
-                           "deaths_p50": pct(sub_d, 50)}
+        cond = cond_rows(deaths, need)
         rows[c] = {
             "spearman": float(rho),
             "deaths_quartiles": {"q1": q1, "q2": q2, "q3": q3},
@@ -86,6 +115,37 @@ def main():
               f"need|Q4 p50={cond['Q4']['p50']:.2f} "
               f"(Q4-Q1 p50 = {cond['Q4']['p50'] - cond['Q1']['p50']:+.2f}M)")
 
+    # Degenerate rows: no Spearman is computed for a constant (it is
+    # undefined, not zero). need-point crises keep real deaths quartiles and a
+    # flat conditional row; both-points crises are a single point in both
+    # dimensions, with quartiles and range set to that point.
+    for c in CRISES:
+        if kinds[c] == "coupled":
+            continue
+        deaths, need = d[f"{c}/deaths"], d[f"{c}/need"]
+        need_c = float(need[0])
+        cond = cond_rows(deaths, need)
+        row = {
+            "kind": kinds[c],
+            "spearman": None,
+            "deaths_range": [float(deaths.min()), float(deaths.max())],
+            "need_range": [need_c, need_c],
+            "need_constant": need_c,
+            "need_given_deaths_quartile": cond,
+        }
+        if kinds[c] == "both-points":
+            deaths_c = round(float(np.median(deaths)))
+            row["deaths_constant"] = deaths_c
+            row["deaths_quartiles"] = {"q1": deaths_c, "q2": deaths_c, "q3": deaths_c}
+            row["deaths_range"] = [deaths_c, deaths_c]
+        else:
+            row["deaths_quartiles"] = {"q1": pct(deaths, 25),
+                                       "q2": pct(deaths, 50),
+                                       "q3": pct(deaths, 75)}
+        rows[c] = row
+        print(f"{c:12s} {kinds[c]}: need flat at {need_c}M; "
+              f"deaths {'= ' + format(row['deaths_constant'], ',.0f') if kinds[c] == 'both-points' else 'varies'}")
+
     vals = [rows[c]["spearman"] for c in coupled]
     print(f"mean spearman = {np.mean(vals):.4f}  min = {min(vals):.4f} "
           f"({coupled[int(np.argmin(vals))]})  max = {max(vals):.4f} "
@@ -93,13 +153,21 @@ def main():
     print("Gaussian-copula expectation at rho=0.5: 6/pi*asin(0.25) = "
           f"{6 / np.pi * np.arcsin(0.25):.4f}")
 
-    # Scatter subsample: every 20th trial -> 500 points per coupled crisis.
+    # Scatter subsample: every 20th trial -> 500 points per crisis, except the
+    # two both-points crises, whose 10,000 trials coincide at one point.
     # Verify the subsample keeps the extremes of each crisis.
     stride = 20
     scatter = {}
-    for c in coupled:
-        idx = np.arange(0, 10000, stride)
+    for c in CRISES:
         deaths, need = d[f"{c}/deaths"], d[f"{c}/need"]
+        if kinds[c] == "both-points":
+            scatter[c] = {"deaths": [rows[c]["deaths_constant"]],
+                          "need": [rows[c]["need_constant"]]}
+            print(f"{c:12s} scatter n=1 single point "
+                  f"({rows[c]['deaths_constant']:,.0f}, "
+                  f"{rows[c]['need_constant']})")
+            continue
+        idx = np.arange(0, 10000, stride)
         sub_d, sub_n = deaths[idx], need[idx]
         scatter[c] = {"deaths": [round(float(v), 1) for v in sub_d],
                       "need": [round(float(v), 3) for v in sub_n]}
@@ -111,11 +179,14 @@ def main():
 
     out = {"source": "humanitarian-needs-v2.2.slurp.json (10,000 trials)",
            "coupled_crises": coupled,
-           "excluded": excluded,
+           "degenerate": degenerate,
            "spearman_mean": float(np.mean(vals)),
            "gaussian_expectation_rho_0.5": float(6 / np.pi * np.arcsin(0.25)),
            "per_crisis": rows,
            "scatter_stride": stride,
+           "scatter_note": ("every 20th trial (500 points) except Afghanistan "
+                            "and Venezuela, whose 10,000 trials coincide at a "
+                            "single point (1 point stored)"),
            "scatter": scatter}
     json.dump(out, open(OUT, "w"), indent=1)
     print(f"wrote {OUT}")

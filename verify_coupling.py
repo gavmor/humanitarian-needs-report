@@ -7,6 +7,11 @@ Recomputes everything from humanitarian-needs-v2.2.slurp.json and checks:
   3. Scatter points are exactly every 20th trial (within JSON rounding)
   4. Quartile-median markers match the full 10,000-trial computation
   5. The pre-existing page content is unchanged apart from the additions
+  6. The 8 coupled crises are identical to git HEAD's coupling-v3.json
+  7. The 6 degenerate crises: Spearman is None in JSON and n/a in HTML;
+     vertical lines sit at the correct constant need; single points sit at
+     the correct (deaths, need) coordinates; conditional rows are flat
+  8. All 14 crises have scatter panels in the coupling section
 Run: python3 verify_coupling.py [html-path]
 Exits non-zero on any mismatch.
 """
@@ -109,5 +114,72 @@ for name in cj["coupled_crises"]:
 # Done separately with: diff <(git show HEAD:index.html) <built html>
 # The only expected changes are insertions (coupling CSS + section + footnote
 # 12) and the one added sentence at the end of footnote 8.
+
+# --- 6. The 8 coupled crises are unchanged vs git HEAD ----------------------
+import subprocess
+
+import html as _html
+
+CRISES_ALL = ["Sudan", "Yemen", "Myanmar", "DR Congo", "South Sudan",
+              "Chad", "Colombia", "Burkina Faso",
+              "Afghanistan", "Syria", "Ukraine", "Haiti", "Gaza & OPT", "Venezuela"]
+
+old = json.loads(subprocess.check_output(
+    ["git", "show", "HEAD:coupling-v3.json"], cwd=HERE, text=True))
+check("coupled_crises list unchanged", old["coupled_crises"] == cj["coupled_crises"])
+check("spearman_mean unchanged", old["spearman_mean"] == cj["spearman_mean"])
+check("no 'excluded' key (replaced by 'degenerate')", "excluded" not in cj)
+for name in cj["coupled_crises"]:
+    check(f"{name} per_crisis identical to HEAD",
+          old["per_crisis"][name] == cj["per_crisis"][name])
+    check(f"{name} scatter identical to HEAD",
+          old["scatter"][name] == cj["scatter"][name])
+
+# --- 7. The 6 degenerate crises --------------------------------------------
+degen = cj["degenerate"]
+check("degenerate set is the six",
+      set(degen) == {"Syria", "Ukraine", "Haiti", "Gaza & OPT", "Afghanistan", "Venezuela"})
+for name, info in degen.items():
+    deaths, need = d[f"{name}/deaths"], d[f"{name}/need"]
+    row = cj["per_crisis"][name]
+    check(f"{name} Spearman is None in JSON", row["spearman"] is None)
+    check(f"{name} panel header n/a",
+          re.search(rf"<h4>{re.escape(_html.escape(name))} <span>&mdash; Spearman n/a",
+                    html) is not None)
+    check(f"{name} Spearman table row n/a",
+          re.search(rf"<tr><td><span class=\"sw\"[^<]*</span>"
+                    rf"{re.escape(_html.escape(name))}(?:(?!</tr>).)*?n/a</td></tr>",
+                    html, re.DOTALL) is not None)
+    need_c = float(need[0])
+    for q in ("Q1", "Q2", "Q3", "Q4"):
+        cell = row["need_given_deaths_quartile"][q]
+        check(f"{name} {q} conditional flat at {need_c}",
+              cell["p10"] == need_c and cell["p50"] == need_c and cell["p90"] == need_c)
+    flat = (f">{need_c:.2f} <span class=\"rg\">({need_c:.2f}\u2013{need_c:.2f})</span>")
+    check(f"{name} flat conditional cell in HTML", flat in html)
+    if info["kind"] == "need-point":
+        sc = cj["scatter"][name]
+        check(f"{name} scatter need all == {need_c}",
+              len(sc["need"]) == 500 and set(sc["need"]) == {need_c})
+        check(f"{name} scatter deaths == every 20th trial",
+              np.allclose(np.asarray(sc["deaths"]),
+                          deaths[np.arange(0, 10000, 20)], atol=0.06))
+        check(f"{name} need_range is the point", row["need_range"] == [need_c, need_c])
+    else:
+        dc = row["deaths_constant"]
+        check(f"{name} scatter is the single point ({dc}, {need_c})",
+              cj["scatter"][name] == {"deaths": [dc], "need": [need_c]})
+        check(f"{name} point matches the SLURP",
+              abs(float(deaths[0]) - dc) < 1e-6 and float(need[0]) == need_c)
+        check(f"{name} single-point note in HTML",
+              f"deaths = {dc:,.0f} &middot; need = {need_c:.1f}M &mdash; a single point" in html)
+
+# --- 8. All 14 crises have panels -------------------------------------------
+section = html[html.index('<section class="coupling">'):]
+panels = [p.strip() for p in re.findall(r'<div class="panel"><h4>([^<]+)', section)]
+check("14 scatter panels", len(panels) == 14, f"found {len(panels)}")
+check("panels are all 14 crises",
+      set(panels) == {_html.escape(c) for c in CRISES_ALL},
+      f"panels={panels}")
 print(f"\n{len(fails)} failures")
 sys.exit(1 if fails else 0)

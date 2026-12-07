@@ -30,7 +30,9 @@ v3 spec (methodology-v3.md, mc-spec-notes.md):
   coupling-v3.json (compute_coupling.py, from the SLURP trial arrays) —
   per-crisis deaths-vs-need scatters (every 20th trial, 500 per crisis),
   sampled Spearman per coupled crisis, and need P10/P50/P90 conditional on
-  deaths quartile.
+  deaths quartile. All 14 crises appear: the four with a point-valued need
+  plot as vertical lines at that need (Spearman n/a, flat conditional rows),
+  and Afghanistan and Venezuela — points in both dimensions — as single dots.
 """
 import html
 import json
@@ -452,13 +454,26 @@ def build_scatter_panel(name, sev):
     plot_w, plot_h = PW - ML - MR, PH - MT - MB
     deaths = sc["deaths"]
     need = sc["need"]
+    kind = row.get("kind", "coupled")
     lx = [math.log10(v) for v in deaths]
     lx0, lx1 = min(lx), max(lx)
-    lx0 -= 0.02 * (lx1 - lx0)
-    lx1 += 0.02 * (lx1 - lx0)
+    if lx1 - lx0 < 1e-9:
+        # a single point in deaths (Afghanistan, Venezuela): pad the log axis
+        # to deaths/2 .. deaths*2 so the dot has room to be seen
+        mid = (lx1 + lx0) / 2
+        lx0, lx1 = mid - 0.3, mid + 0.3
+    else:
+        lx0 -= 0.02 * (lx1 - lx0)
+        lx1 += 0.02 * (lx1 - lx0)
     n0, n1 = min(need), max(need)
-    n0 -= 0.04 * (n1 - n0)
-    n1 += 0.04 * (n1 - n0)
+    need_flat = n1 - n0 < 1e-9
+    if need_flat:
+        # a vertical line at a point-valued need: pad to a window around it
+        pad = max(0.5, 0.05 * n0)
+        n0, n1 = n0 - pad, n1 + pad
+    else:
+        n0 -= 0.04 * (n1 - n0)
+        n1 += 0.04 * (n1 - n0)
 
     def X(v):
         return ML + (math.log10(v) - lx0) / (lx1 - lx0) * plot_w
@@ -481,7 +496,10 @@ def build_scatter_panel(name, sev):
                      f'fill="#78716c" text-anchor="middle">{_fmt_deaths(t)}</text>')
     dec = 1 if (n1 - n0) >= 1.0 else 2
     dmin, dmax = min(need), max(need)
-    for t in (dmin, (dmin + dmax) / 2, dmax):
+    # flat need: the data ticks would all read the same number; tick the
+    # padded axis instead
+    yticks = (n0, (n0 + n1) / 2, n1) if need_flat else (dmin, (dmin + dmax) / 2, dmax)
+    for t in yticks:
         y = Y(t)
         parts.append(f'<line x1="{ML}" y1="{y:.1f}" x2="{ML + plot_w}" y2="{y:.1f}" '
                      f'stroke="#e7e5e4" stroke-width="1"/>')
@@ -502,22 +520,29 @@ def build_scatter_panel(name, sev):
         f'<circle cx="{X(d):.1f}" cy="{Y(n):.1f}" r="1.8"/>'
         for d, n in zip(deaths, need))
     parts.append(f'<g fill="{color}" fill-opacity="0.32">{pts}</g>')
-    # quartile medians (full 10,000 trials): dark dots joined by a line
+    # quartile medians (full 10,000 trials): dark dots joined by a line.
+    # For a both-points crisis the four medians coincide at the single point:
+    # one larger dot instead of a zero-length line.
     cond = row["need_given_deaths_quartile"]
     qpts = [(cond[q]["deaths_p50"], cond[q]["p50"]) for q in ("Q1", "Q2", "Q3", "Q4")]
     qxy = [(X(d), Y(n)) for d, n in qpts]
     for (x, y) in qxy:
         assert ML - 1 <= x <= ML + plot_w + 1 and MT - 1 <= y <= MT + plot_h + 1, \
             (name, x, y)
-    line = " ".join(f"{x:.1f},{y:.1f}" for x, y in qxy)
-    parts.append(f'<polyline points="{line}" fill="none" stroke="#1c1917" '
-                 f'stroke-width="1.5"/>')
-    # No per-dot labels: the quartile medians sit close together and the
-    # labels collided. The dots run left to right Q1 to Q4 by construction
-    # (deaths quartiles are ordered), stated in the section text.
-    for (x, y) in qxy:
-        parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" fill="#1c1917" '
-                     f'stroke="#ffffff" stroke-width="1"/>')
+    if kind == "both-points":
+        x, y = qxy[0]
+        parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="#1c1917" '
+                     f'stroke="#ffffff" stroke-width="1.5"/>')
+    else:
+        line = " ".join(f"{x:.1f},{y:.1f}" for x, y in qxy)
+        parts.append(f'<polyline points="{line}" fill="none" stroke="#1c1917" '
+                     f'stroke-width="1.5"/>')
+        # No per-dot labels: the quartile medians sit close together and the
+        # labels collided. The dots run left to right Q1 to Q4 by construction
+        # (deaths quartiles are ordered), stated in the section text.
+        for (x, y) in qxy:
+            parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" fill="#1c1917" '
+                         f'stroke="#ffffff" stroke-width="1"/>')
     parts.append('</svg>')
     return "".join(parts)
 
@@ -529,6 +554,11 @@ def build_coupling_section():
     trial arrays by compute_coupling.py — nothing here is hand-typed.
     """
     coupled = COUPLING["coupled_crises"]
+    degen = COUPLING["degenerate"]
+    need_point = [c for c in ("Syria", "Ukraine", "Haiti", "Gaza & OPT")
+                  if degen[c]["kind"] == "need-point"]
+    both_points = [c for c in ("Afghanistan", "Venezuela")
+                   if degen[c]["kind"] == "both-points"]
     per = COUPLING["per_crisis"]
 
     panels = []
@@ -539,6 +569,16 @@ def build_coupling_section():
             f'<div class="panel"><h4>{html.escape(name)} '
             f'<span>&mdash; Spearman {rho:.3f} &middot; 500 plotted trials</span></h4>'
             f'{build_scatter_panel(name, sev)}</div>')
+    for name in need_point:
+        panels.append(
+            f'<div class="panel"><h4>{html.escape(name)} '
+            f'<span>&mdash; Spearman n/a &mdash; need is a point &middot; 500 plotted trials</span></h4>'
+            f'{build_scatter_panel(name, META[name][0])}</div>')
+    for name in both_points:
+        panels.append(
+            f'<div class="panel"><h4>{html.escape(name)} '
+            f'<span>&mdash; Spearman n/a &mdash; a single point</span></h4>'
+            f'{build_scatter_panel(name, META[name][0])}</div>')
     scatter_grid = '<div class="scatter-grid">' + "".join(panels) + "</div>"
 
     srows = []
@@ -546,6 +586,12 @@ def build_coupling_section():
         srows.append(f'<tr><td><span class="sw" style="background:{sev_color(META[name][0])}"></span>'
                      f'{html.escape(name)}</td>'
                      f'<td class="num">{per[name]["spearman"]:.3f}</td></tr>')
+    for name in need_point + both_points:
+        reason = ("need is a point" if degen[name]["kind"] == "need-point"
+                  else "both are points")
+        srows.append(f'<tr><td><span class="sw" style="background:{sev_color(META[name][0])}"></span>'
+                     f'{html.escape(name)} <span class="rg">({reason})</span></td>'
+                     f'<td class="num">n/a</td></tr>')
     spearman_table = (
         '<table><tr><th>Crisis</th>'
         '<th class="num">Sampled Spearman (deaths, need)</th></tr>'
@@ -573,6 +619,23 @@ def build_coupling_section():
             + "".join(f'<td class="num">{cond_cell(cond[q])}</td>'
                       for q in ("Q1", "Q2", "Q3", "Q4"))
             + f'<td class="num">+{shift:.2f}M</td></tr>')
+    for name in need_point + both_points:
+        row = per[name]
+        cond = row["need_given_deaths_quartile"]
+        shift = cond["Q4"]["p50"] - cond["Q1"]["p50"]
+        if degen[name]["kind"] == "need-point":
+            dq = row["deaths_quartiles"]
+            sub = (f'Q1 &lt; {_fmt_deaths(dq["q1"])}</span><br>'
+                   f'<span class="rg" style="white-space:nowrap">Q4 &ge; {_fmt_deaths(dq["q3"])}')
+        else:
+            sub = (f'deaths = {_fmt_deaths(row["deaths_constant"])} &middot; '
+                   f'need = {row["need_constant"]:.1f}M &mdash; a single point')
+        crows.append(
+            f'<tr><td>{html.escape(name)}<br><span class="rg" style="white-space:nowrap">'
+            f'{sub}</span></td>'
+            + "".join(f'<td class="num">{cond_cell(cond[q])}</td>'
+                      for q in ("Q1", "Q2", "Q3", "Q4"))
+            + f'<td class="num">+{shift:.2f}M</td></tr>')
     cond_table = (
         '<table><tr><th>Crisis</th>'
         '<th class="num">Bottom quarter of deaths</th>'
@@ -582,13 +645,11 @@ def build_coupling_section():
         '<th class="num">Top &minus; bottom (median)</th></tr>'
         + "".join(crows) + '</table>')
 
-    excl_names = [c for c in ("Syria", "Ukraine", "Haiti", "Gaza & OPT")
-                  if c in COUPLING["excluded"]]
-    excl_line = (
-        f'Six crises have no coupling to show: {", ".join(excl_names)} have a '
-        f'single published need figure &mdash; a point, not a distribution &mdash; '
-        f'and Afghanistan and Venezuela have both need and deaths as points, '
-        f'so there is nothing to correlate.')
+    shown_line = (
+        f'Six crises are shown in degenerate form: {", ".join(need_point)} have a '
+        f'point-valued need, so their scatters are vertical lines at that need and '
+        f'their need-given-deaths rows are flat; Afghanistan and Venezuela are single '
+        f'points in both dimensions, so no correlation is computed for any of the six.')
     lo = min(coupled, key=lambda c: per[c]["spearman"])
     hi = max(coupled, key=lambda c: per[c]["spearman"])
     # the two crises where the P90 lift across quartiles is steepest in
@@ -621,14 +682,15 @@ def build_coupling_section():
     joined by a line are the median deaths and median need within each deaths
     quartile, computed from all 10,000 trials and running left to right from
     the bottom quartile (Q1) to the top (Q4): the cloud is the subsample, the
-    line is the full run.</p>
+    line is the full run. The two single-point crises plot as one dot each:
+    all 10,000 trials coincide at the published point.</p>
     {scatter_grid}
 
     <h3>Sampled Spearman correlation, deaths vs need</h3>
     <p>The rank correlation of the stored trial pairs, per coupled crisis. The
     Gaussian copula at rho&nbsp;=&nbsp;0.5 implies {COUPLING["gaussian_expectation_rho_0.5"]:.4f}; sampling noise is
     about &plusmn;0.01. {html.escape(lo)} is the lowest at {per[lo]["spearman"]:.3f}, {html.escape(hi)} the highest at
-    {per[hi]["spearman"]:.3f}. {excl_line}</p>
+    {per[hi]["spearman"]:.3f}. {shown_line}</p>
     {spearman_table}
 
     <h3>Need given deaths: P10 / median / P90 of need in each deaths quartile</h3>
@@ -643,7 +705,8 @@ def build_coupling_section():
     6/&pi;&nbsp;&middot;&nbsp;arcsin(0.25)&nbsp;=&nbsp;0.4826 is what rho&nbsp;=&nbsp;0.5
     implies for a Spearman. The displays use the trials as stored in the SLURP,
     including the metalog&rsquo;s far-tail draws; the axes of each scatter span
-    its 500 plotted points. Exact per-crisis numbers, including the deaths
+    its plotted points (padded around the single point for Afghanistan and
+    Venezuela). Exact per-crisis numbers, including the deaths
     quartile cut-offs, are in <i>coupling-v3.json</i>.</p>
   </section>
 """
@@ -1009,9 +1072,10 @@ def build():
       <li><b>The coupling is drawn, not just stated.</b> The section above plots the joint
       trials: per-crisis scatters of deaths against need, the sampled Spearman
       correlation for each coupled crisis, and need conditional on deaths quartile.
-      Eight crises have a coupling to show; the other six have a point-valued need
-      (and Afghanistan and Venezuela point-valued deaths too), so there is nothing
-      to correlate. The correlation is a modelling choice (rho&nbsp;=&nbsp;0.5,
+      All fourteen crises are shown: eight with a full coupling, four as vertical
+      lines at their point-valued need, and Afghanistan and Venezuela as single
+      points in both dimensions. Where there is nothing to correlate, no correlation
+      is computed. The correlation is a modelling choice (rho&nbsp;=&nbsp;0.5,
       Gaussian copula), not a measured fact &mdash; the displays show what that
       choice does to the joint distribution, not what the world does.</li>
     </ol>

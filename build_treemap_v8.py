@@ -567,8 +567,22 @@ def build_scatter_panel(name, sev):
         x = X(t)
         parts.append(f'<line x1="{x:.1f}" y1="{MT}" x2="{x:.1f}" y2="{MT + plot_h}" '
                      f'stroke="#e7e5e4" stroke-width="1"/>')
-        parts.append(f'<text x="{x:.1f}" y="{MT + plot_h + 14:.1f}" font-size="10" '
-                     f'fill="#78716c" text-anchor="middle">{_fmt_deaths(t)}</text>')
+        lab = _fmt_deaths(t)
+        # Edge labels: middle-anchored text hangs off the SVG when its tick
+        # sits near an edge — the fallback end-ticks sit exactly on the plot
+        # edges, and the rightmost label was clipped by up to 6px even at
+        # 10px. Anchor inward when the label would overflow; width estimated
+        # at 13px, the largest size the label renders at (phones bump SVG
+        # text to 13px), so it holds at every width.
+        half = len(lab) * 13 * 0.62 / 2
+        if x + half > PW - 1:
+            anchor, xx = "end", PW - 1
+        elif x - half < 1:
+            anchor, xx = "start", 1
+        else:
+            anchor, xx = "middle", x
+        parts.append(f'<text x="{xx:.1f}" y="{MT + plot_h + 14:.1f}" font-size="10" '
+                     f'fill="#78716c" text-anchor="{anchor}">{lab}</text>')
     dec = 1 if (n1 - n0) >= 1.0 else 2
     dmin, dmax = min(need), max(need)
     # flat need: the data ticks would all read the same number; tick the
@@ -1562,14 +1576,23 @@ def build():
     /* Figures keep a legible minimum width and scroll inside their own
        container instead of shrinking to unreadability: treemap min text
        11.5px renders at 9.1px, one-picture axis ticks 12px at 9.0px, gap
-       chart 10.5px at 9.1px, coupling panels at their 440px intrinsic
-       width (min text 10px at 9.5px). The page itself never scrolls
-       sideways; each figure scrolls within its own box. */
+       chart 10.5px at 9.1px. The page itself never scrolls sideways;
+       each figure scrolls within its own box. The coupling panels are
+       the exception: they fill the width (width: 100%, no scroller), so
+       their 440px-wide SVGs shrink to the content width and their 10px
+       text would render at ~7px. They get 13px SVG text instead
+       (~9.2px at 360px), and the rotated y-axis label is hidden on
+       phones — at 13px its tick neighbours would collide with it, and
+       "Deaths against need" plus the section text already say the
+       vertical axis is need. */
     .map .fig-scroll svg {{ min-width: 700px; }}
     .one-picture .fig-scroll svg {{ min-width: 1000px; }}
     .ipc-gap .gap-chart svg {{ min-width: 760px; }}
-    .scatter-grid {{ grid-template-columns: minmax(440px, 1fr);
-                    overflow-x: auto; -webkit-overflow-scrolling: touch; }}
+    .scatter-grid {{ grid-template-columns: 1fr; width: 100%; margin: 0 auto;
+                    overflow-x: visible; }}
+    .panel {{ padding: 8px 8px 6px; }}
+    .panel svg text {{ font-size: 13px; }}
+    .panel svg text[transform] {{ display: none; }}
   }}
 </style>
 </head>

@@ -1,22 +1,31 @@
-# Displayed-number inventory — humanitarian-needs-report v5 (index.html @ ade7358)
+# Displayed-number inventory — humanitarian-needs-report v7 (page v7, verifier tally 1151)
 
 Spec for a whole-page verifier. Every number visible on the page, mapped to its
 source. Status: **V** = an existing verifier check directly establishes the displayed
 string; **P** = the value is established (JSON vs SLURP, or the same value in another
 rendering) but the exact displayed string is not checked; **U** = no existing verifier
-covers it. Verifiers in repo: `verify_page.py` (whole page, v6 — every section), plus the
+covers it. Verifiers in repo: `verify_page.py` (whole page, v7 — every section), plus the
 older `verify_coupling_v4.py` (coupling) and `verify_ipc_v5.py` (IPC).
 
-Counts (see §9 for the tally): **1,112 displayed numbers** in total — **344 V, 149 P, 619 U**.
+Counts (see §9 for the tally): **1,150 displayed numbers** in total — **355 V, 150 P, 645 U**.
+The verifier checks 1,151: the 1-number difference is the known overweight in its
+DRC "Only 32 trials" check (n=4 for a 3-number string), left open — see §10 item 6.
 Geometry-encoded values (tile areas, quartile-marker coordinates, gap bars, one-picture
 marker positions) are counted;
-the 6,501 individual scatter dots are one class, not 6,501 rows (their arrays are
-checked in JSON by `verify_coupling_v4.py` check 3), and the one-picture's 6,501 cloud
+the 7,000 individual scatter dots are one class, not 7,000 rows (their arrays are
+checked in JSON by `verify_coupling_v4.py` check 3), and the one-picture's 7,000 cloud
 dots are likewise one class (their arrays are checked in JSON by `verify_page.py`'s
 DATA one-picture section). The PNG-export legend inside the
 `<script>` block repeats on-page numbers and is listed once in §7 as duplicates, not
 counted again. Spelled-out counts ("Fourteen crises", "eight coupled crises") are
 counted as displayed numbers and marked *(word)*.
+
+Row-level source filenames below cite the version where each value was established
+(v4/v5 files); the whole-page verifier checks the current v5 files
+(`weighted-v5.json`, `coupling-v5.json`, `mc-spec-v5.json`, `ipc-gap-v5.json`,
+`one-picture-v7.json`). The V/P/U split in §9 is the v5-era classification (which
+verifier covered what when §9 was written); `verify_page.py` now checks every number
+in this table exactly, except the unanchored / judgement items it reports separately.
 
 ## 0. Conventions a verifier must implement
 
@@ -27,7 +36,7 @@ counted as displayed numbers and marked *(word)*.
 | Treemap / legend / lede (`weighted-v4.json`) | numpy `percentile(method="lower")` (inverted CDF) on the 10,000 SLURP trials; deaths rounded to int, need/multiplier/weighted to 2dp in the JSON | `compute_weighted_v4.py` docstring + `pcts()`; "linear" disagrees in 4 cells (Sudan deaths P10, DR Congo deaths P90 and weighted P90, weighted-total P10) |
 | Coupling (`coupling-v4.json`) | numpy `percentile(method="linear")` for conditional P10/P50/P90, quartile cut-offs q1/q2/q3 and deaths_p50; Spearman = `scipy.stats.spearmanr` on stored trial pairs | `compute_coupling_v4.py:54-55,109` |
 | IPC gap (`ipc-gap-v5.json`) | **Nearest-rank**: sorted trial `ceil(p/100*n)-1`, n=10,000; P(IPC>PiN) = mean(PiN < IPC) over trials | `make_ipc_gap_v5.py:70-71`, `verify_ipc_v5.py:pct()` |
-| One picture (`one-picture-v6.json`) | **statistics.median of the 500-point stride-20 subsample** — not a percentile of the full 10,000-trial run; the plotted marker sits at the centre of the cloud as drawn. Stored scatter rounded as in `coupling-v4.json` (deaths 0.1, need 0.001); Venezuela stored as the single rounded subsample median (2.0, 7.9) | `compute_one_picture_v6.py` |
+| One picture (`one-picture-v7.json`) | **statistics.median of the 500-point stride-20 subsample** — not a percentile of the full 10,000-trial run; the plotted marker sits at the centre of the cloud as drawn. Stored scatter rounded as in `coupling-v4.json` (deaths 0.1, need 0.001); Venezuela stored as a vertical line at deaths = 2 (its need is now a distribution) | `compute_one_picture_v7.py` |
 
 A whole-page verifier must NOT use one percentile method for all three sections.
 Recompute-then-compare goes SLURP → JSON (with the section's method) → HTML string
@@ -100,23 +109,26 @@ IPC negatives render as the `&minus;` entity, not `-`; the verifier must match
 | 1.1 | 2026 | `<title>` + H1: "…aid in 2026, weighted by 2025…" | Year the need figures are for (`mc-spec-v4.json`: need for 2026) | U |
 | 1.2 | 2025 | `<title>` + H1 (same string, twice) | Year the deaths cover (`mc-spec-v4.json`) | U |
 | 1.3 | Fourteen *(word)* | Lede: "Fourteen crises" | Count of crises in `weighted-v4.json` / `mc-spec-v4.json` | U |
-| 1.4 | 180.9 | Lede: "180.9 million people in need" | `weighted-v4.json` totals.need.p50 = 180.89 → `:.1f` | U |
-| 1.5 | 176.0 | Lede: "P10–P90 176.0–185.8M" | totals.need.p10 = 175.99 → `:.1f` | U |
-| 1.6 | 185.8 | Lede: same range | totals.need.p90 = 185.84 → `:.1f` | U |
-| 1.7 | 230.9 | Lede: "The weighted total is 230.9M" | totals.weighted.p50 = 230.91 → `:.1f` | U |
-| 1.8 | 209.5 | Lede: "P10–P90 209.5–245.2M" | totals.weighted.p10 = 209.5 → `:.1f` | U |
-| 1.9 | 245.2 | Lede: same range | totals.weighted.p90 = 245.24 → `:.1f` | U |
+| 1.4 | 184.6 | Lede: "184.6 million people in need" | `weighted-v5.json` totals.need.p50 = 184.61 → `:.1f` | U |
+| 1.5 | 177.8 | Lede: "P10–P90 177.8–192.6M" | totals.need.p10 = 177.83 → `:.1f` | U |
+| 1.6 | 192.6 | Lede: same range | totals.need.p90 = 192.63 → `:.1f` | U |
+| 1.7 | 234.6 | Lede: "The weighted total is 234.6M" | totals.weighted.p50 = 234.61 → `:.1f` | U |
+| 1.8 | 212.8 | Lede: "P10–P90 212.8–250.8M" | totals.weighted.p10 = 212.84 → `:.1f` | U |
+| 1.9 | 250.8 | Lede: same range | totals.weighted.p90 = 250.77 → `:.1f` | U |
 
 Totals are medians of the per-trial joint sums across crises (not sums of medians);
-see `compute_weighted_v4.py`. Lede totals at 1dp: 230.91→230.9, 245.24→245.2.
+see `compute_weighted_v5.py`. Lede totals at 1dp: 234.61→234.6, 250.77→250.8.
+(v6 lede: 180.9 / 176.0–185.8 / 230.9 / 209.5–245.2 — superseded at v7 by the
+Venezuela distribution and the Syria revision; see footnote 1.)
 
 ## 2. Treemap tiles (text + geometry)
 
-Tile text: need `:.1f`M, severity `:.1f` (only where it fits — the 7 largest tiles),
-multiplier `:.2f`, deaths integer. Source for every cell: `weighted-v4.json` crises[]
-(need/deaths/multiplier p50) + severity from the `META` literal in `build_treemap_v5.py:74-88`
-(see §8: 9 of 14 severities exist nowhere else in the repo). Tile order below is the
-display order (weighted P50 descending). All U — no verifier covers any tile value.
+Tile text: need `:.1f`M, severity `:.1f` (only where it fits — the 5 tiles whose
+width takes the joined line), multiplier `:.2f`, deaths integer. Source for every
+cell: `weighted-v5.json` crises[] (need/deaths/multiplier p50) + severity from the
+`META` literal in `build_treemap_v7.py` (see §8: 9 of 14 severities exist nowhere
+else in the repo). Tile order below is the display order (weighted P50 descending).
+All U — no verifier covers any tile value.
 
 | Crisis | Need (M) | Severity | × multiplier | Deaths 2025 | Tile area (weighted P50) | Core (P10) | Frame (P90) |
 |---|---|---|---|---|---|---|---|
@@ -124,26 +136,30 @@ display order (weighted P50 descending). All U — no verifier covers any tile v
 | Ukraine | 10.8 | 9.1 (shown) | 2.19 | 93,254 | 23.65M | drawn √(22.06/23.65)=0.966 | drawn √(28.66/23.65)=1.101 |
 | Yemen | 22.6 | 9.3 (shown) | 1.02 | 1,716 | 23.10M | drawn √(19.01/23.10)=0.907 | drawn √(24.09/23.10)=1.021 |
 | Afghanistan | 22.0 | 9.2 (in table only) | 1.00 | 331 | 22.09M | — (s10 ≥ 0.98) | — (s90 ≤ 1.02) |
-| DR Congo | 15.2 | 9.2 (shown) | 1.13 | 9,819 | 17.53M | drawn √(16.15/17.53)=0.960 | drawn √(24.51/17.53)=1.182 |
-| Syria | 16.5 | 8.9 (shown) | 1.04 | 3,450 | 17.23M | — (s10 ≥ 0.98) | — (s90 ≤ 1.02) |
-| Myanmar | 16.4 | 9.5 (shown) | 1.03 | 2,327 | 17.10M | drawn √(16.21/17.10)=0.974 | drawn √(21.48/17.10)=1.121 |
-| South Sudan | 10.0 | 9.5 (shown) | 1.01 | 660 | 10.10M | — (s10 ≥ 0.98) | drawn √(10.79/10.10)=1.034 |
-| Venezuela | 7.9 | 8.5 (in table only) | 1.00 | 2 | 7.90M | — (s10 ≥ 0.98) | — (s90 ≤ 1.02) |
+| DR Congo | 15.2 | 9.2 (in table only) | 1.13 | 9,819 | 17.53M | drawn √(16.15/17.53)=0.960 | drawn √(24.51/17.53)=1.182 |
+| Myanmar | 16.4 | 9.5 (in table only) | 1.03 | 2,327 | 17.10M | drawn √(16.21/17.10)=0.974 | drawn √(21.48/17.10)=1.121 |
+| Syria | 15.6 | 8.9 (shown) | 1.04 | 3,450 | 16.29M | — (s10 ≥ 0.98) | — (s90 ≤ 1.02) |
+| Venezuela | 12.3 | 8.5 (shown) | 1.00 | 2 | 12.33M | drawn √(7.93/12.33)=0.802 | drawn √(18.17/12.33)=1.214 |
+| South Sudan | 10.0 | 9.5 (in table only) | 1.01 | 660 | 10.10M | — (s10 ≥ 0.98) | drawn √(10.79/10.10)=1.034 |
 | Colombia | 7.0 | 8.5 (in table only) | 1.01 | 987 | 7.10M | — (s10 ≥ 0.98) | drawn √(8.19/7.10)=1.074 |
 | Haiti | 6.4 | 8.9 (in table only) | 1.03 | 2,368 | 6.59M | — (s10 ≥ 0.98) | — (s90 ≤ 1.02) |
 | Burkina Faso | 4.4 | 8.4 (in table only) | 1.06 | 4,551 | 4.68M | — (s10 ≥ 0.98) | — (s90 ≤ 1.02) |
 | Gaza & OPT | 3.6 | 8.4 (in table only) | 1.18 | 14,274 | 4.26M | — (s10 ≥ 0.98) | — (s90 ≤ 1.02) |
 | Chad | 4.0 | 8.4 (in table only) | 1.00 | 174 | 4.06M | — (s10 ≥ 0.98) | drawn √(4.51/4.06)=1.054 |
 
-Text numbers in this table: 49 (7 tiles × 4 values + 7 tiles × 3 values — the 7 smaller
-tiles omit severity). Geometry numbers: 14 tile areas + 5 cores (Sudan, Ukraine, Yemen,
-DR Congo, Myanmar) + 8 frames (Sudan, Ukraine, Yemen, DR Congo, Myanmar, South Sudan,
-Colombia, Chad) = 27. Core/frame presence verified against the s10<0.98 / s90>1.02 rules
+Text numbers in this table: 47 (5 tiles × 4 values + 9 tiles × 3 values — severity
+is shown on 5 tiles at v7: Sudan, Ukraine, Yemen, Syria, Venezuela; Afghanistan,
+DR Congo and Myanmar show need only). Geometry numbers: 14 tile areas + 6 cores
+(Sudan, Ukraine, Yemen, DR Congo, Myanmar, Venezuela) + 9 frames (those 6 plus South
+Sudan, Colombia, Chad) = 29. Section total 76, unchanged from v6 — the v7 moves
+shift numbers between text and geometry, not the total (text 49→47 as two tiles
+lose their severity line; geometry 27→29 as Venezuela gains a core and a frame).
+Core/frame presence verified against the s10<0.98 / s90>1.02 rules
 and the rect sizes in the HTML (e.g. Sudan core 345.1×280.8 vs tile 422.1×343.5 = 0.8176
 = √(41.84/62.59); DRC frame 331.1×171.4 vs tile 280.0×145.0 = 1.1825 = √(24.51/17.53)).
 Small-tile detail lines: Colombia and Gaza & OPT and Chad show "×1.01" / "×1.18" / "×1.00"
 with the deaths figure on a second line ("987", "14,274", "174"); Venezuela shows
-"×1.00 · 2 deaths" (no "in 2025"). Same values, same sources.
+"×1.00 · 2 deaths in 2025". Same values, same sources.
 
 ## 3. Legend ("How to read it")
 
@@ -175,10 +191,10 @@ multiplier P50 (P10–P90) at **1dp**, weighted P50 (P10–P90), severity. All f
 | Yemen | 22.6 (18.7–23.5) | 1,716 (1,056–2,055) | 1.0 (1.0–1.0) | 23.1 (19.0–24.1) | 9.3 |
 | Afghanistan | 22.0 (22.0–22.0) | 331 (180–852) | 1.0 (1.0–1.0) | 22.1 (22.1–22.2) | 9.2 |
 | DR Congo | 15.2 (14.6–18.5) | 9,819 (7,865–29,099) | 1.1 (1.1–1.4) | 17.5 (16.1–24.5) | 9.2 |
-| Syria | 16.5 (16.5–16.5) | 3,450 (3,148–3,758) | 1.0 (1.0–1.1) | 17.2 (17.2–17.3) | 8.9 |
+| Syria | 15.6 (15.6–15.6) | 3,450 (3,148–3,758) | 1.0 (1.0–1.1) | 16.3 (16.2–16.4) | 8.9 |
 | Myanmar | 16.4 (15.8–19.9) | 2,327 (1,900–6,475) | 1.0 (1.0–1.1) | 17.1 (16.2–21.5) | 9.5 |
+| Venezuela | 12.3 (7.9–18.2) | 2 (2–2) | 1.0 (1.0–1.0) | 12.3 (7.9–18.2) | 8.5 |
 | South Sudan | 10.0 (9.9–10.7) | 660 (621–823) | 1.0 (1.0–1.0) | 10.1 (10.0–10.8) | 9.5 |
-| Venezuela | 7.9 (7.9–7.9) | 2 (2–2) | 1.0 (1.0–1.0) | 7.9 (7.9–7.9) | 8.5 |
 | Colombia | 7.0 (6.8–8.1) | 987 (818–1,194) | 1.0 (1.0–1.0) | 7.1 (6.9–8.2) | 8.5 |
 | Haiti | 6.4 (6.4–6.4) | 2,368 (2,164–3,761) | 1.0 (1.0–1.1) | 6.6 (6.6–6.7) | 8.9 |
 | Burkina Faso | 4.4 (4.4–4.5) | 4,551 (4,275–6,237) | 1.1 (1.1–1.1) | 4.7 (4.6–4.8) | 8.4 |
@@ -198,9 +214,14 @@ round-half-even on the binary value).
 |---|---|---|---|---|
 | 4a.1 | 0.5 | "Gaussian copula at rho = 0.5" | `mc-spec-v4.json` rho = 0.5; `weighted-v4.json` rho; `coupling-v4.json` (copula assumption) | U |
 | 4a.2 | 0.34 | "The v2 fits broke that link (sampled Spearman 0.34)" | v2 mean Spearman 0.3410 — `methodology-v3.md:50,97` only; NOT recomputable from `humanitarian-needs-v2.2.slurp.json` (that file already carries the constrained refit; its 8-crisis mean Spearman is 0.4792) | U |
-| 4a.3 | 0.48 | "the v3 refit restores it" (implied sampled Spearman ≈0.48) | v3 mean 0.4792 — `methodology-v3.md:101`, `coupling-v4.json` spearman_mean | U |
+| 4a.3 | — | "the v3 refit restores it" — **no numeral displayed** (corrected 2026-12-08; see §10 item 6). The 0.48 lives in footnote 1 ("the sampled Spearman recovers to 0.48") and in §4d prose as 0.4826, not in this sentence. | v3 mean 0.4792 — `methodology-v3.md:101`, `coupling-v4.json` spearman_mean | — |
 | 4a.4 | eight *(word)* | "the eight coupled crises are untouched" | `coupling-v4.json` coupled_crises (8) | U |
-| 4a.5 | 10,000 | "computed from the 10,000 stored trials in humanitarian-needs-v2.3.slurp.json" | SLURP `PM_Trials` = 10000 | U |
+| 4a.5 | 10,000 | "computed from the 10,000 stored trials in humanitarian-needs-v2.4.slurp.json" | SLURP `PM_Trials` = 10000 | U |
+| 4a.6 | 7.9–18.2 | v7: "v7 changes Venezuela's need, now a distribution (7.9–18.2M)" | `weighted-v5.json` Venezuela need P10/P90 (sampled 7.93/18.17); stated points `mc-spec-v5.json` 7.9/18.2 | U |
+| 4a.7 | 16.5 / 15.6 | v7: "and Syria's need point (16.5M → 15.6M)" | `weighted-v5.json` Syria need P50 15.6 (was 16.5); OCHA HNRP revision 2 Apr 2026 | U |
+
+Intro prose total at v7: **8** (4a.1, 4a.2, 4a.4, 4a.5, 4a.6 ×2, 4a.7 ×2). The
+verifier's intro checks weight the same 8 (its v7 check covers 4a.6–4a.7 as n=4).
 
 ### 4b. Scatter intro prose
 
@@ -210,7 +231,15 @@ round-half-even on the binary value).
 | 4b.2 | 500 | "500 of the 10,000 per crisis, as stored" | `coupling-v4.json` scatter arrays, len 500 each (checked in JSON, not the HTML string) | P |
 | 4b.3 | 10,000 | Same sentence | SLURP trials | U |
 | 4b.4 | 10,000 | "computed from all 10,000 trials" (quartile medians) | SLURP trials | U |
-| 4b.5 | five *(word)* | "The five vertical lines are the crises whose need is a point" | `coupling-v4.json` degenerate need-point kind (5: Syria, Ukraine, Haiti, Gaza & OPT, Afghanistan) | U |
+| 4b.5 | five *(word)* | "The five horizontal lines are the crises whose need is a point" | `coupling-v4.json` degenerate need-point kind (5: Syria, Ukraine, Haiti, Gaza & OPT, Afghanistan) | U |
+| 4b.6 | 2 / 7.9 / 18.2 | v7: "Venezuela plots as a vertical line: its deaths are the point 2 while its need runs 7.9–18.2M" — 3 numerals displayed (the verifier weights this check 2; the range endpoints' first occurrence is §4a.6) | `coupling-v5.json` Venezuela deaths-point kind; need P10/P90 7.93/18.17 | U |
+| 4b.7 | No *(word: zero)* | v7: "No crisis is a point in both dimensions any more" — the sentence states a zero count, weighted 1 like the other word-counts | `coupling-v5.json` degenerate (no both-points kind) | U |
+
+Scatter-intro total at v7: **9** (4b.1–4b.5, 4b.6 ×3, 4b.7). The verifier's
+scatter-intro weights total 6 (3 + 1 + 2): it counts the second 10,000 (4b.4)
+once, inside its method-note check (§4f) via a whole-page match; it weights
+4b.6 as 2; and it counts 4b.7 under its "coupling intro" check — attribution
+differences, not total differences; see §10 item 6.
 
 ### 4c. Scatter panels — headers, axis ticks, quartile markers
 
@@ -236,15 +265,17 @@ Afghanistan), then Venezuela.
 | Haiti | n/a | 500 | 2,071, 9,158 | 5.9, 6.4, 6.9 | (2,165, 6.40); (2,253, 6.40); (2,568, 6.40); (3,549, 6.40) |
 | Gaza & OPT | n/a | 500 | 13,233, 26,346 | 3.10, 3.60, 4.10 | (13,710, 3.60); (13,958, 3.60); (14,779, 3.60); (16,987, 3.60) |
 | Afghanistan | n/a | 500 | 100, 1,000, 10,000 | 20.9, 22.0, 23.1 | (192, 22.00); (280, 22.00); (400, 22.00); (765, 22.00) |
-| Venezuela | n/a | 1 dot | 1, 4 | 7.4, 7.9, 8.4 | (2, 7.90); (2, 7.90); (2, 7.90); (2, 7.90) |
+| Venezuela | n/a | 500 plotted trials (v7: was 1 dot) | 1, 4 | 4.2, 24.8, 45.3 (v7: was 7.4, 7.9, 8.4) | (2, 12.33); (2, 12.33); (2, 12.33); (2, 12.33) — single dot at (2, 12.33M) |
 
 Status per panel element:
 - **Header Spearman (8 coupled): P.** Value verified only via the table-cell check
   (`verify_coupling_v4.py` check 1 looks for `>0.476<`, which matches the table cell,
   not the header string `Spearman 0.476 &middot;`). Same JSON field, same formatting.
 - **Header "n/a" (6 degenerate): V** (regex check 7, panel-header form).
-- **"500 plotted trials" (13 panels): P.** `verify_coupling_v4.py` check 3 verifies
+- **"500 plotted trials" (14 panels at v7): P.** `verify_coupling_v4.py` check 3 verifies
   `len(scatter)==500` and every-20th-trial equality in JSON, not the HTML string.
+  The whole-page verifier counts the "500" inside each panel-header check (coupled
+  headers n=2, degenerate headers n=1).
 - **Axis ticks (all panels): U.** Derived from `coupling-v4.json` scatter min/max
   (x: powers of 10 in padded log range; y: plotted need min/mid/max, or padded axis
   for flat need) — no verifier checks any tick label.
@@ -252,8 +283,8 @@ Status per panel element:
   SLURP by check 2; pixel positions only bounds-checked by check 4, never exact);
   **U for the 6 degenerate** (check 2's JSON loop is coupled-only; only the flat need
   values are checked, via the flat-cell string).
-- **Venezuela single dot (2, 7.9): V** (check 7: scatter JSON == single point + note in HTML).
-- **Scatter dots themselves: 500 per panel × 13 + 1 = 6,501 plotted points.** JSON arrays
+- **Venezuela single dot (2, 12.33) at v7 (was (2, 7.9)):** V (check 7: scatter JSON == single point + note in HTML).
+- **Scatter dots themselves: 500 per panel × 14 = 7,000 plotted points.** JSON arrays
   verified vs SLURP (check 3, atol 0.06); SVG `<circle>` coordinates in the HTML are
   **U** (never compared to the JSON).
 
@@ -306,7 +337,12 @@ Status: coupled **P50 cells + cut-offs V** (verifier check 2); coupled **P10/P90
 | Haiti | 2,189 | 2,903 | 6.40/6.40/6.40 | 6.40/6.40/6.40 | 6.40/6.40/6.40 | 6.40/6.40/6.40 | +0.00M |
 | Gaza & OPT | 13,779 | 15,562 | 3.60/3.60/3.60 | 3.60/3.60/3.60 | 3.60/3.60/3.60 | 3.60/3.60/3.60 | +0.00M |
 | Afghanistan | 238 | 514 | 22.00/22.00/22.00 | 22.00/22.00/22.00 | 22.00/22.00/22.00 | 22.00/22.00/22.00 | +0.00M |
-| Venezuela | deaths = 2 · need = 7.9M — a single point | — | 7.90/7.90/7.90 | 7.90/7.90/7.90 | 7.90/7.90/7.90 | 7.90/7.90/7.90 | +0.00M |
+| Venezuela | deaths = 2 · need 7.9–18.2M (P10–P90) in every quartile (v7: was "deaths = 2 · need = 7.9M — a single point") | 12.33/7.93/18.17 | 12.33/7.93/18.17 | 12.33/7.93/18.17 | 12.33/7.93/18.17 | +0.00M |
+
+Conditional-table total at v7: **211** (13 rows × 15 + Venezuela 16: sub 3 +
+cells 12 + shift 1). The verifier weights the table 212 (14 × 15 + a separate
+Venezuela check n=2): the Venezuela sub's 3 numerals are counted 4 times across
+its generic-row and extra checks — a verifier overweight of 1; see §10 item 6.
 
 Prose (conditional intro): "Quartiles are quarters of the 10,000 deaths trials, ranked;
 each holds exactly 2,500 trials" — **10,000 U, 2,500 U** (2,500 = 10000/4, by construction).
@@ -322,7 +358,13 @@ DR Congo's need P90 goes from 16.18M … to 20.74M" — **17.44 / 22.41 / 16.18 
 | 4f.2 | 0.25 | Same formula (ρ/2) | ρ = 0.5 | U |
 | 4f.3 | 0.4826 | Same formula | 6/π·arcsin(0.25) = 0.4825837… | U |
 | 4f.4 | 0.5 | "what rho = 0.5 implies for a Spearman" | `mc-spec-v4.json` rho | U |
-| 4f.5 | 10,000 | "computed from all 10,000 trials" / "Exact per-crisis numbers … in coupling-v4.json" | SLURP trials | U |
+
+Method-note total: **4**. An earlier version of this table listed a fifth row,
+"10,000 — 'computed from all 10,000 trials'": that string occurs exactly once on
+the page, in the scatter intro, where §4b.4 already counts it — the method note
+itself displays no 10,000 (corrected 2026-12-08; see §10 item 6). The verifier's
+method-note check still weights 5, borrowing that occurrence via a whole-page
+match.
 
 ## 5. IPC gap section (v5)
 
@@ -410,6 +452,12 @@ DR Congo finding ("IPC exceeds PiN in 99.68% of trials"):
 | 5d.26 | 18.50 | "far above its stated P90 of 18.50M" | pin_p90 = 18.49748… → `:.2f` (table cell V; prose unchecked) | P |
 | 5d.27 | 32 | "that tail is where the 32 trials live" | Same 32 as 5d.17 | U |
 
+DRC total: **12** (5d.16–5d.27). The verifier weights the DRC finding 13: its
+"Only 32 trials in 10,000 above the 26.5M IPC count" check carries n=4 for a
+string displaying exactly three numerals (32, 10,000, 26.5) — a verifier
+overweight of 1, left open (the weight is the verifier's to change, not this
+inventory's to absorb by inventing a number); see §10 item 6.
+
 Yemen finding ("the only other crossing, in 7.67% of trials"):
 
 | # | Displayed | Location | Source | Status |
@@ -418,7 +466,7 @@ Yemen finding ("the only other crossing, in 7.67% of trials"):
 | 5d.29 | +4.52 | "The gap median is +4.52M" | gap_p50 = 4.52311… (table cell V; prose unchecked) | P |
 | 5d.30 | +0.56 | "the lower tail reaches +0.56M at P10" | gap_p10 = 0.56139… (table cell V; prose unchecked) | P |
 | 5d.31 | 767 | "below zero in 767 trials" | round(0.0767·10000) = 767 | U |
-| 5d.32 | 13 | "about 1 in 13" | round(1/0.0767) = 13 | U |
+| 5d.32 | 1 / 13 | "about 1 in 13" — **two** numbers (corrected 2026-12-08; an earlier version of this table listed only 13). The verifier weights this check 5 (+4.52, +0.56, 767, 1, 13). | round(1/0.0767) = 13 | U |
 | 5d.33 | 9.72 | "the Yemen need fit's lower tail (down to 9.72M)" | pin_min = 9.71650… → `:.2f` (JSON pin_min verified from SLURP, check 1; HTML string unchecked) | P |
 | 5d.34 | 18.1 | "runs well under the 18.1M IPC point" | ipc_point 18.1 → `:.1f` (table cell `18.10M` V) | P |
 
@@ -429,10 +477,12 @@ prose strings unchecked). "Sudan's 0.01% is a single trial" — **0.01% P** (tab
 check 1), "below the 19.5M IPC point" — **19.5 P** (table `19.50M` V), "once in 10,000" —
 **10,000 U**.
 
-"Two crises have no gap, by design": Gaza's IPC count is **1.4M** Phase 3+ in Gaza,
+"Two crises have no gap, by design": Gaza's IPC count is **1.4M** Phase **3+** in Gaza,
 July–December **2026**; model's PiN OPT-wide at **3.6M**; "3.6 − 1.4 = 2.2M" — **all U**
 (values in `ipc-gap-v5.json` no_gap["Gaza & OPT"], which no verifier check touches;
-3.6M is `weighted-v4.json` Gaza need.p50). Venezuela: "the 3.0–3.49M figure" — **3.0, 3.49 U**
+3.6M is `weighted-v4.json` Gaza need.p50). The "3" in "Phase 3+" is a displayed number
+(corrected 2026-12-08; an earlier version of this paragraph counted only 1.4M, 2026,
+3.6M — the verifier weights the Gaza no-gap check 4). Venezuela: "the 3.0–3.49M figure" — **3.0, 3.49 U**
 (no_gap["Venezuela"], unchecked; source is the dig, not in repo). "Syria, Ukraine, Chad,
 Colombia and Burkina Faso have no IPC figures in the dig" — count only, no number.
 
@@ -442,14 +492,23 @@ are midpoints of two published counts (12.4–13.3M and 5.7–5.94M)" — **12.4
 repo). "Myanmar ±0.45M on a +3.59M median gap; Haiti ±0.12M on a +0.58M gap" —
 **±0.45, ±0.12 U** (computed half-widths); **+3.59, +0.58 P** (table cells V).
 "DR Congo's 28.8M forecast through December 2026 was not used" — **28.8 U, 2026 U**.
-"Sudan's IPC is February–May 2026, South Sudan's April–July 2026" — **2026 U** (vintages,
-from the dig). "Yemen's '~18.1M' is approximate" — **18.1 P** (table cell V).
+"Sudan's IPC is February–May 2026, South Sudan's April–July 2026" — **2026 U, 2026 U**
+(two vintage ranges, two displayed years — corrected 2026-12-08; an earlier version
+of this paragraph counted one 2026 for both ranges, and §9 counted one 2026 for the
+whole method note). "Yemen's '~18.1M' is approximate" — **18.1 P** (table cell V).
+Method-note total: **14** (0.5 + 12.4, 13.3, 5.7, 5.94 + ±0.45, ±0.12 + +3.59,
++0.58 + 28.8 + three 2026s + 18.1).
 
 ## 6. Footnotes — "What this chart does not show" (12 items)
 
-All U: no verifier touches the notes. Sources given per number; "external" = the
-underlying analysis note lives outside this repo (`~/workspace/humanitarian-treemap/`),
-which the whole-page verifier cannot rely on unless it is vendored in.
+At v5 no verifier touched the notes (all U below). `verify_page.py` now checks every
+footnote number exactly against `data-v4.csv`, `mc-spec-v5.json`,
+`weighted-v5.json`, `coupling-v5.json` or the methodology docs; the unanchored ones
+(F1's `methodology-v3.md` figures, F2's 15,468, F3's 62,775, F6's 1–2 scale) are
+checked against their stated doc or literal, not a data file. Sources given per
+number; "external" = the underlying analysis note lives outside this repo
+(`~/workspace/humanitarian-treemap/`), which the whole-page verifier cannot rely on
+unless it is vendored in — the IPC provenance now is (`ipc-provenance.md`, §8 item 5).
 
 ### Footnote 1 — distributions, v3 refit, v4 (one `<li>`, three parts)
 
@@ -483,6 +542,13 @@ which the whole-page verifier cannot rely on unless it is vendored in.
 | 22.05–22.24 | "Afghanistan's weighted area is now 22.05M–22.24M (P10–P90)" | `weighted-v4.json` Afghanistan weighted.p10/p90 = 22.05/22.24 |
 | 22.09 | "around the unchanged 22.09M median" | Afghanistan weighted.p50 = 22.09 |
 | 0.1% | "the totals move under 0.1% in every cell" | `methodology-v4.md` (v4 impact) |
+| 7.9 / 12.4 / 18.2 | v7: "Venezuela's need is now a distribution, not a point: OCHA's 7.9M, HumVenezuela's 12.4M critical tier and 18.2M broad count as P10/P50/P90" | `mc-spec-v5.json` Venezuela need_quantiles; `methodology-v7.md` |
+| 7.93 / 12.33 / 18.17 | v7: "the sampled P10/P50/P90 are 7.93/12.33/18.17M" (the repeated "3-term fit … three points" wording is the v4 sentence's, not separately weighted — the verifier weights only the three sampled values) | `weighted-v5.json` Venezuela need P10/P50/P90 |
+| 16.5 / 15.6 | v7: "Syria's need point moves 16.5M → 15.6M (OCHA's own HNRP revision, 2 Apr 2026)" — the date counts once, so 3 numbers (the verifier weights this check 3) | `weighted-v5.json` Syria need P50 15.6; OCHA HNRP 2 Apr 2026 |
+| 180.89→184.61 / 175.99→177.83 / 185.84→192.63 / 230.91→234.61 / 209.50→212.84 / 245.24→250.77 | v7: "The totals move: need 180.89M → 184.61M at the median (P10 175.99 → 177.83M, P90 185.84 → 192.63M); weighted 230.91M → 234.61M (P10 209.50 → 212.84M, P90 245.24 → 250.77M)" — the verifier weights the six new totals (n=6); the six superseded v4 totals in the same sentence are not separately weighted | `weighted-v4.json` → `weighted-v5.json` totals |
+| No *(word: zero)* | v7: "No crisis is a point in both dimensions any more" — the sentence states a zero count, weighted 1 like the other word-counts | `coupling-v5.json` degenerate (no both-points kind) |
+
+Footnote 1 total at v7: **47** (31 pre-v7 + 16 v7: 3 + 3 + 3 + 6 + 1).
 
 ### Footnote 2 — Myanmar's toll
 
@@ -515,6 +581,7 @@ which the whole-page verifier cannot rely on unless it is vendored in.
 |---|---|---|
 | 3.6 | "the 3.6M in need covers Gaza and the occupied Palestinian territories only" | `weighted-v4.json` Gaza need.p50 = 3.6 |
 | 14,563 | "UCDP counts Gaza's deaths under Israel (14,563 in dataset v26.1 …)" | `data-v4.csv` Gaza deaths best = 14563 |
+| 26.1 | Same parenthetical — "dataset v26.1" (corrected 2026-12-08; an earlier version of this table listed only 3.6 / 14,563 / 14,525 — the verifier weights the F4 check 4) | Dataset version, `data-v4.csv` |
 | 14,525 | "an earlier version read 14,525" | `data-v4.csv` Gaza row notes (cross-check flag) |
 
 ### Footnote 5 — Venezuela's multiplier
@@ -549,7 +616,10 @@ which the whole-page verifier cannot rely on unless it is vendored in.
 | 6.9–8.1 | "Colombia 6.9–8.1M" | `mc-spec-v4.json` Colombia need P10 6.9 / P90 8.1 |
 | 4.4–4.5 | "Burkina Faso 4.4–4.5M" | `mc-spec-v4.json` Burkina Faso need P10 4.4 / P90 4.5 |
 | 9.9–10.7 | "South Sudan 9.9–10.7M" | `mc-spec-v4.json` South Sudan need P10 9.9 / P90 10.7 |
-| six *(word)* | "The other six crises have single published figures" | `mc-spec-v4.json` need_point (Afghanistan 22.0, Syria 16.5, Ukraine 10.8, Haiti 6.4, Gaza 3.6, Venezuela 7.9) |
+| 7.9–18.2 | v7: "Venezuela 7.9–18.2M" | `mc-spec-v4.json` Venezuela need P10 7.9 / P90 18.2 (stated points, NOT fitted P10/P90) |
+| five *(word)* | v7: "The other five crises have single published figures" (was six — Venezuela now has a range) | `mc-spec-v4.json` need_point (Afghanistan 22.0, Syria 15.6, Ukraine 10.8, Haiti 6.4, Gaza 3.6) |
+
+Footnote 7 total at v7: **19** (9 ranges × 2 + "five").
 
 Trap for the verifier: these ranges are the **stated quantile points** in `mc-spec-v4.json`,
 not the fitted P10/P90 in `weighted-v4.json` (which differ in the last digit, e.g. Sudan
@@ -587,8 +657,16 @@ notes. 4 numbers removed from the count (footnotes 103 → 99, total 997 → 993
 
 ### Footnote 11 — funding is thin almost everywhere
 
-"As of about 1 December 2026, OCHA's Financial Tracking Service has …" — **1, 2026 U**.
-All seven percentages are in `data-v4.csv` (funding coverage, as of ~1 Dec 2026).
+"OCHA's Financial Tracking Service has Venezuela 60.8% funded, Palestine 49.5%, Chad
+49.0%, Colombia 47.2%, Haiti 38.8%, South Sudan 35.7% and Burkina Faso 31.7% of
+requirements. The vintages differ: Venezuela, Palestine, Chad and Burkina Faso are as
+of about **1 December 2026**, while Colombia's figure is **August 2026**, South Sudan's
+is **4 September 2026** and Haiti's is **26 July 2026**." — **14 numbers**: the seven
+percentages plus 1, 2026 (the ~1 Dec group) + 2026 (August) + 4, 2026 (September) +
+26, 2026 (July). All seven percentages are in `data-v4.csv` (funding coverage); the
+vintages are each row's year field. An earlier version of this footnote claimed all
+seven figures were "as of about 1 December 2026" — three were older (Colombia Aug 2026,
+South Sudan 4 Sep 2026, Haiti 26 Jul 2026); corrected 2026-12-08, see §10 item 7.
 
 | Crisis | Displayed | Source row |
 |---|---|---|
@@ -606,9 +684,9 @@ All seven percentages are in `data-v4.csv` (funding coverage, as of ~1 Dec 2026)
 |---|---|---|
 | fourteen *(word)* | "All fourteen crises are shown" | Count of crises |
 | eight *(word)* | "eight with a full coupling" | `coupling-v4.json` coupled_crises |
-| five *(word)* | "five as vertical lines at their point-valued need (Syria, Ukraine, Haiti, Gaza & OPT and, since v4, Afghanistan)" | `coupling-v4.json` degenerate need-point |
+| five *(word)* | "five as horizontal lines at their point-valued need (Syria, Ukraine, Haiti, Gaza & OPT and, since v4, Afghanistan)" (v7: was "vertical lines" — the lines are horizontal in the scatters; the wording changed, the count did not) | `coupling-v4.json` degenerate need-point |
 | 0.5 | "The correlation is a modelling choice (rho = 0.5, Gaussian copula)" | `mc-spec-v4.json` rho |
-| 1 *(word: "only single point")* | "Venezuela as the only single point in both dimensions" | `coupling-v4.json` degenerate both-points = [Venezuela] |
+| 2 | v7: "Venezuela as a vertical line at its point-valued deaths (2)" (was "Venezuela as the only single point in both dimensions", counted as the word 1) | `coupling-v5.json` degenerate deaths-point = [Venezuela] |
 
 ## 7. Sources paragraph (+ PNG-export duplicate)
 
@@ -625,12 +703,13 @@ All seven percentages are in `data-v4.csv` (funding coverage, as of ~1 Dec 2026)
 | 7.9 | 0.5 | "Gaussian copula rho 0.5" | `mc-spec-v4.json` rho | U |
 | 7.10 | 8 | "Built 8 December 2026" | Build date (build-time literal `BUILT_DATE`) | U |
 | 7.11 | 2026 | Same sentence | Build year | U |
-| 7.12 | 7 | "Supersedes the 7 December v4 chart" | Previous build date | U |
-| 7.13 | 2026 | "7 December" (year implied by sentence context — the literal text is "7 December v4 chart"; year not repeated) | — | U |
+| 7.12 | 8 | "Supersedes the 8 December v6 chart" | Previous build date | U |
+| 7.13 | 6 | "8 December v6 chart" — the superseded version digit is displayed but not counted (the verifier weights the supersedes check 1, for the day) | — | U |
 | 7.14 | 3 | "IPC Phase 3+ counts" | IPC phase label (categorical, not a quantity) | U |
 
-Note on 7.13: the literal text is "Supersedes the 7 December v4 chart." — no second
-2026 appears there, so it is not counted. Sources-paragraph total is **13 numbers**
+Note on 7.13: the literal text is "Supersedes the 8 December v6 chart." — the version
+digit 6 is displayed but not weighted, matching the verifier's supersedes check (n=1).
+Sources-paragraph total is **13 numbers**
 (7.1–7.12 + 7.14). The H1 years in §1 are counted once each (the `<title>` repeats them,
 but the title is not displayed on the page).
 
@@ -642,20 +721,23 @@ are **not counted**. Non-data numbers in the script (PNG scale 2, pad 12, 880×6
 
 ## 8. Methodology references on the page
 
-- The page links **`methodology-v4.md`** once, in footnote 1 (v4 part): "the low and high
-  were retrieved from UCDP's own country-year file; see methodology-v4.md". Numbers in
-  methodology-v4.md that also appear on the page: Afghanistan 180/332/870, weighted
-  22.05–22.24M around 22.09M, totals under 0.1%, Venezuela the only point left.
-- The page does **not** link `methodology-v5.md`. Numbers in methodology-v5.md that also
-  appear on the page: the full IPC table (§5b), summed gap 13.47/18.33/23.10M, 99.99%,
-  trial 1374 / −0.25M, sum of medians 18.09M (+0.24M), spans 9.60/27.08M, correlation
-  −0.015 to +0.017, counts 32 / 767 / 1, pin_min/max 44.72 / 9.72 / 18.22, midpoints
-  12.4–13.3 / 5.7–5.94 (±0.45 / ±0.12), Gaza 1.4M, Venezuela 3.0–3.49M, DRC 28.8M.
+- The page links **`methodology-v7.md`** in footnote 1 (v7 part) and the IPC method
+  note, **`methodology-v5.md`** in the IPC method note, and **`methodology-v4.md`**
+  once, in footnote 1 (v4 part): "the low and high were retrieved from UCDP's own
+  country-year file; see methodology-v4.md". Numbers in methodology-v4.md that also
+  appear on the page: Afghanistan 180/332/870, weighted 22.05–22.24M around 22.09M,
+  totals under 0.1%, Venezuela the only point left (superseded at v7).
+- Numbers in methodology-v5.md that also appear on the page: the full IPC table (§5b),
+  summed gap 13.47/18.33/23.10M, 99.99%, trial 1374 / −0.25M, sum of medians 18.09M
+  (+0.24M), spans 9.60/27.08M, correlation −0.015 to +0.017, counts 32 / 767 / 1,
+  pin_min/max 44.72 / 9.72 / 18.22, midpoints 12.4–13.3 / 5.7–5.94 (±0.45 / ±0.12),
+  Gaza 1.4M, Venezuela 3.0–3.49M, DRC 28.8M.
 - Numbers in methodology-v5.md that do **not** appear on the page (verifier must not look
   for them): summed IPC points 107.97M; summed PiN P50s 126.06M; cross-crisis correlation
   mean −0.002; trial-1374 decomposition (DRC −11.20M + Yemen PiN 12.58M).
-- The sources paragraph names `data-v4.csv`, `mc-spec-v4.json`, `weighted-v4.json`,
-  `ipc-gap-v5.json` and `need-sources-dig.md` (the dig is not in this repo).
+- The sources paragraph names `data-v4.csv`, `mc-spec-v5.json`, `weighted-v5.json`,
+  `ipc-gap-v5.json` and `need-sources-dig.md` (the dig is not in this repo; its IPC
+  provenance is vendored in `ipc-provenance.md` — see item 5 below).
 
 ### Numbers whose source could NOT be traced
 
@@ -674,12 +756,18 @@ are **not counted**. Non-data numbers in the script (PNG scale 2, pad 12, 880×6
    severities + 9 legend-table severities + the 8.4–9.5 ramp claim: 19 displayed numbers.)
 4. **±0.01** — coupling prose, "sampling noise is about ±0.01". A judgement, computed
    nowhere in the repo.
-5. **IPC provenance below the JSON** — the IPC points themselves are in `ipc-gap-v5.json`,
-   but their underlying published counts (Sudan Feb–May 2026 window, Yemen "~18.1M",
-   Myanmar 12.4/13.3M, Haiti 5.7/5.94M, DRC 28.8M forecast, Gaza 1.4M, Venezuela
-   3.0–3.49M) trace only to `need-sources-dig.md`, which is **not in this repo**
-   (working directory `~/workspace/humanitarian-treemap/`). A verifier running only on
-   this repo can check IPC numbers against `ipc-gap-v5.json`, not against their sources.
+5. **IPC provenance below the JSON — now vendored in-repo** (2026-12-08). The IPC points
+   themselves are in `ipc-gap-v5.json`; their underlying published counts (Sudan
+   Feb–May 2026 window, Yemen "~18.1M", Myanmar 12.4/13.3M, Haiti 5.7/5.94M, DRC
+   28.8M forecast, Gaza 1.4M, Venezuela 3.0–3.49M) are transcribed from
+   `need-sources-dig.md` into `ipc-provenance.md` in this repo (values, sources and
+   midpoint flags, transcribed exactly, not re-derived). `verify_page.py` checks the
+   vendored file's 7 points and 2 midpoint flags against `ipc-gap-v5.json` and the
+   no-gap figures against its `no_gap` block, so the provenance is now checked
+   in-repo; the VINTAGE warning is retired. The dig itself stays in the working
+   directory; the page still cites `need-sources-dig.md` by name (its sources
+   paragraph and IPC method note were not reworded — only footnote 11 changed on
+   the page at v7).
 6. **19.4M** — Myanmar v1 weighted area. Traceable only to a hardcoded literal in
    `build_treemap_v2.py:702`; no v1 data file survives in the repo.
 
@@ -694,47 +782,61 @@ dagger markers are non-numeric and excluded from the 993.
 | 1. Title + lede | 9 | 0 | 0 | 9 |
 | 2. Treemap tiles (text 49 + geometry 27) | 76 | 0 | 0 | 76 |
 | 3. Legend (intro/formula/ramp 14 + table 182) | 196 | 0 | 0 | 196 |
-| 4. Coupling | 445 | 129 | 123 | 193 |
-| 5. IPC gap | 155 | 96 | 26 | 33 |
-| 6. Footnotes (12 items) | 99 | 0 | 0 | 99 |
+| 4. Coupling | 453 | 138 | 124 | 191 |
+| 5. IPC gap | 159 | 96 | 26 | 37 |
+| 6. Footnotes (12 items) | 123 | 0 | 0 | 123 |
 | 7. Sources paragraph | 13 | 0 | 0 | 13 |
-| 8. One picture (v6) | 119 | 119 | 0 | 0 |
-| **Total** | **1,112** | **344** | **149** | **619** |
+| 8. One picture (v7) | 121 | 121 | 0 | 0 |
+| **Total** | **1,150** | **355** | **150** | **645** |
 
-Arithmetic: 9+76+196+445+155+99+13+119 = 1,112; 344+149+619 = 1,112. ✓ Counting rule: every
+Arithmetic: 9+76+196+453+159+123+13+121 = 1,150; 355+150+645 = 1,150. ✓ Counting rule: every
 displayed occurrence counts separately (a value in both tile text and legend table counts
 twice; a geometry encoding counts alongside its text twin). The 12 `n/a` markers, 2
-dagger markers and the 6,501 scatter dots are classes, not rows, and are excluded — as
-are the one-picture's 6,501 cloud dots (one class; their coordinates are checked against
-`one-picture-v6.json`).
+dagger markers and the 7,000 scatter dots are classes, not rows, and are excluded — as
+are the one-picture's 7,000 cloud dots (one class; their coordinates are checked against
+`one-picture-v7.json`).
 
-Coupling detail (445 = intro 5 + scatter-intro 5 + panels 92 + marker geometry 106 +
-Spearman prose 6 + Spearman table 10 + conditional intro 6 + conditional table 210 +
-method note 5; V = Spearman table 9 + conditional coupled P50/cut-offs 48 + degenerate
-flat cells 72; P = headers 8 + prose min/max 2 + coupled P10/P90 cells 64 + conditional-
-intro P90s 4 + "500 plotted" 13 + coupled deaths_p50 markers 32; U = the rest, including
-all axis ticks, all prose, all degenerate cut-offs/shifts, all degenerate marker geometry,
-and all SVG scatter-point coordinates).
+The verifier's tally is 1,151 — one more than this inventory. The 1-number difference
+is the verifier's DRC "Only 32 trials" overweight (n=4 for a 3-number string), left
+open; see §10 item 6. The footnote-11 mixed vintages (+5) are in both tallies.
 
-IPC detail (155 = intro 2 + table 56 + chart 34 + summed-gap prose 15 + DRC 12 + Yemen 7 +
-everywhere-else 9 + no-gap 8 + method note 12; V = table 56 + chart bars/dots/labels 28 +
+Coupling detail (453 = intro 8 + scatter-intro 9 + panels 93 + marker geometry 106 +
+Spearman prose 6 + Spearman table 10 + conditional intro 6 + conditional table 211 +
+method note 4; V = Spearman table 9 + conditional coupled P50/cut-offs 48 + degenerate
+flat cells 72 + v7 additions 9 (intro-v7 4, "No crisis" 1, scatter-Venezuela 3,
+conditional Venezuela sub 1); P = headers 8 + prose min/max 2 + coupled P10/P90 cells
+64 + conditional-intro P90s 4 + "500 plotted" 14 + coupled deaths_p50 markers 32;
+U = the rest, including all axis ticks, all prose, all degenerate cut-offs/shifts, all
+degenerate marker geometry, and all SVG scatter-point coordinates).
+
+IPC detail (159 = intro 2 + table 56 + chart 34 + summed-gap prose 15 + DRC 12 + Yemen 8 +
+everywhere-else 9 + no-gap 9 + method note 14; V = table 56 + chart bars/dots/labels 28 +
 summed-gap strings 12; P = 26 (prose repeats of table/JSON values: −0.25, 18.09, DRC 8,
-Yemen 5, everywhere-else 8, method note 3); U = 33, including all no-gap numbers, all
+Yemen 5, everywhere-else 8, method note 3); U = 37, including all no-gap numbers, all
 midpoint ranges and half-widths, all trial counts (32/767/1) as prose, "about 15M",
-"1 in 13", and the 6 chart axis ticks.)
+"1 in 13", the method-note 2026s, and the 6 chart axis ticks.)
 
-One-picture detail (119 = H2 "Fourteen" 1 + axis titles 1 + x ticks 7 + y ticks 5 +
+Footnotes detail (123 = F1 47 + F2 7 + F3 8 + F4 4 + F5 5 + F6 5 + F7 19 + F8 3 + F9 2 +
+F10 4 + F11 14 + F12 5; all U in the v5-era scheme — `verify_page.py` now checks every
+footnote number exactly, 18 of them unanchored against a stated doc or literal).
+
+One-picture detail (121 = H2 "Fourteen" 1 + axis titles 1 + x ticks 7 + y ticks 5 +
 median markers 42 (14 × x, y, r) + IPC segments 21 (7 × x, y1, y2) + DR Congo label
-26.5M 1 + crisis labels 28 (14 × x, y) + legend 3 (500, 10,000, 20th) + note 10
-(Venezuela 2 + 7.9, DR Congo 26.5 + 15 + 99.68, 500 + 10,000, "seven" × 2, seed 1956);
-V = all 119 — every one is an exact displayed-string or geometry check in
-`verify_page.py` against `one-picture-v6.json` / `ipc-gap-v5.json` / `weighted-v4.json`.
-The 6,501 cloud dots are one class, excluded. Marker positions use the subsample
+26.5M 1 + crisis labels 28 (14 × x, y) + legend 3 (500, 10,000, 20th) + note 12
+(Venezuela 2 + 7.9 + 18.2, DR Congo 26.5 + 15 + 99.68, 500 + 10,000, "seven" × 2,
+seed 1956, "single" 1);
+V = all 121 — every one is an exact displayed-string or geometry check in
+`verify_page.py` against `one-picture-v7.json` / `ipc-gap-v5.json` / `weighted-v5.json`.
+The 7,000 cloud dots are one class, excluded. Marker positions use the subsample
 medians, so the marker can sit a few percent off the published full-trial P50 — that
 is the subsample, not an error (worst 3.40%, DR Congo deaths). Myanmar's wide cloud
 overlaps Syria's narrow band in the data; the geometry is not distorted to fix it.
 
 ### What a whole-page verifier still needs to build
+
+**Superseded 2026-12-08 — `verify_page.py` now exists and checks all 1,151 displayed
+numbers exactly (every check a FAIL, exit code 0 on a clean run); the list below is
+kept as the record of what it was built to cover.**
 
 1. **Treemap verifier (new, ~281 numbers):** recompute `weighted-v4.json` from the SLURP
    with method="lower", then check lede totals, tile text, legend table, tile/core/frame
@@ -767,18 +869,67 @@ overlaps Syria's narrow band in the data; the geometry is not distorted to fix i
    0.150%, arithmetic confirmed), while "under 0.1%" is fully verified from
    `weighted-v3.json` → `weighted-v4.json` totals (max 0.033%). `data-v4.csv` "80 rows"
    is 79 data rows + header.
-4. **Per-section tally gap (open item, not a page error):** `verify_page.py`'s computed
-   tally is 997 displayed numbers; this inventory lists 993 after the corrections above.
+4. **Per-section tally gap — reconciled 2026-12-08 (was open; see item 6 for the one
+   piece left open):** `verify_page.py`'s computed tally was 997 displayed numbers at
+   v6-pre-one-picture; this inventory listed 993 after the corrections above.
    Per-section: coupling 443 (verifier) vs 445 (inventory), IPC 160 vs 155, footnotes 100
    vs 99 — net +4. Before the corrections the two totals coincided at 997 only because
    the per-section differences cancelled (−2 +5 −3 = 0); the footnote correction
    removes that cancellation. Every FAIL-class check in the verifier is
-   exact and the run exits 0; the gap is between the two tallies' counting weights,
-   and reconciling it needs a line-by-line comparison of the verifier's `n=` weights
-   against this inventory's rows. Do not close it by adjusting an `n=` weight to hit a
-   total.
+   exact and the run exits 0; the gap was between the two tallies' counting weights.
+   Line-by-line comparison (verifier `n=` weights vs this inventory's rows, using the
+   v6 verifier run instrumented per section) found the exact cause of each piece:
+   - **Coupling −2: the inventory overcounted by 2.** (a) §4a.3 counted "0.48" in the
+     intro prose, but the intro sentence ("the v3 refit restores it") displays no
+     numeral — the 0.48 lives in footnote 1 and in §4d prose as 0.4826. (b) §4f.5
+     counted a "10,000" in the coupling method note, but the method note displays no
+     10,000: "computed from all 10,000 trials" occurs exactly once on the page, in
+     the scatter intro, where §4b.4 already counts it. Both rows are removed above;
+     the verifier's 443 was correct.
+   - **IPC +5: the inventory undercounted by 4, and the verifier overweights by 1.**
+     (a) Yemen +1: "about 1 in 13" displays two numbers (1 and 13); the inventory
+     listed only 13. (b) No-gap +1: the Gaza sentence's "Phase 3+" displays a 3 the
+     inventory did not list. (c) Method note +2: the page displays three 2026s (DR
+     Congo forecast through December 2026; Sudan February–May 2026; South Sudan
+     April–July 2026); the inventory's §5d prose listed two 2026 entries and its §9
+     tally counted one. (d) DRC +1: the verifier's "Only 32 trials in 10,000 above
+     the 26.5M IPC count" check carries n=4 for a string displaying exactly three
+     numerals (32, 10,000, 26.5) — a verifier overweight of 1; the inventory's 12
+     for the DRC finding is correct. (a)–(c) are corrected above (IPC 155 → 159);
+     (d) is left open, see item 6.
+   - **Footnotes +1: the inventory undercounted by 1.** Footnote 4 displays "dataset
+     v26.1", which the inventory's F4 table did not list (the verifier weights its
+     F4 check 4). Corrected above (footnotes 99 → 100).
+   Net −2 +5 +1 = +4, as recorded. No `n=` weight was adjusted to hit a total.
 5. **v6 addition (2026-12-08):** the one-picture section adds 119 displayed numbers,
    all V, to both tallies equally — verifier 997 → 1,116, inventory 993 → 1,112. The
    +4 gap above is unchanged (1,116 vs 1,112), since the new section's `n=` weights
    were counted the same way in both places. The inventory header's old "970 total"
    figure is corrected to 1,112 here (it predated the §9 table).
+6. **v7 reconciliation (2026-12-08) and the one piece left open.** The v7 additions
+   are +30 in the verifier (coupling +10, footnotes +18, one-picture +2) and +30 in
+   this inventory: coupling 443 → 453 (intro-v7 4, "No crisis" 1, scatter-Venezuela
+   3 numerals, Venezuela header 500, conditional Venezuela row 15 → 16), footnotes
+   100 → 118 (F1 v7 16, F7 Venezuela range 2), one-picture 119 → 121 (Venezuela note
+   +1, horizontal/vertical note +1). Two attribution differences cancel inside the
+   coupling total: the verifier counts the scatter intro's second 10,000 inside its
+   method-note check (this inventory counts it in §4b.4, where it is displayed) and
+   counts "No crisis" under its "coupling intro" check (this inventory counts it in
+   §4b.7, where the sentence lives); and the verifier weights the scatter-Venezuela
+   sentence 2 for its 3 numerals while overweighting the Venezuela conditional row
+   by 1 (its generic-row + extra checks count the sub's 3 numerals 4 times) — net 0.
+   After the item-4 corrections and the v7 additions, this inventory totals 1,145
+   (1,150 with the footnote-11 mixed vintages, item 7) against the verifier's 1,146
+   (1,151 with item 7). **The remaining 1-number difference is the DRC overweight
+   from item 4(d), left open deliberately:** the verifier's "Only 32 trials" check
+   carries n=4 for a 3-number string. Fixing it means changing the verifier's weight
+   (and its headline tally), which is the verifier author's call — this inventory
+   counts the 3 displayed numbers and will not invent a fourth to match.
+7. **Footnote-11 funding vintages (2026-12-08).** The page claimed all seven funding
+   percentages were "as of about 1 December 2026"; three are older (Colombia 47.2%
+   Aug 2026, South Sudan 35.7% 4 Sep 2026, Haiti 38.8% 26 Jul 2026 — each row's year
+   field in `data-v4.csv`). The footnote now states the mixed vintages (the other
+   four are ~1 Dec 2026). The footnote displays 5 more numbers than before (F11
+   9 → 14; footnotes 118 → 123; inventory total 1,145 → 1,150; verifier 1,146 →
+   1,151), and `verify_page.py` checks each vintage against its CSV row instead of
+   warning about it.

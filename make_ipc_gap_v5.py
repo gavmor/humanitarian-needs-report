@@ -16,10 +16,11 @@ Inputs:
 
 Outputs: ipc-gap-v5.json in this repo, read by build_treemap_v5.py.
 
-IPC source strings and midpoint flags are prose metadata from
-need-sources-dig.md (the dig the experiment verified the figures against);
-they carry no numbers the page displays, so they are the only hand-authored
-part of this file. Every displayed number comes from the results JSON.
+IPC source strings and midpoint flags are prose metadata, transcribed from
+need-sources-dig.md and vendored in ipc-provenance.md (same values, same
+wording); they carry no numbers the page displays, so they are the only
+hand-authored part of this file. Every displayed number comes from the
+results JSON.
 """
 import json
 import sys
@@ -36,7 +37,8 @@ RESULTS = HERE / "ipc-gap-source.json"
 SLURP = HERE / "humanitarian-needs-v2.3.slurp.json"
 
 # IPC source labels, verbatim from need-sources-dig.md via
-# ipc-as-sips-experiment.md. Midpoint flags mark the two IPC points that are
+# ipc-as-sips-experiment.md — vendored in ipc-provenance.md (same values,
+# same wording). Midpoint flags mark the two IPC points that are
 # midpoints of two published counts, not single published figures.
 IPC_META = {
     "Afghanistan": {"source": "WFP/IPC, lean season 2025\u201326",

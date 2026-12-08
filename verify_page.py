@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Whole-page verifier for the humanitarian-needs-report (page v5).
+"""Whole-page verifier for the humanitarian-needs-report (page v6).
 
 Recomputes every displayed number from the inputs and fails (non-zero exit,
 listing each mismatch) on any page-vs-data disagreement.
 
 Two layers:
-  DATA  — the three JSON data files recomputed from the SLURP (and, for IPC,
+  DATA  — the four JSON data files recomputed from the SLURP (and, for IPC,
           from the vendored ipc-gap-source.json): weighted-v4.json
           (percentile method "lower"), coupling-v4.json ("linear",
-          scipy Spearman), ipc-gap-v5.json (nearest-rank). A DATA failure
+          scipy Spearman), ipc-gap-v5.json (nearest-rank), one-picture-v6.json
+          (stride-20 subsample + subsample medians). A DATA failure
           means the page's data files disagree with the simulation.
   PAGE  — the exact displayed strings in index.html, checked against the
           JSONs / mc-spec-v4.json / data-v4.csv / the builders' literals /
@@ -35,14 +36,16 @@ Result classes:
 
 Exit 0 only when there are zero FAILs.
 
-Tally note (2026-12-08): this verifier's computed tally is 997 displayed
-numbers, while number-inventory.md lists 993 after its corrections
+Tally note (2026-12-08): this verifier's computed tally is 1116 displayed
+numbers, while number-inventory.md lists 1112 after its corrections
 (footnote 10: 8.3 / 8.1 / Nov 2026 / Dec 2026 are not on the page).
 Per-section the tallies differ — coupling 443 here vs 445 in the inventory,
 IPC 160 vs 155, footnotes 100 vs 99 — net +4. The 4-number gap is an open
 reconciliation item between the two tallies (likely n= weighting in the
 checks), not a page error: every FAIL-class check here is exact, and the
 run exits 0. Do not "fix" it by adjusting an n= weight to hit a total.
+The v6 one-picture section adds 119 to both tallies equally (997 → 1116
+here, 993 → 1112 in the inventory), so the +4 gap is unchanged.
 
 Run:  python3 verify_page.py [html-path]     (default: index.html next to this script)
 Reads only; never writes.
@@ -54,6 +57,7 @@ import html as _html
 import json
 import math
 import re
+import statistics
 import sys
 from pathlib import Path
 
@@ -67,7 +71,7 @@ FAILS = []
 WARNS = []
 UNANCHORED = []
 JUDGEMENTS = []
-NUMBERS = 0        # displayed numbers checked (verifier tally 997; see docstring note)
+NUMBERS = 0        # displayed numbers checked (verifier tally 1116; see docstring note)
 UNANCH_NUM = 0     # of NUMBERS, unanchored
 JUDGE_NUM = 0      # of NUMBERS, judgements
 DATA_CHECKS = 0    # JSON-vs-SLURP checks (not displayed numbers)
@@ -188,6 +192,7 @@ d = {sip["name"]: np.asarray(sip["arguments"]["value"], dtype=float)
 weighted = load_json("weighted-v4.json")
 coupling = load_json("coupling-v4.json")
 ipc = load_json("ipc-gap-v5.json")
+one = load_json("one-picture-v6.json")
 spec = load_json("mc-spec-v4.json")
 ipc_src = load_json("ipc-gap-source.json")
 check("vendored ipc-gap-source.json sha256 matches the recorded hash",
@@ -198,17 +203,20 @@ with open(HERE / "data-v4.csv", newline="") as f:
 print(f"  data-v4.csv: {len(csv_rows)} rows")
 
 # Builder literals, read from source (AST — no import side effects).
-_b5 = ast.parse((HERE / "build_treemap_v5.py").read_text())
-META, BUILT_DATE = None, None
-for node in _b5.body:
+_b6 = ast.parse((HERE / "build_treemap_v6.py").read_text())
+META, BUILT_DATE, OP_COLORS = None, None, None
+for node in _b6.body:
     if isinstance(node, ast.Assign) and len(node.targets) == 1 \
             and isinstance(node.targets[0], ast.Name):
         if node.targets[0].id == "META":
             META = ast.literal_eval(node.value)
         elif node.targets[0].id == "BUILT_DATE":
             BUILT_DATE = ast.literal_eval(node.value)
-assert META and BUILT_DATE, "META / BUILT_DATE not found in build_treemap_v5.py"
-_b5_src = (HERE / "build_treemap_v5.py").read_text()
+        elif node.targets[0].id == "OP_COLORS":
+            OP_COLORS = ast.literal_eval(node.value)
+assert META and BUILT_DATE and OP_COLORS, \
+    "META / BUILT_DATE / OP_COLORS not found in build_treemap_v6.py"
+_b6_src = (HERE / "build_treemap_v6.py").read_text()
 _b2_src = (HERE / "build_treemap_v2.py").read_text()
 _m2 = (HERE / "methodology-v2.md").read_text()
 _m3 = (HERE / "methodology-v3.md").read_text()
@@ -231,8 +239,11 @@ html = HTML_PATH.read_text()
 flat = re.sub(r"\s+", " ", html)
 fig = html[html.index('<figure class="map chart"'):html.index("</figure>") + 9]
 legend = html[html.index('<aside class="legend">'):html.index("</aside>") + 8]
+op_start = html.index('<section class="one-picture">')
 cpl_start = html.index('<section class="coupling">')
 ipc_start = html.index('<section class="coupling ipc-gap">')
+op_sec = html[op_start:cpl_start]
+opf = re.sub(r"\s+", " ", op_sec)
 cpl = html[cpl_start:ipc_start]
 ipc_sec = html[ipc_start:html.index("</section>", ipc_start) + 10]
 ipcf = re.sub(r"\s+", " ", ipc_sec)
@@ -455,6 +466,56 @@ data_check("checks == vendored source", ipc["checks"] == ipc_src["checks"])
 data_check("no_gap == NO_GAP literal in make_ipc_gap_v5.py",
            ipc["no_gap"] == NO_GAP_LIT)
 print(f"  IPC data checks done ({DATA_CHECKS} total data checks)")
+
+section("DATA one-picture-v6.json vs SLURP + ipc-gap-v5.json + weighted-v4.json")
+op_per = one["per_crisis"]
+op_sc = one["scatter"]
+data_check("one-picture stride == 20", one["stride"] == 20)
+data_check("one-picture has all 14 crises",
+           set(op_per) == set(CRISES_DISPLAY) and set(op_sc) == set(CRISES_DISPLAY))
+_wmax = max(statistics.median(d[f"{c}/weighted"][::20])
+            for c in CRISES_DISPLAY)
+for c in CRISES_DISPLAY:
+    de = d[f"{c}/deaths"][::20]
+    ne = d[f"{c}/need"][::20]
+    we = d[f"{c}/weighted"][::20]
+    row = op_per[c]
+    # Venezuela: one stored point, the rounded subsample medians (its 500
+    # trials coincide up to ~1e-13 float noise, so the raw subsample is not
+    # one point — the collapse rule is the is_constant tolerance, as in
+    # coupling-v4.json).
+    if c == "Venezuela":
+        data_check("Venezuela scatter is the single point",
+                   op_sc[c] == {"deaths": [round(float(statistics.median(de)), 1)],
+                                "need": [round(float(statistics.median(ne)), 3)]})
+    else:
+        data_check(f"{c} scatter deaths == rounded every-20th trial",
+                   op_sc[c]["deaths"] == [round(float(v), 1) for v in de])
+        data_check(f"{c} scatter need == rounded every-20th trial",
+                   op_sc[c]["need"] == [round(float(v), 3) for v in ne])
+        data_check(f"{c} scatter n == 500", len(op_sc[c]["deaths"]) == 500
+                   and len(op_sc[c]["need"]) == 500)
+    for key, arr in (("deaths_median", de), ("need_median", ne),
+                     ("weighted_median", we)):
+        data_check(f"{c} {key} == statistics.median of the subsample",
+                   row[key] == statistics.median(arr))
+    data_check(f"{c} radius == 4 + 9*sqrt(w_med / WMAX)",
+               abs(row["radius"]
+                   - (4.0 + 9.0 * (row["weighted_median"] / _wmax) ** 0.5)) < 1e-9)
+    exp_ipc = ipc["per_crisis"][c]["ipc_point"] if c in ipc["per_crisis"] else None
+    data_check(f"{c} ipc_point == ipc-gap-v5.json (None if absent)",
+               row["ipc_point"] == exp_ipc)
+    # Subsample medians vs published full-trial P50s: a few percent off is
+    # expected for 500 points; the compute script flags >5% as CHECK.
+    for key, pub_key in (("deaths_median", "deaths"),
+                         ("need_median", "need"),
+                         ("weighted_median", "weighted")):
+        want = by_name[c][pub_key]["p50"]
+        got = row[key]
+        pct = 100.0 * (got - want) / want if want else 0.0
+        data_check(f"{c} {key} within 5% of published P50",
+                   abs(pct) <= 5, f"subsample {got:.2f} vs published {want:.2f} ({pct:+.2f}%)")
+print(f"  one-picture data checks done ({DATA_CHECKS} total data checks)")
 
 # =====================================================================
 # PAGE LAYER — index.html vs the data
@@ -704,7 +765,7 @@ check("legend formula denominator 78,350 (both occurrences)",
       and "Ukraine&rsquo;s 2025 toll" in legend, n=3)
 check("legend v1 scale 1.00–2.00 (historical, hand-carried literal)",
       "no longer a 1.00&ndash;2.00 scale" in legend
-      and "1.00&ndash;2.00" in _b5_src,
+      and "1.00&ndash;2.00" in _b6_src,
       "v1 scale bounds; no data file states them",
       n=2, unanchored=2)
 check("legend Ukraine multiplier 2.19",
@@ -896,7 +957,7 @@ for name in coupled + need_point + both_points:
     check(f"panel {name} scatter dots ({len(dots)} plotted)",
           ok, f"max pixel deviation {maxdev:.3f}")
 print(f"  scatter dots checked: {circles_total} (class, not counted in the "
-      f"993 — inventory §9)")
+      f"1112 — inventory §9)")
 check("Venezuela single-point note in coupling section",
       "deaths = 2 &middot; need = 7.9M &mdash; a single point" in cpl)
 
@@ -1185,6 +1246,223 @@ check("IPC method note points to need-sources-dig.md + ipc-gap-v5.json",
       "IPC figures verified against <i>need-sources-dig.md</i>" in ipcf
       and "are in <i>ipc-gap-v5.json</i>" in ipcf)
 
+section("PAGE one picture — axes, clouds, markers, segments, labels, note")
+op_order = list(one["per_crisis"])
+op_per = one["per_crisis"]
+op_sc = one["scatter"]
+OP_W, OP_H = 1340, 880
+OP_ML, OP_MR, OP_MT, OP_MB = 78, 24, 34, 62
+OP_PW, OP_PH = OP_W - OP_ML - OP_MR, OP_H - OP_MT - OP_MB
+
+
+def OP_X(v):
+    return OP_ML + (math.log10(max(v, 1.0)) - 0.0) / 6.0 * OP_PW
+
+
+def OP_Y(v):
+    return OP_MT + OP_PH - (math.log10(max(v, 3.0)) - math.log10(3.0)) / (
+        math.log10(45.0) - math.log10(3.0)) * OP_PH
+
+
+check("one-picture section sits between the legend aside and the coupling",
+      html.index("</aside>") < op_start < cpl_start
+      and op_sec.startswith('<section class="one-picture">'))
+check("one-picture H2 'Fourteen crises, one picture' (word = count)",
+      "<h2>Fourteen crises, one picture</h2>" in op_sec
+      and len(op_per) == 14, n=1)
+check("one-picture intro: deaths against need, coupling follows",
+      "Deaths against people in need, with the food-insecurity gap drawn in."
+      in opf
+      and "The section after this one breaks the same picture down crisis by "
+      "crisis." in opf)
+check("one-picture axis titles (2025 deaths, OCHA need)",
+      "Deaths in 2025, organised violence (UCDP low / best / high as fitted "
+      "distributions) — log scale" in op_sec
+      and "People in need, millions (OCHA) — log scale" in op_sec, n=1)
+got_xt = re.findall(r'<text x="[\d.]+" y="840" font-size="12" '
+                    r'text-anchor="(?:middle|end)" fill="#555">([^<]+)</text>', op_sec)
+check("one-picture x ticks 1 .. 1,000,000",
+      got_xt == ["1", "10", "100", "1,000", "10,000", "100,000", "1,000,000"],
+      f"got {got_xt}", n=7)
+check("one-picture last x tick right-anchored to its gridline (fits)",
+      '<text x="1316.0" y="840" font-size="12" text-anchor="end" '
+      'fill="#555">1,000,000</text>' in op_sec)
+got_yt = re.findall(r'<text x="70" y="[\d.]+" font-size="12" '
+                    r'text-anchor="end" fill="#555">([^<]+)</text>', op_sec)
+check("one-picture y ticks 3 5 10 20 40",
+      got_yt == ["3", "5", "10", "20", "40"], f"got {got_yt}", n=5)
+# --- cloud dots: 6,501, one class (inventory §9) — coordinates exact ---
+dots = re.findall(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="2\.1" '
+                  r'fill="(#[0-9a-f]+)" fill-opacity="0\.32"/>', op_sec)
+check("one-picture cloud dots: 6,501 (13 x 500 + Venezuela 1)",
+      len(dots) == 6501
+      and sum(len(op_sc[c]["deaths"]) for c in op_order) == 6501,
+      f"found {len(dots)}")
+_dot_i = 0
+_dots_ok, _dots_maxdev = True, 0.0
+for c in op_order:
+    col = OP_COLORS[c]
+    for dd, nn in zip(op_sc[c]["deaths"], op_sc[c]["need"]):
+        cx, cy, fcol = dots[_dot_i]
+        _dot_i += 1
+        _dots_maxdev = max(_dots_maxdev, abs(float(cx) - OP_X(dd)),
+                           abs(float(cy) - OP_Y(nn)))
+        if fcol != col:
+            _dots_ok = False
+    # dots are grouped per crisis in builder order; colour is the grouping key
+_dots_ok = _dots_ok and _dots_maxdev <= 0.051
+check("one-picture cloud dots at the stored trials' coordinates",
+      _dots_ok, f"max pixel deviation {_dots_maxdev:.3f}")
+print(f"  one-picture cloud dots checked: {len(dots)} (class, not counted "
+      f"in the tally — inventory §9)")
+# --- median markers ---
+markers = re.findall(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)" '
+                     r'fill="(#[0-9a-f]+)" stroke="#ffffff" '
+                     r'stroke-width="1\.6"/>', op_sec)
+check("one-picture has 14 median markers",
+      len(markers) == 14, f"found {len(markers)}")
+for _i, c in enumerate(op_order):
+    row = op_per[c]
+    cx, cy, r, fcol = markers[_i]
+    check(f"one-picture marker {c} at subsample medians, r={row['radius']:.1f}",
+          abs(float(cx) - OP_X(row["deaths_median"])) <= 0.051
+          and abs(float(cy) - OP_Y(row["need_median"])) <= 0.051
+          and abs(float(r) - row["radius"]) <= 0.051
+          and fcol == OP_COLORS[c],
+          f"got {cx},{cy} r={r} {fcol}", n=3)
+# --- IPC segments, caps, endpoint dots ---
+seg_lines = re.findall(r'<line x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" '
+                       r'y2="([\d.]+)" stroke="(#[0-9a-f]+)" '
+                       r'stroke-width="3"/>', op_sec)
+segs = [s for s in seg_lines if s[0] == s[2]]
+caps = [s for s in seg_lines if s[1] == s[3]]
+end_dots = re.findall(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="4\.5" '
+                      r'fill="(#[0-9a-f]+)"/>', op_sec)
+ipc_crises = [c for c in op_order if op_per[c]["ipc_point"] is not None]
+check("one-picture IPC: 7 segments, 14 end caps, 7 endpoint dots",
+      len(segs) == 7 and len(caps) == 14 and len(end_dots) == 7,
+      f"segments={len(segs)} caps={len(caps)} dots={len(end_dots)}")
+for _i, c in enumerate(ipc_crises):
+    row = op_per[c]
+    x, y_pin, y_ipc = OP_X(row["deaths_median"]), OP_Y(row["need_median"]), \
+        OP_Y(row["ipc_point"])
+    up = row["ipc_point"] > row["need_median"]
+    stroke = "#b30000" if up else "#333333"
+    sx1, sy1, sx2, sy2, scol = segs[_i]
+    check(f"one-picture segment {c} PiN median -> IPC point",
+          abs(float(sx1) - x) <= 0.051 and abs(float(sx2) - x) <= 0.051
+          and abs(float(sy1) - y_pin) <= 0.051
+          and abs(float(sy2) - y_ipc) <= 0.051 and scol == stroke,
+          f"got {sx1},{sy1} -> {sx2},{sy2} {scol}", n=3)
+    cap_ys = sorted(float(s[1]) for s in caps if abs(float(s[0]) - (x - 5)) <= 0.051)
+    check(f"one-picture end caps {c} at both segment ends",
+          len(cap_ys) == 2 and abs(cap_ys[0] - min(y_pin, y_ipc)) <= 0.051
+          and abs(cap_ys[1] - max(y_pin, y_ipc)) <= 0.051,
+          f"got {cap_ys}")
+    dcx, dcy, dcol = end_dots[_i]
+    check(f"one-picture IPC endpoint dot {c}",
+          abs(float(dcx) - x) <= 0.051 and abs(float(dcy) - y_ipc) <= 0.051
+          and dcol == stroke)
+check("one-picture DR Congo the only red segment (IPC above PiN)",
+      [s[4] for s in segs].count("#b30000") == 1
+      and segs[ipc_crises.index("DR Congo")][4] == "#b30000")
+drc = ipc["per_crisis"]["DR Congo"]
+check("one-picture DR Congo IPC-end label 26.5M",
+      f"IPC {drc['ipc_point']:.1f}M — food-insecure exceeds people in need"
+      in op_sec, n=1)
+# --- label placement: mirror the builder's greedy algorithm exactly ---
+_placed = []
+
+
+def _op_overlaps(b):
+    return any(not (b[2] < p[0] or b[0] > p[2] or b[3] < p[1] or b[1] > p[3])
+               for p in _placed)
+
+
+_cands = [(14, -5, "start"), (-14, -5, "end"), (14, 12, "start"),
+          (-14, 12, "end"), (0, -20, "middle"), (0, 24, "middle"),
+          (16, -18, "start"), (-16, -18, "end")]
+_op_labels = {}
+for c in sorted(op_order, key=lambda c: -op_per[c]["radius"]):
+    _mx, _my = OP_X(op_per[c]["deaths_median"]), OP_Y(op_per[c]["need_median"])
+    _r = op_per[c]["radius"]
+    _lw = 7.2 * len(c) + 4
+    _lh = 15
+    _chosen = None
+    for _dx, _dy, _anchor in _cands:
+        if _anchor == "start":
+            _bx0, _bx1 = _mx + _dx, _mx + _dx + _lw
+        elif _anchor == "end":
+            _bx0, _bx1 = _mx + _dx - _lw, _mx + _dx
+        else:
+            _bx0, _bx1 = _mx - _lw / 2, _mx + _lw / 2
+        _by0, _by1 = _my + _dy - _lh / 2, _my + _dy + _lh / 2
+        if _bx0 < OP_ML + 2 or _bx1 > OP_W - OP_MR - 2 \
+                or _by0 < OP_MT + 2 or _by1 > OP_H - OP_MB - 2:
+            continue
+        if not (_bx1 < _mx - _r - 2 or _bx0 > _mx + _r + 2 or
+                _by1 < _my - _r - 2 or _by0 > _my + _r + 2):
+            continue
+        if not _op_overlaps((_bx0, _by0, _bx1, _by1)):
+            _chosen = (_bx0, _by0, _bx1, _by1, _anchor, _dx, _dy)
+            break
+    check(f"one-picture label {c} placed without fallback",
+          _chosen is not None)
+    if _chosen is None:
+        continue
+    _placed.append(_chosen[:4])
+    _op_labels[c] = _chosen
+for c in op_order:
+    if c not in _op_labels:
+        continue
+    bx0, by0, bx1, by1, anchor, dx, dy = _op_labels[c]
+    mx, my = OP_X(op_per[c]["deaths_median"]), OP_Y(op_per[c]["need_median"])
+    tx = {"start": bx0, "end": bx1, "middle": (bx0 + bx1) / 2}[anchor]
+    exp = (f'<text x="{tx:.1f}" y="{(by0 + by1) / 2 + 4.5:.1f}" '
+           f'font-size="13.5" font-weight="bold" text-anchor="{anchor}" '
+           f'fill="#1a1a1a">{c}</text>')
+    check(f"one-picture label {c} at the recomputed position",
+          exp in op_sec, f"expected {exp}", n=2)  # label x + y
+    lx = mx + (dx * 0.55 if anchor != "middle" else 0)
+    ly = my + dy * 0.55
+    exp_line = (f'<line x1="{mx:.1f}" y1="{my:.1f}" x2="{lx:.1f}" '
+                f'y2="{ly:.1f}" stroke="#888" stroke-width="0.8"/>')
+    check(f"one-picture leader line {c}", exp_line in op_sec)
+# --- legend + note figures ---
+check("one-picture legend: 500 of 10,000, every 20th trial",
+      "each cloud is 500 of 10,000 trials, every 20th trial" in opf
+      and max(len(op_sc[c]["deaths"]) for c in op_order) == 500
+      and slurp["PM_Trials"] == 10000 and one["stride"] == 20, n=3)
+check("one-picture legend: median sized by median weighted need; segments",
+      "median, sized by median weighted need (a display choice, not a "
+      "measurement)" in opf
+      and "segment from people in need to the IPC food-insecurity count"
+      in opf
+      and "IPC above people in need (DR Congo only)" in opf)
+ven = by_name["Venezuela"]
+check("one-picture note: 500 sampled trials, same 10,000-trial run",
+      "500 sampled trials" in opf
+      and "the same 10,000-trial run behind the treemap" in opf, n=2)
+check("one-picture note: Venezuela 2 deaths and 7.9M in need (published)",
+      f"Venezuela, {fmt_int(ven['deaths']['p50'])} deaths and "
+      f"{ven['need']['p50']:.1f} million in need" in opf, n=2)
+check("one-picture note: seven crises with an IPC count",
+      "For the seven crises with an IPC food-insecurity count" in opf
+      and len(ipc_crises) == 7, n=1)
+check("one-picture note: DR Congo runs up, 26.5M vs about 15M, 99.68%",
+      f"In DR Congo it runs up &mdash; {drc['ipc_point']:.1f} million "
+      f"food-insecure against about {drc['pin_p50']:.0f} million in need "
+      f"— in {100 * drc['p_ipc_gt_pin']:.2f}% of trials" in opf, n=3)
+check("one-picture note: the seven without an IPC figure have no segment",
+      "The seven crises without an IPC figure have no segment" in opf
+      and len(op_order) - len(ipc_crises) == 7, n=1)
+check("one-picture sources line: SLURP v3 seed 1956, ipc-gap-v5.json, "
+      "one-picture-v6.json",
+      "trial clouds and medians from SLURP v3" in opf
+      and "humanitarian-needs-v2.3.slurp.json, seed 1956" in opf
+      and spec["seed"] == 1956 and "ipc-gap-v5.json" in opf
+      and "one-picture-v6.json" in opf, n=1)
+
 section("PAGE footnotes 1–12")
 f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12 = lis
 # whitespace-flattened copies: the builder wraps prose across lines, so a
@@ -1372,7 +1650,7 @@ check("F5 criminal homicide ~6,884 a year (OSAC, 2024 data)",
 # --- footnote 6: the 1–2 weighting ---
 check("F6 1–2 weighting is a display choice (v1 scale, hand-carried)",
       "The 1&ndash;2 weighting is a display choice" in ff6
-      and "1&ndash;2 weighting" in _b5_src,
+      and "1&ndash;2 weighting" in _b6_src,
       "v1 scale bounds; no data file states them",
       n=2, unanchored=2)
 check("F6 denominator 78,350; Ukraine multiplier 2.19, P90 2.65",
@@ -1486,12 +1764,12 @@ for label, frag, n in (
     check(f"sources {label}", frag in sources_f and extra, n=n)
 check("sources Built 8 December 2026 (builder literal)",
       f"Built {BUILT_DATE}." in sources_f and BUILT_DATE == "8 December 2026",
-      "build date is a hand-carried literal in build_treemap_v5.py",
+      "build date is a hand-carried literal in build_treemap_v6.py",
       n=2, unanchored=2)
 check("sources supersedes the 7 December v4 chart (builder literal)",
       "Supersedes the 7 December v4 chart" in sources_f
-      and "Supersedes the 7 December v4 chart" in _b5_src,
-      "hand-carried literal in build_treemap_v5.py", n=1, unanchored=1)
+      and "Supersedes the 7 December v4 chart" in _b6_src,
+      "hand-carried literal in build_treemap_v6.py", n=1, unanchored=1)
 for fname in ("data-v4.csv", "mc-spec-v4.json", "weighted-v4.json",
               "ipc-gap-v5.json", "need-sources-dig.md"):
     check(f"sources names {fname}", f"<i>{fname}</i>" in sources_f)
@@ -1500,10 +1778,11 @@ check("PNG-export duplicate carries the same citation",
       and "Supersedes the 7 December v4 chart" in script)
 
 section("DOC-LEVEL warnings (never fail the build)")
-if "build_treemap_v5.py" not in _readme:
+if "build_treemap_v6.py" not in _readme:
     warn("README still describes v4 as current",
          "names build_treemap_v4.py as the rebuild; never mentions "
-         "build_treemap_v5.py, make_ipc_gap_v5.py or ipc-gap-v5.json")
+         "build_treemap_v6.py, compute_one_picture_v6.py, "
+         "make_ipc_gap_v5.py or ipc-gap-v5.json")
 if spec["fits"].get("coefficients_file") == "constrained-coeffs.json":
     warn("mc-spec-v4.json coefficients_file points at the v3 file",
          "fits.coefficients_file is 'constrained-coeffs.json'; the v4 run "
@@ -1525,7 +1804,7 @@ warn("VINTAGE IPC provenance below the JSON is outside the repo",
      "above are exact, but the JSON's own provenance is not in-repo")
 print("\n== summary ==")
 print(f"displayed numbers checked: {NUMBERS} "
-      f"(inventory lists 993 after the 2026-12-08 corrections; "
+      f"(inventory lists 1112 after the v6 addition; "
       f"unanchored {UNANCH_NUM}, "
       f"judgements {JUDGE_NUM})")
 print(f"data-layer checks (JSON vs SLURP/source): {DATA_CHECKS}")

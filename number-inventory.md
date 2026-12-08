@@ -4,13 +4,16 @@ Spec for a whole-page verifier. Every number visible on the page, mapped to its
 source. Status: **V** = an existing verifier check directly establishes the displayed
 string; **P** = the value is established (JSON vs SLURP, or the same value in another
 rendering) but the exact displayed string is not checked; **U** = no existing verifier
-covers it. Verifiers in repo: `verify_coupling_v4.py` (coupling), `verify_ipc_v5.py` (IPC).
-Nothing verifies the treemap / legend / lede / footnotes / sources paragraph.
+covers it. Verifiers in repo: `verify_page.py` (whole page, v6 — every section), plus the
+older `verify_coupling_v4.py` (coupling) and `verify_ipc_v5.py` (IPC).
 
-Counts (see §9 for the tally): **970 displayed numbers** in total — **195 V, 143 P, 632 U**.
-Geometry-encoded values (tile areas, quartile-marker coordinates, gap bars) are counted;
+Counts (see §9 for the tally): **1,112 displayed numbers** in total — **344 V, 149 P, 619 U**.
+Geometry-encoded values (tile areas, quartile-marker coordinates, gap bars, one-picture
+marker positions) are counted;
 the 6,501 individual scatter dots are one class, not 6,501 rows (their arrays are
-checked in JSON by `verify_coupling_v4.py` check 3). The PNG-export legend inside the
+checked in JSON by `verify_coupling_v4.py` check 3), and the one-picture's 6,501 cloud
+dots are likewise one class (their arrays are checked in JSON by `verify_page.py`'s
+DATA one-picture section). The PNG-export legend inside the
 `<script>` block repeats on-page numbers and is listed once in §7 as duplicates, not
 counted again. Spelled-out counts ("Fourteen crises", "eight coupled crises") are
 counted as displayed numbers and marked *(word)*.
@@ -24,6 +27,7 @@ counted as displayed numbers and marked *(word)*.
 | Treemap / legend / lede (`weighted-v4.json`) | numpy `percentile(method="lower")` (inverted CDF) on the 10,000 SLURP trials; deaths rounded to int, need/multiplier/weighted to 2dp in the JSON | `compute_weighted_v4.py` docstring + `pcts()`; "linear" disagrees in 4 cells (Sudan deaths P10, DR Congo deaths P90 and weighted P90, weighted-total P10) |
 | Coupling (`coupling-v4.json`) | numpy `percentile(method="linear")` for conditional P10/P50/P90, quartile cut-offs q1/q2/q3 and deaths_p50; Spearman = `scipy.stats.spearmanr` on stored trial pairs | `compute_coupling_v4.py:54-55,109` |
 | IPC gap (`ipc-gap-v5.json`) | **Nearest-rank**: sorted trial `ceil(p/100*n)-1`, n=10,000; P(IPC>PiN) = mean(PiN < IPC) over trials | `make_ipc_gap_v5.py:70-71`, `verify_ipc_v5.py:pct()` |
+| One picture (`one-picture-v6.json`) | **statistics.median of the 500-point stride-20 subsample** — not a percentile of the full 10,000-trial run; the plotted marker sits at the centre of the cloud as drawn. Stored scatter rounded as in `coupling-v4.json` (deaths 0.1, need 0.001); Venezuela stored as the single rounded subsample median (2.0, 7.9) | `compute_one_picture_v6.py` |
 
 A whole-page verifier must NOT use one percentile method for all three sections.
 Recompute-then-compare goes SLURP → JSON (with the section's method) → HTML string
@@ -70,6 +74,10 @@ IPC negatives render as the `&minus;` entity, not `-`; the verifier must match
 | Dashed frame | same centre, linear scale √(P90/P50) | √(P90/P50) > 1.02 | 0.1 px |
 | Quartile markers (scatter) | polyline through (deaths_p50, need_p50) per quartile, log-x / linear-y | always (single dot for Venezuela) | marker inside plot bounds (verifier check 4); exact px not checked |
 | Gap bars | x = P10→P90 on −13..+16 scale, ML=150, MR=70, PW=880; dot = P50 | always | 0.15 px (`verify_ipc_v5.py` check 5) |
+| One-picture cloud dots | (deaths, need) per stored trial, log–log, X 1..1,000,000 / Y 3..45M | always (1 dot for Venezuela) | 0.1 px on the stored (rounded) values |
+| One-picture median markers | (subsample median deaths, subsample median need); r = 4 + 9·√(w_med / WMAX) | always | 0.1 px |
+| One-picture IPC segments | vertical at median deaths, PiN median → IPC point; red iff IPC > PiN | 7 crises with an IPC count | 0.1 px |
+| One-picture labels | greedy 8-candidate placement, largest markers first, no overlap | always (fallback would be a build defect) | exact pixel position |
 | Scatter x-axis | log10 deaths, 2% padding each side; ticks = powers of 10 in range; Venezuela padded ±0.3 in log10 | always | tick labels exact |
 | Scatter y-axis | linear need; ticks = plotted min / midpoint / max; flat need → padded axis (pad = max(0.5, 5% of value)); 1dp if range ≥ 1.0 else 2dp | always | tick labels exact |
 
@@ -690,12 +698,15 @@ dagger markers are non-numeric and excluded from the 993.
 | 5. IPC gap | 155 | 96 | 26 | 33 |
 | 6. Footnotes (12 items) | 99 | 0 | 0 | 99 |
 | 7. Sources paragraph | 13 | 0 | 0 | 13 |
-| **Total** | **993** | **225** | **149** | **619** |
+| 8. One picture (v6) | 119 | 119 | 0 | 0 |
+| **Total** | **1,112** | **344** | **149** | **619** |
 
-Arithmetic: 9+76+196+445+155+99+13 = 993; 225+149+619 = 993. ✓ Counting rule: every
+Arithmetic: 9+76+196+445+155+99+13+119 = 1,112; 344+149+619 = 1,112. ✓ Counting rule: every
 displayed occurrence counts separately (a value in both tile text and legend table counts
 twice; a geometry encoding counts alongside its text twin). The 12 `n/a` markers, 2
-dagger markers and the 6,501 scatter dots are classes, not rows, and are excluded.
+dagger markers and the 6,501 scatter dots are classes, not rows, and are excluded — as
+are the one-picture's 6,501 cloud dots (one class; their coordinates are checked against
+`one-picture-v6.json`).
 
 Coupling detail (445 = intro 5 + scatter-intro 5 + panels 92 + marker geometry 106 +
 Spearman prose 6 + Spearman table 10 + conditional intro 6 + conditional table 210 +
@@ -711,6 +722,17 @@ summed-gap strings 12; P = 26 (prose repeats of table/JSON values: −0.25, 18.0
 Yemen 5, everywhere-else 8, method note 3); U = 33, including all no-gap numbers, all
 midpoint ranges and half-widths, all trial counts (32/767/1) as prose, "about 15M",
 "1 in 13", and the 6 chart axis ticks.)
+
+One-picture detail (119 = H2 "Fourteen" 1 + axis titles 1 + x ticks 7 + y ticks 5 +
+median markers 42 (14 × x, y, r) + IPC segments 21 (7 × x, y1, y2) + DR Congo label
+26.5M 1 + crisis labels 28 (14 × x, y) + legend 3 (500, 10,000, 20th) + note 10
+(Venezuela 2 + 7.9, DR Congo 26.5 + 15 + 99.68, 500 + 10,000, "seven" × 2, seed 1956);
+V = all 119 — every one is an exact displayed-string or geometry check in
+`verify_page.py` against `one-picture-v6.json` / `ipc-gap-v5.json` / `weighted-v4.json`.
+The 6,501 cloud dots are one class, excluded. Marker positions use the subsample
+medians, so the marker can sit a few percent off the published full-trial P50 — that
+is the subsample, not an error (worst 3.40%, DR Congo deaths). Myanmar's wide cloud
+overlaps Syria's narrow band in the data; the geometry is not distorted to fix it.
 
 ### What a whole-page verifier still needs to build
 
@@ -755,3 +777,8 @@ midpoint ranges and half-widths, all trial counts (32/767/1) as prose, "about 15
    and reconciling it needs a line-by-line comparison of the verifier's `n=` weights
    against this inventory's rows. Do not close it by adjusting an `n=` weight to hit a
    total.
+5. **v6 addition (2026-12-08):** the one-picture section adds 119 displayed numbers,
+   all V, to both tallies equally — verifier 997 → 1,116, inventory 993 → 1,112. The
+   +4 gap above is unchanged (1,116 vs 1,112), since the new section's `n=` weights
+   were counted the same way in both places. The inventory header's old "970 total"
+   figure is corrected to 1,112 here (it predated the §9 table).

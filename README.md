@@ -11,13 +11,15 @@ Live: https://gavmor.github.io/humanitarian-needs-report/
   where 78,350 is Ukraine's 2025 toll, the highest single figure. The multiplier
   is a display choice, stated on the chart — it is not a severity score.
 - **Each box carries its uncertainty**: a dark inner core at P10 and a faint
-  dashed frame at P90. Venezuela has no visible frame (a point in both
-  dimensions); Afghanistan's weighted P10–P90 band is 22.05–22.24M, too narrow
-  to draw at this scale — likewise the honest picture, not a bug.
+  dashed frame at P90. No crisis is a point in both dimensions any more:
+  Venezuela's need is now a distribution (stated points 7.9/12.4/18.2M), so its
+  box has a visible core and frame; Afghanistan's weighted P10–P90 band is
+  22.05–22.24M, too narrow to draw at this scale — likewise the honest picture,
+  not a bug.
 - **Colour** is the ACAPS INFORM Severity Index (September 2026, 0–10), a single
   current numeric scale. All fourteen crises score 8.4–9.5, i.e. Very High.
-- **Totals (medians of the joint totals)**: 180.9M people in need (P10–P90
-  176.0–185.8); 230.9M weighted (209.5–245.2).
+- **Totals (medians of the joint totals)**: 184.6M people in need (P10–P90
+  177.8–192.6); 234.6M weighted (212.8–250.8).
 
 ## Downloading the chart
 
@@ -55,50 +57,70 @@ points exactly. Afghanistan's weighted area is now 22.05M–22.24M (P10–P90)
 around the unchanged 22.09M median; the totals move under 0.1% in every
 cell. Afghanistan joins the vertical-line group in "The coupling, shown";
 Venezuela is the only single point left. See `methodology-v4.md`.
+v5 (7 December 2026) adds the IPC gap section: IPC Phase 3+ food-insecurity
+counts alongside the PiN distributions, per crisis and summed, with the gap
+computed trial by trial — DR Congo's IPC count sits above its PiN in 99.68% of
+trials, Yemen in 7.67%. The seven IPC point values and their sources are
+vendored in `ipc-provenance.md`; see `methodology-v5.md`.
+v6 (8 December 2026) adds "Fourteen crises, one picture": one log–log scatter
+of all fourteen crises' deaths-vs-need clouds, with the IPC segments drawn on
+the same axes. See `compute_one_picture_v6.py` (v7's build uses
+`compute_one_picture_v7.py`).
+v7 (8 December 2026) turns Venezuela's need from a point into a distribution:
+OCHA 7.9M, the HumVenezuela critical tier 12.4M, and the HumVenezuela broad
+count 18.2M as the three fitted points — the spread is definitional
+disagreement between two counters, not measurement error. Syria's need moves
+to OCHA's revised 15.6M (HNRP, 2 April 2026). No crisis is a point in both
+dimensions any more; the totals move to 184.6M / 234.6M. See
+`methodology-v7.md`.
 
 ## Files
 
 - `index.html` — the report itself (self-contained, inline SVG).
-- `build_treemap_v4.py` — rebuilds `index.html` from `weighted-v4.json`.
+- `build_treemap_v7.py` — rebuilds `index.html` from `weighted-v5.json`.
+- `rebuild_all.py` — the single rebuild entry point: regenerates
+  `weighted-v5.json`, `coupling-v5.json`, `ipc-gap-v5.json`,
+  `one-picture-v7.json` and `index.html` in one pass, byte-deterministically.
+- `compute_weighted_v5.py` — computes `weighted-v5.json` from the SLURP
+  trials (percentile method "lower").
+- `compute_coupling_v5.py` — computes `coupling-v5.json` from the SLURP.
+- `make_ipc_gap_v5.py` — computes `ipc-gap-v5.json` from the SLURP and the
+  IPC points in `ipc-provenance.md`.
+- `compute_one_picture_v7.py` — computes `one-picture-v7.json` from the
+  SLURP, `coupling-v5.json` and `ipc-gap-v5.json`.
+- `weighted-v5.json`, `coupling-v5.json`, `ipc-gap-v5.json`,
+  `one-picture-v7.json` — the v7 data files behind the page.
+- `ipc-gap-source.json` — the vendored IPC-gap results the page was built
+  against; `ipc-provenance.md` — the seven IPC point values, their sources
+  and midpoint flags, transcribed from `need-sources-dig.md`.
+- `data-v4.csv` — every figure with its source and what it actually counts
+  (79 data rows + header; the Afghanistan low/high filled in, the Venezuela
+  note corrected).
+- `mc-spec-v5.json`, `mc-spec-notes.md`, `constrained-coeffs-v5.json` — the
+  Monte Carlo spec, notes and constrained fit coefficients.
+- `methodology-v7.md` — the v7 delta: the Venezuela fit, the Syria revision,
+  what moved. (`methodology-v5.md`, `methodology-v3.md`,
+  `methodology-v2.md` cover the earlier deltas.)
+- `humanitarian-needs-v2.4.slurp.json` — the SLURP storing the v7 run
+  (version 4 of the `humanitarian-needs-v2` model; 10,000 trials, seed 1956).
+- `verify_page.py` — the whole-page verifier: checks all 1,151 displayed
+  numbers on the page exactly against the data files (exit 0 on a clean run).
+- `number-inventory.md` — the inventory of every displayed number, with
+  source and verification status. `build-audit.md` — the build audit.
 - `render_check.py` — render-checks the page via WeasyPrint to PDF/PNG
   (the step that catches layout errors before delivery).
-- `data-v4.csv` — every figure with its source and what it actually counts
-  (80 rows; the Afghanistan low/high filled in, the Venezuela note corrected).
-- `mc-spec-v4.json`, `mc-spec-notes.md` — the Monte Carlo spec and notes.
-- `weighted-v4.json` — per-crisis P10/P50/P90 of need, deaths, multiplier and
-  weighted area, plus the joint totals.
-- `compute_weighted_v4.py` — computes `weighted-v4.json` from the SLURP
-  trials; run against the v2.2 SLURP it reproduces `weighted-v3.json`
-  byte-for-byte (percentile method "lower").
-- `methodology-v4.md` — the v4 delta: the retrieval, the fit, what moved.
-- `humanitarian-needs-v2.3.slurp.json` — the SLURP storing the v4 run
-  (version 3 of the `humanitarian-needs-v2` model).
-- `coupling-v4.json` — the coupling displays' numbers: sampled Spearman per
-  coupled crisis, need P10/P50/P90 conditional on deaths quartile, and the
-  stride-20 scatter subsample — all computed from the SLURP trials.
-- `compute_coupling_v4.py` — computes `coupling-v4.json` from the SLURP.
-- `verify_coupling_v4.py` — recomputes every displayed coupling number from
-  the SLURP and checks it against `coupling-v4.json` and `index.html`.
-- v3 files (`build_treemap_v3.py`, `data-v3.csv`, `mc-spec-v3.json`,
-  `weighted-v3.json`, `methodology-v3.md`, `coupling-v3.json`,
-  `compute_coupling.py`, `verify_coupling.py`) and v2 files
-  (`build_treemap_v2.py`, `data-v2.csv`, `mc-spec-v2.json`,
-  `weighted-v2.json`, `methodology-v2.md`) remain in the repo for the record.
+- Older v6/v5/v4/v3/v2 files remain in the repo for the record.
 
 ## Rebuilding
 
-The Monte Carlo step lives in [gavmor/sipkit](https://github.com/gavmor/sipkit)
-(PR #11, branch `metalog-fit`) and in `rerun-slurp-v3` (working directory):
-it regenerates the SLURP from `mc-spec-v4.json` and
-`constrained-coeffs-v4.json`. `python3 compute_weighted_v4.py
-humanitarian-needs-v2.3.slurp.json weighted-v4.json` then computes the
-weighted percentiles from the stored trials, `python3
-compute_coupling_v4.py` recomputes `coupling-v4.json` from the SLURP, and
-`python3 build_treemap_v4.py` rebuilds the page (it fails loudly if
-`coupling-v4.json` is absent, so the page can never show stale coupling
-numbers). `python3 verify_coupling_v4.py` rechecks every displayed coupling
-number against the SLURP. The HTML rebuild needs only Python 3 and the
-committed JSON — no sipkit checkout required.
+`python3 rebuild_all.py` regenerates the four data JSONs and the page in one
+pass; run it twice and the outputs are byte-identical. The SLURP is an input,
+not regenerated — the Monte Carlo step lives in
+[gavmor/sipkit](https://github.com/gavmor/sipkit) (PR #11, branch
+`metalog-fit`) and in `rerun-slurp-v4` (working directory): it regenerates the
+SLURP from `mc-spec-v5.json` and `constrained-coeffs-v5.json`. The HTML rebuild
+needs only Python 3 and the committed JSON — no sipkit checkout required.
+`python3 verify_page.py` then rechecks every displayed number on the page.
 
 ## Sources
 
@@ -106,7 +128,8 @@ Need: UN OCHA Global Humanitarian Overview 2026 and country Humanitarian
 Response Plans, via Concern Worldwide's 2026 ranking. Deaths: UCDP (Uppsala
 Conflict Data Program, v26.1), ACLED, IISS Armed Conflict Survey 2025, and
 UN-verified counts (OHCHR/BINUH). Severity: ACAPS INFORM Severity Index,
-September 2026. Full per-figure sourcing is in `data-v4.csv`.
+September 2026. IPC points: see `ipc-provenance.md`. Full per-figure sourcing
+is in `data-v4.csv`.
 
 ## Licence
 

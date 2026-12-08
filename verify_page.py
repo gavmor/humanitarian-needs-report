@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Whole-page verifier for the humanitarian-needs-report (page v7).
+"""Whole-page verifier for the humanitarian-needs-report (page v8).
 
 Recomputes every displayed number from the inputs and fails (non-zero exit,
 listing each mismatch) on any page-vs-data disagreement.
 
 Two layers:
   DATA  — the four JSON data files recomputed from the SLURP (and, for IPC,
-          from the vendored ipc-gap-source.json): weighted-v5.json
-          (percentile method "lower"), coupling-v5.json ("linear",
-          scipy Spearman), ipc-gap-v5.json (nearest-rank), one-picture-v7.json
+          recomputed from the SLURP v5 trials; the vendored
+          ipc-gap-source.json cross-checks only the four crises whose need
+          trials did not move): weighted-v6.json (percentile method
+          "lower"), coupling-v6.json ("linear", scipy Spearman),
+          ipc-gap-v6.json (nearest-rank), one-picture-v8.json
           (stride-20 subsample + subsample medians). A DATA failure
           means the page's data files disagree with the simulation.
   PAGE  — the exact displayed strings in index.html, checked against the
-          JSONs / mc-spec-v5.json / data-v4.csv / the builders' literals /
+          JSONs / mc-spec-v6.json / data-v5.csv / the builders' literals /
           the methodology docs. Formatting follows number-inventory.md §0:
           treemap "lower", coupling "linear", IPC nearest-rank; legend-table
           multiplier 1dp vs tile multiplier 2dp off the same JSON value;
@@ -29,18 +31,21 @@ Result classes:
               as verified. A page-vs-stated-source mismatch here is a FAIL.
   JUDGEMENT   a stated judgement, computed nowhere ("sampling noise is about
               ±0.01"). Recorded, not a computed value.
-  WARN / VINTAGE  data-vs-world staleness. Never fails the build. All five
-              warnings that fired at v7 are gone or retired: the three
-              footnote-11 funding-vintage warns (the page now states the mixed
-              vintages, checked per crisis against data-v4.csv), the README
-              warning (README now describes v7), and the IPC-provenance
-              VINTAGE warning (provenance vendored in ipc-provenance.md,
-              checked exactly against ipc-gap-v5.json). The v6 Syria/Venezuela
-              VINTAGE warns are gone: both figures moved in v7
-              (methodology-v7.md).
+  WARN / VINTAGE  data-vs-world staleness. Never fails the build. One
+              warning fires at v8: mc-spec-v6.json's fits.coefficients_file
+              still points at constrained-coeffs-v5.json while SLURP v5 was
+              built from constrained-coeffs-v6.json — a stale pointer in a
+              Phase 1 input the v8 build did not edit (methodology-v8.md).
+              The v7 warnings are gone: the three footnote-11 funding-vintage
+              warns (the page states the mixed vintages, checked per crisis
+              against data-v5.csv), the README warning (README describes v8),
+              and the IPC-provenance VINTAGE warning (provenance vendored in
+              ipc-provenance.md, checked exactly against ipc-gap-v6.json).
+              The v6 Syria/Venezuela VINTAGE warns are gone: both figures
+              moved in v7 (methodology-v7.md).
 
-Tally note (2026-12-08): this verifier checks 1151 displayed numbers;
-number-inventory.md lists 1150. The 1-number difference is the verifier's
+Tally note (2026-12-08): this verifier checks 1177 displayed numbers;
+number-inventory.md lists 1176. The 1-number difference is the verifier's
 DRC "Only 32 trials" overweight (n=4 for a 3-number string), left open
 deliberately — fixing it means changing this verifier's weight, which is
 the verifier author's call; the inventory counts the 3 displayed numbers.
@@ -56,6 +61,9 @@ v7 adds +30 over v6 (coupling +10, footnotes +18, one-picture +2) and the
 footnote-11 mixed vintages add +5 (F11 9 → 14): 1116 → 1146 → 1151 here,
 1112 → 1142 → 1145 → 1150 in the inventory. The v7 tally is recorded here
 and reconciled against the inventory in number-inventory.md §10.
+v8 adds +26 over v7 (footnotes +24, coupling +4, tiles -2, IPC 0):
+1151 → 1177 here;
+the inventory reconciliation is in number-inventory.md §10 item 8.
 
 Run:  python3 verify_page.py [html-path]     (default: index.html next to this script)
 Reads only; never writes.
@@ -81,7 +89,7 @@ FAILS = []
 WARNS = []
 UNANCHORED = []
 JUDGEMENTS = []
-NUMBERS = 0        # displayed numbers checked (verifier tally 1151 at v7; see docstring note)
+NUMBERS = 0        # displayed numbers checked (verifier tally 1177 at v8; see docstring note)
 UNANCH_NUM = 0     # of NUMBERS, unanchored
 JUDGE_NUM = 0      # of NUMBERS, judgements
 DATA_CHECKS = 0    # JSON-vs-SLURP checks (not displayed numbers)
@@ -187,8 +195,8 @@ def load_json(name):
 
 # --- load inputs ------------------------------------------------------------
 section("inputs")
-slurp = load_json("humanitarian-needs-v2.4.slurp.json")
-check("SLURP is v4, 10,000 trials", slurp["version"] == "4"
+slurp = load_json("humanitarian-needs-v2.5.slurp.json")
+check("SLURP is v5, 10,000 trials", slurp["version"] == "5"
       and slurp["PM_Trials"] == 10000,
       f"version={slurp.get('version')} trials={slurp.get('PM_Trials')}")
 ids = {s.get("metadata", {}).get("coherenceId") for s in slurp["sips"]}
@@ -196,24 +204,25 @@ check("SLURP coherence id agrees across all 56 SIPs", len(ids) == 1
       and None not in ids, f"{len(ids)} distinct ids")
 print(f"  SLURP {slurp.get('name')} v{slurp.get('version')} "
       f"coherence {next(iter(ids))[:16]}… "
-      f"sha256 {hashlib.sha256((HERE / 'humanitarian-needs-v2.4.slurp.json').read_bytes()).hexdigest()[:16]}…")
+      f"sha256 {hashlib.sha256((HERE / 'humanitarian-needs-v2.5.slurp.json').read_bytes()).hexdigest()[:16]}…")
 d = {sip["name"]: np.asarray(sip["arguments"]["value"], dtype=float)
      for sip in slurp["sips"]}
-weighted = load_json("weighted-v5.json")
-coupling = load_json("coupling-v5.json")
-ipc = load_json("ipc-gap-v5.json")
-one = load_json("one-picture-v7.json")
-spec = load_json("mc-spec-v5.json")
+weighted = load_json("weighted-v6.json")
+coupling = load_json("coupling-v6.json")
+coupling_v5 = load_json("coupling-v5.json")
+ipc = load_json("ipc-gap-v6.json")
+one = load_json("one-picture-v8.json")
+spec = load_json("mc-spec-v6.json")
 ipc_src = load_json("ipc-gap-source.json")
 check("vendored ipc-gap-source.json sha256 matches the recorded hash",
       hashlib.sha256((HERE / "ipc-gap-source.json").read_bytes()).hexdigest()
       == IPC_SOURCE_SHA256)
-with open(HERE / "data-v4.csv", newline="") as f:
+with open(HERE / "data-v5.csv", newline="") as f:
     csv_rows = list(csv.DictReader(f))
-print(f"  data-v4.csv: {len(csv_rows)} rows")
+print(f"  data-v5.csv: {len(csv_rows)} rows")
 
 # Builder literals, read from source (AST — no import side effects).
-_b7 = ast.parse((HERE / "build_treemap_v7.py").read_text())
+_b7 = ast.parse((HERE / "build_treemap_v8.py").read_text())
 META, BUILT_DATE, OP_COLORS = None, None, None
 for node in _b7.body:
     if isinstance(node, ast.Assign) and len(node.targets) == 1 \
@@ -225,8 +234,8 @@ for node in _b7.body:
         elif node.targets[0].id == "OP_COLORS":
             OP_COLORS = ast.literal_eval(node.value)
 assert META and BUILT_DATE and OP_COLORS, \
-    "META / BUILT_DATE / OP_COLORS not found in build_treemap_v7.py"
-_b7_src = (HERE / "build_treemap_v7.py").read_text()
+    "META / BUILT_DATE / OP_COLORS not found in build_treemap_v8.py"
+_b7_src = (HERE / "build_treemap_v8.py").read_text()
 _b2_src = (HERE / "build_treemap_v2.py").read_text()
 _m2 = (HERE / "methodology-v2.md").read_text()
 _m3 = (HERE / "methodology-v3.md").read_text()
@@ -234,9 +243,11 @@ _m4 = (HERE / "methodology-v4.md").read_text()
 _m5 = (HERE / "methodology-v5.md").read_text()
 _m7 = (HERE / "methodology-v7.md").read_text()
 _m7f = re.sub(r"\s+", " ", _m7)  # flattened: prose phrases can span lines
+_m8 = (HERE / "methodology-v8.md").read_text()
+_m8f = re.sub(r"\s+", " ", _m8)  # flattened: prose phrases can span lines
 _readme = (HERE / "README.md").read_text()
-# IPC_META / NO_GAP literals from make_ipc_gap_v5.py.
-_mg = ast.parse((HERE / "make_ipc_gap_v5.py").read_text())
+# IPC_META / NO_GAP literals from make_ipc_gap_v6.py.
+_mg = ast.parse((HERE / "make_ipc_gap_v6.py").read_text())
 IPC_META, NO_GAP_LIT = None, None
 for node in _mg.body:
     if isinstance(node, ast.Assign) and len(node.targets) == 1 \
@@ -271,7 +282,7 @@ spec_by_name = {c["name"]: c for c in spec["crises"]}
 
 
 def csv_val(crisis, figure, field="value"):
-    """Value(s) of a data-v4.csv figure for a crisis (exact figure name)."""
+    """Value(s) of a data-v5.csv figure for a crisis (exact figure name)."""
     return [r[field] for r in csv_rows
             if r["crisis"] == crisis and r["figure"] == figure]
 
@@ -284,7 +295,7 @@ def csv_funding(crisis):
 # =====================================================================
 # DATA LAYER — JSON files recomputed from the SLURP
 # =====================================================================
-section("DATA weighted-v5.json vs SLURP (method 'lower')")
+section("DATA weighted-v6.json vs SLURP (method 'lower')")
 for c in CRISES_WEIGHTED:
     row = by_name[c]
     for var in ("need", "deaths", "multiplier", "weighted"):
@@ -304,7 +315,7 @@ data_check("weighted rho/seed/trials vs mc-spec",
            and weighted["trials"] == spec["trials"])
 print(f"  weighted data checks done ({DATA_CHECKS} so far)")
 
-section("DATA coupling-v5.json vs SLURP (method 'linear', scipy Spearman)")
+section("DATA coupling-v6.json vs SLURP (method 'linear', scipy Spearman)")
 
 
 def is_constant(a):
@@ -436,20 +447,24 @@ for c in CRISES_COUPLING:
                            - row["deaths_quartiles"][key]) < 1e-6)
 print(f"  coupling data checks done ({DATA_CHECKS} so far)")
 
-section("DATA ipc-gap-v5.json vs SLURP + vendored source (nearest-rank)")
+section("DATA ipc-gap-v6.json vs SLURP (nearest-rank) + vendored cross-check")
 need = {s["name"][:-5]: np.asarray(s["arguments"]["value"], dtype=float)
         for s in slurp["sips"] if s["name"].endswith("/need")}
+# v8: the gap is RECOMPUTED from the SLURP v5 trials, not copied from the
+# vendored v3 experiment results. The vendored file cross-checks only the
+# four crises whose need trials are bit-identical to the v3 SLURP
+# (Afghanistan, DR Congo, South Sudan, Haiti); Sudan, Yemen and Myanmar
+# moved in v8, so only their IPC points must match the vendored file.
+UNCHANGED_IPC = ("Afghanistan", "DR Congo", "South Sudan", "Haiti")
 gaps = {}
-for c in sorted(ipc_src["per_crisis"]):
+for c in sorted(ipc["per_crisis"]):
     r = ipc_src["per_crisis"][c]
     g = ipc["per_crisis"][c]
-    pin, ipc_pt = need[c], r["ipc_point"]
+    pin, ipc_pt = need[c], IPC_META[c]["ipc_point"]
     gap = pin - ipc_pt
     gaps[c] = gap
-    for key in ("ipc_point", "pin_p10", "pin_p50", "pin_p90",
-                "gap_p10", "gap_p50", "gap_p90", "p_ipc_gt_pin"):
-        data_check(f"{c} {key} JSON == vendored source", g[key] == r[key],
-                   f"{g[key]} vs {r[key]}")
+    data_check(f"{c} ipc_point == IPC_META literal",
+               g["ipc_point"] == ipc_pt, f"{g['ipc_point']} vs {ipc_pt}")
     for key, arr, q in (("pin_p10", pin, 10), ("pin_p50", pin, 50),
                         ("pin_p90", pin, 90), ("gap_p10", gap, 10),
                         ("gap_p50", gap, 50), ("gap_p90", gap, 90)):
@@ -464,17 +479,19 @@ for c in sorted(ipc_src["per_crisis"]):
     data_check(f"{c} source/midpoint == IPC_META literal",
                g["source"] == IPC_META[c]["source"]
                and g["midpoint"] == IPC_META[c]["midpoint"])
+    if c in UNCHANGED_IPC:
+        for key in ("pin_p10", "pin_p50", "pin_p90", "gap_p10",
+                    "gap_p50", "gap_p90", "p_ipc_gt_pin"):
+            data_check(f"{c} {key} == vendored v3 experiment",
+                       g[key] == r[key], f"{g[key]} vs {r[key]}")
+    else:
+        data_check(f"{c} ipc_point == vendored v3 experiment (count unchanged)",
+                   g["ipc_point"] == r["ipc_point"])
 total_gap = np.sum(np.vstack([gaps[c] for c in sorted(gaps)]), axis=0)
-sg, sgs = ipc["summed_gap"], ipc_src["summed_gap"]
+sg = ipc["summed_gap"]
 for key, q in (("p10", 10), ("p50", 50), ("p90", 90)):
     data_check(f"summed gap {key} from SLURP",
                abs(pct_nearest(total_gap, q) - sg[key]) < 1e-9)
-    data_check(f"summed gap {key} JSON == vendored source",
-               sg[key] == sgs[key])
-for key in ("sum_of_medians", "median_minus_sum_of_medians",
-            "sum_of_p10s", "sum_of_p90s", "p_total_gap_lt_0"):
-    data_check(f"summed_gap {key} JSON == vendored source",
-               sg[key] == sgs[key])
 data_check("sum of medians from SLURP",
            abs(sum(pct_nearest(gaps[c], 50) for c in gaps)
                - sg["sum_of_medians"]) < 1e-9)
@@ -484,23 +501,23 @@ data_check("sum of P10s from SLURP",
 data_check("sum of P90s from SLURP",
            abs(sum(pct_nearest(gaps[c], 90) for c in gaps)
                - sg["sum_of_p90s"]) < 1e-9)
+data_check("median_minus_sum_of_medians from SLURP",
+           abs(sg["p50"] - sg["sum_of_medians"]
+               - sg["median_minus_sum_of_medians"]) < 1e-9)
 data_check("P(total<0) from SLURP",
            abs(float(np.mean(total_gap < 0)) - sg["p_total_gap_lt_0"]) < 1e-9)
 neg = np.where(total_gap < 0)[0]
-data_check("exactly one negative total-gap trial", len(neg) == 1,
-           f"found {len(neg)}")
-data_check("negative trial index/value",
-           int(neg[0]) == sg["negative_trials"][0]["trial"]
-           and abs(float(total_gap[neg[0]])
-                   - sg["negative_trials"][0]["total_gap"]) < 1e-9)
-data_check("summed_ipc_points",
+data_check("negative_trials == recomputed list from SLURP (any length)",
+           sg["negative_trials"] == [
+               {"trial": int(i), "total_gap": float(total_gap[i])}
+               for i in neg],
+           f"json {sg['negative_trials']} vs recomputed {list(neg)}")
+data_check("summed_ipc_points == sum of IPC_META points",
            abs(sg["summed_ipc_points"]
-               - sum(ipc_src["per_crisis"][c]["ipc_point"]
-                     for c in ipc_src["per_crisis"])) < 1e-9)
-data_check("summed_pin_p50s",
+               - sum(IPC_META[c]["ipc_point"] for c in IPC_META)) < 1e-9)
+data_check("summed_pin_p50s == sum of recomputed pin_p50s",
            abs(sg["summed_pin_p50s"]
-               - sum(ipc_src["per_crisis"][c]["pin_p50"]
-                     for c in ipc_src["per_crisis"])) < 1e-9)
+               - sum(pct_nearest(need[c], 50) for c in gaps)) < 1e-9)
 varying = {c: v for c, v in need.items() if len(np.unique(v)) > 1}
 M = np.vstack([varying[c] for c in sorted(varying)])
 C = np.corrcoef(M)
@@ -509,12 +526,15 @@ cc = ipc["checks"]["cross_crisis_need_corr"]
 data_check("cross-crisis corr min/max from SLURP",
            abs(float(off.min()) - cc["min"]) < 1e-9
            and abs(float(off.max()) - cc["max"]) < 1e-9)
-data_check("checks == vendored source", ipc["checks"] == ipc_src["checks"])
-data_check("no_gap == NO_GAP literal in make_ipc_gap_v5.py",
+data_check("cross-crisis corr within +/-0.02 of zero",
+           float(off.min()) > -0.02 and float(off.max()) < 0.02,
+           f"{off.min():+.4f} to {off.max():+.4f} "
+           f"({len(varying)} varying SIPs)")
+data_check("no_gap == NO_GAP literal in make_ipc_gap_v6.py",
            ipc["no_gap"] == NO_GAP_LIT)
 print(f"  IPC data checks done ({DATA_CHECKS} total data checks)")
 
-section("DATA one-picture-v7.json vs SLURP + ipc-gap-v5.json + weighted-v5.json")
+section("DATA one-picture-v8.json vs SLURP + ipc-gap-v6.json + weighted-v6.json")
 op_per = one["per_crisis"]
 op_sc = one["scatter"]
 data_check("one-picture stride == 20", one["stride"] == 20)
@@ -527,7 +547,7 @@ for c in CRISES_DISPLAY:
     ne = d[f"{c}/need"][::20]
     we = d[f"{c}/weighted"][::20]
     row = op_per[c]
-    # v7: no crisis collapses to a single point any more — Venezuela's
+    # v8: no crisis collapses to a single point — Venezuela's
     # deaths are a point but its need varies, so its 500 trials are a
     # vertical cloud at deaths = 2, stored like every other crisis.
     data_check(f"{c} scatter deaths == rounded every-20th trial",
@@ -552,7 +572,7 @@ for c in CRISES_DISPLAY:
                abs(row["radius"]
                    - (4.0 + 9.0 * (row["weighted_median"] / _wmax) ** 0.5)) < 1e-9)
     exp_ipc = ipc["per_crisis"][c]["ipc_point"] if c in ipc["per_crisis"] else None
-    data_check(f"{c} ipc_point == ipc-gap-v5.json (None if absent)",
+    data_check(f"{c} ipc_point == ipc-gap-v6.json (None if absent)",
                row["ipc_point"] == exp_ipc)
     # Subsample medians vs published full-trial P50s: a few percent off is
     # expected for 500 points; the compute script flags >5% as CHECK.
@@ -572,23 +592,32 @@ print(f"  one-picture data checks done ({DATA_CHECKS} total data checks)")
 section("PAGE title + lede")
 need_years = {r["year"] for r in csv_rows
               if r["figure"].startswith("people in need")}
+# The two 2025 need rows are vintage fit-point anchors, documented in
+# methodology-v8.md — Sudan's exact 2025 figure and Myanmar's revised
+# 2025 figure — not current-cycle PiN.
+need_2025_rows = [(r["crisis"], r["value"]) for r in csv_rows
+                  if r["figure"].startswith("people in need")
+                  and r["year"] == "2025"]
 death_years = {r["year"] for r in csv_rows if "deaths" in r["figure"]
                and "homicides" not in r["figure"]}
 check("title years 2026 / 2025 (not displayed on the page)",
       "<title>People needing aid in 2026, weighted by 2025 conflict deaths"
-      in html and need_years == {"2026"} and death_years == {"2025"},
-      f"need years {need_years}, deaths years {death_years}", n=0)
+      in html and need_years == {"2026", "2025"}
+      and need_2025_rows == [("Sudan", "30.4"), ("Myanmar", "21.9")]
+      and death_years == {"2025"},
+      f"need years {need_years}, 2025 rows {need_2025_rows}, "
+      f"deaths years {death_years}", n=0)
 check("H1 years 2026 / 2025",
       "<h1>People needing humanitarian aid in 2026, weighted by 2025 "
       "conflict deaths</h1>" in html, n=2)
 check("lede 'Fourteen crises' (word = count)",
       "Fourteen crises" in html and len(weighted["crises"]) == 14, n=1)
 nt, wt = weighted["totals"]["need"], weighted["totals"]["weighted"]
-check("lede need total 184.6 (177.8–192.6)",
+check("lede need total 186.1 (180.0–194.6)",
       f"{nt['p50']:.1f} million people" in flat
       and f"P10&ndash;P90 {nt['p10']:.1f}&ndash;{nt['p90']:.1f}M" in flat,
       n=3)
-check("lede weighted total 234.6 (212.8–250.8)",
+check("lede weighted total 236.6 (215.0–252.7)",
       f"The weighted total is <b>{wt['p50']:.1f}M</b>" in flat
       and f"P10&ndash;P90 {wt['p10']:.1f}&ndash;{wt['p90']:.1f}M" in flat,
       n=3)
@@ -716,7 +745,7 @@ group_texts = [[_html.unescape(t) for t in
 for _i, c in enumerate(order):
     # only the severities actually shown on a tile count here (7); the other
     # 7 live in the legend table only and are counted there. Of the 7 shown,
-    # none is among the 5 in data-v4.csv — all 7 are META-only.
+    # none is among the 5 in data-v5.csv — all 7 are META-only.
     n_un = 1 if (sev_shown_map[c]
                  and c not in ("Gaza & OPT", "Chad", "Venezuela",
                                "Colombia", "Burkina Faso")) else 0
@@ -786,10 +815,20 @@ for name in order:
     else:
         check(f"tile frame {name} correctly absent (s90={s90:.3f} <= 1.02)",
               not any(_centre_in(_f4(r), (x, y, w, h)) for r in frect))
-check("tile geometry counts: 14 tiles, 6 cores, 9 frames",
-      len(trect) == 14 and len(crect) == 6 and len(frect) == 9,
+# Expected cores/frames from the JSON, not hardcoded: v8 Yemen's band
+# tightens past both thresholds (s10 0.983, s90 1.006), so it loses the
+# core and frame it had in v7.
+_exp_cores = sum(1 for c in CRISES_DISPLAY
+                 if (by_name[c]["weighted"]["p10"]
+                     / by_name[c]["weighted"]["p50"]) ** 0.5 < 0.98)
+_exp_frames = sum(1 for c in CRISES_DISPLAY
+                  if (by_name[c]["weighted"]["p90"]
+                      / by_name[c]["weighted"]["p50"]) ** 0.5 > 1.02)
+check(f"tile geometry counts: 14 tiles, {_exp_cores} cores, {_exp_frames} frames",
+      len(trect) == 14 and len(crect) == _exp_cores
+      and len(frect) == _exp_frames,
       f"tiles={len(trect)} cores={len(crect)} frames={len(frect)}")
-NUMBERS += geo_n  # 14 areas + 6 cores + 9 frames = 29 geometry numbers
+NUMBERS += geo_n  # 14 areas + cores + frames geometry numbers
 
 section("PAGE legend — intro, formula, ramp, table")
 
@@ -831,7 +870,7 @@ check("legend ramp claim 8.4–9.5 = min/max of META severities",
 csv_sev = {r["crisis"]: float(r["value"]) for r in csv_rows
            if r["figure"] == "INFORM Severity Index"}
 for c in csv_sev:
-    check(f"severity {c} {csv_sev[c]:.1f} in data-v4.csv == META",
+    check(f"severity {c} {csv_sev[c]:.1f} in data-v5.csv == META",
           META[c][0] == csv_sev[c])
 # legend table rows, in display order, exact strings
 positions = []
@@ -885,19 +924,29 @@ check("coupling intro v2 Spearman 0.34 (methodology-v3.md)",
       "already carries the constrained refit (mean 0.4792), so no repo "
       "data file can recompute 0.34",
       n=1, unanchored=1)
-check("coupling intro eight coupled crises untouched",
-      "the eight coupled crises are untouched" in flat
-      and len(coupled) == 8, n=1)
+check("coupling intro v8: Spearman identical to v7 (monotone refits "
+      "preserve rank order)",
+      "the eight coupled crises&rsquo; Spearman values are identical to v7"
+      in flat
+      and len(coupled) == 8
+      and all(abs(coupling["per_crisis"][c]["spearman"]
+                 - coupling_v5["per_crisis"][c]["spearman"]) < 1e-12
+              for c in coupled), n=1)
 check("coupling intro 10,000 stored trials (SLURP)",
       "10,000 stored trials" in flat and slurp["PM_Trials"] == 10000
-      and "humanitarian-needs-v2.4.slurp.json" in cpl, n=1)
-check("coupling intro v7: Venezuela distribution, Syria 16.5→15.6",
-      "v7 changes Venezuela&rsquo;s need" in flat
-      and "now a distribution (7.9&ndash;18.2M)" in flat
-      and "Syria&rsquo;s need point" in flat
-      and "16.5M&nbsp;&rarr;&nbsp;15.6M" in flat
-      and by_name["Venezuela"]["need"]["p50"] == 12.33
-      and by_name["Syria"]["need"]["p50"] == 15.6, n=4)
+      and "humanitarian-needs-v2.5.slurp.json" in cpl, n=1)
+check("coupling intro v8: three corrected need fits",
+      "v8 corrects three need fits" in flat
+      and "Sudan&rsquo;s low anchor 30.0M&nbsp;&rarr;&nbsp;30.4M" in flat
+      and "Yemen&rsquo;s low point 18.6M replaced by the 2026 HNRP revision "
+      "22.3M" in flat
+      and "Myanmar&rsquo;s tail 20.0M&nbsp;&rarr;&nbsp;21.9M" in flat
+      and spec_by_name["Sudan"]["need_quantiles"]
+      == [[0.1, 30.4], [0.5, 33.7], [0.9, 33.7]]
+      and spec_by_name["Yemen"]["need_quantiles"]
+      == [[0.1, 22.3], [0.5, 23.1], [0.9, 23.1]]
+      and spec_by_name["Myanmar"]["need_quantiles"]
+      == [[0.1, 16.2], [0.5, 16.2], [0.9, 21.9]], n=8)
 check("coupling intro no crisis is a point in both dimensions",
       "No crisis is a point in both dimensions any more" in flat
       and both_points == [] and len(deaths_point) == 1, n=1)
@@ -1121,16 +1170,23 @@ check("coupling method note: 6/pi arcsin(0.25) = 0.4826, rho 0.5, 10,000",
       "6/&pi;&nbsp;&middot;&nbsp;arcsin(0.25)&nbsp;=&nbsp;0.4826" in cpl
       and "rho&nbsp;=&nbsp;0.5" in cpl
       and "computed from all 10,000 trials" in flat
-      and "coupling-v5.json" in cpl, n=5)
+      and "coupling-v6.json" in cpl, n=5)
 
 section("PAGE IPC gap — table, chart, prose")
-check("IPC intro: no IPC crisis moved in v7 (trials bit-identical v3→v4)",
-      "none of the seven crises in this section moved in v7" in flat
-      and "their trials are bit-identical between SLURP v3 and v4" in flat
-      and "Syria stays 16.5M, Venezuela 7.9M" not in flat, n=2)
+check("IPC intro: three crises moved in v8 (Sudan, Yemen, Myanmar); "
+      "other four bit-identical to v7",
+      "Three crises in this section moved in v8" in flat
+      and "Sudan&rsquo;s low anchor is corrected to the exact 2025 figure"
+      in flat
+      and "Yemen&rsquo;s unsourced low point is replaced by the 2026 HNRP "
+      "revision" in flat
+      and "Myanmar&rsquo;s tail is the revised post-earthquake figure" in flat
+      and "The other four crises&rsquo; trials are bit-identical to v7"
+      in flat
+      and "see methodology-v8.md" in flat, n=3)
 # IPC provenance is vendored in-repo (ipc-provenance.md, transcribed from
 # need-sources-dig.md) — the 7 IPC points, midpoint flags and no-gap figures
-# must match ipc-gap-v5.json exactly. This retires the VINTAGE warning that
+# must match ipc-gap-v6.json exactly. This retires the VINTAGE warning that
 # the provenance lived only in the working directory.
 _prov = (HERE / "ipc-provenance.md").read_text()
 _prov_rows = {}
@@ -1168,8 +1224,9 @@ check("IPC provenance no-gap: Gaza 1.4M, Venezuela none",
 # gap table rows, gap-median descending, exact strings
 order_ipc = sorted(ipc["per_crisis"],
                    key=lambda c: -ipc["per_crisis"][c]["gap_p50"])
-check("IPC table order is gap-median descending",
-      order_ipc == ["Sudan", "Afghanistan", "Yemen", "Myanmar",
+check("IPC table order is gap-median descending (Yemen passes Afghanistan "
+      "in v8: 4.92 > 4.60)",
+      order_ipc == ["Sudan", "Yemen", "Afghanistan", "Myanmar",
                     "South Sudan", "Haiti", "DR Congo"])
 ipos = []
 
@@ -1233,28 +1290,27 @@ for i, name in enumerate(order_ipc):
           lab in chart
           and f'x="{GX(r["gap_p90"]) + 8:.1f}"' in chart, n=1)
 check("gap chart zero line (dashed)", 'stroke-dasharray="4 3"' in chart)
-# summed-gap prose
+# summed-gap prose (v8: no negative trial — the list is empty, so there is
+# no [0] to index; the builder writes "no trial in 10,000 goes the other way")
 sg = ipc["summed_gap"]
-neg_trial = sg["negative_trials"][0]
 check("summed gap range + median",
       f"{sg['p10']:.2f}&ndash;{sg['p90']:.2f}M (P10&ndash;P90), median "
       f"{sg['p50']:.2f}M" in ipc_sec, n=3)
-check("summed gap positive in 99.99% of trials",
+check("summed gap positive in 100.00% of trials",
       f"{100 * (1 - sg['p_total_gap_lt_0']):.2f}% of trials" in ipc_sec, n=1)
-check("summed gap single negative trial 1374, -0.25M",
-      f"trial {neg_trial['trial']}" in ipc_sec
-      and "&minus;0.25M" in ipc_sec
-      and f"{neg_trial['total_gap']:.2f}" == "-0.25"
-      and "a single trial in 10,000" in flat, n=3)
-check("summed gap median vs sum of medians (+0.24M, 18.09M)",
+check("summed gap has no negative trial (v7's trial 1374 does not recur)",
+      sg["negative_trials"] == []
+      and "no trial in 10,000 goes the other way" in ipc_sec
+      and "a single trial in 10,000" not in flat, n=1)
+check("summed gap median vs sum of medians (+0.56M, 18.77M)",
       f"{sg['median_minus_sum_of_medians']:.2f}M above the sum" in ipc_sec
       and f"({sg['sum_of_medians']:.2f}M)" in ipc_sec, n=2)
-check("summed gap spans (13.47–23.10 vs 9.60–27.08)",
+check("summed gap spans (16.24–25.25 vs 13.63–28.54)",
       f"({sg['p10']:.2f}&ndash;{sg['p90']:.2f}M)" in ipc_sec
       and f"({sg['sum_of_p10s']:.2f}&ndash;{sg['sum_of_p90s']:.2f}M)"
       in ipc_sec, n=4)
 corr = ipc["checks"]["cross_crisis_need_corr"]
-check("summed gap cross-crisis correlation -0.015 to 0.017",
+check("summed gap cross-crisis correlation -0.015 to 0.018",
       f"{corr['min']:.3f} to {corr['max']:.3f}" in ipc_sec, n=2)
 # DR Congo finding
 drc = ipc["per_crisis"]["DR Congo"]
@@ -1262,6 +1318,7 @@ yem = ipc["per_crisis"]["Yemen"]
 sud = ipc["per_crisis"]["Sudan"]
 drc_count = round((1 - drc["p_ipc_gt_pin"]) * 10000)
 yem_count = round(yem["p_ipc_gt_pin"] * 10000)
+sud_count = round(sud["p_ipc_gt_pin"] * 10000)
 check("DRC heading 99.68%",
       f"DR Congo: IPC exceeds PiN in {100 * drc['p_ipc_gt_pin']:.2f}% "
       f"of trials" in ipc_sec, n=1)
@@ -1280,18 +1337,21 @@ check("DRC upper tail 44.72M vs stated P90 18.50M; 32 trials live there",
       f"upper tail runs to {drc['pin_max']:.2f}M" in flat
       and f"stated P90 of {drc['pin_p90']:.2f}M" in flat
       and f"that tail is where the {drc_count} trials live" in flat, n=3)
-check("Yemen heading 7.67%",
-      f"Yemen: the only other crossing, in "
-      f"{100 * yem['p_ipc_gt_pin']:.2f}% of trials" in ipc_sec, n=1)
-check("Yemen gap median +4.52, P10 +0.56, 767 trials, 1 in 13",
+check("Yemen heading: no longer a crossing (0.00%)",
+      "Yemen: no longer a crossing</h3>" in ipc_sec
+      and f"P(IPC&nbsp;&gt;&nbsp;PiN) is {100 * yem['p_ipc_gt_pin']:.2f}%"
+      in ipcf
+      and yem_count == 0, n=2)
+check("Yemen gap median +4.92, P10 +4.21, P90 +5.07",
       f"The gap median is {sgn2(yem['gap_p50'])}M" in ipcf
-      and f"lower tail reaches {sgn2(yem['gap_p10'])}M at P10" in ipcf
-      and f"below zero in {yem_count} trials" in flat
-      and f"about 1 in {round(1 / yem['p_ipc_gt_pin'])}" in flat
-      and yem_count == 767, n=5)
-check("Yemen lower tail 9.72M under the 18.1M IPC point",
-      f"lower tail (down to {yem['pin_min']:.2f}M)" in flat
-      and f"the {yem['ipc_point']:.1f}M IPC point" in flat, n=2)
+      and f"P10 {sgn2(yem['gap_p10'])}M" in ipcf
+      and f"P90 {sgn2(yem['gap_p90'])}M" in ipcf, n=3)
+check("Yemen need range 20.06–23.32M entirely above the 18.1M IPC point; "
+      "the 9.72M lower tail is gone",
+      f"the sampled need range is now {yem['pin_min']:.2f}&ndash;"
+      f"{yem['pin_max']:.2f}M, entirely above the IPC point" in ipcf
+      and "The lower tail that used to run to 9.72M is gone" in ipcf
+      and "The v7 crossing is gone because the need fit changed" in ipcf, n=3)
 for nm, key in (("Sudan", "Sudan"), ("Afghanistan", "Afghanistan"),
                 ("Myanmar", "Myanmar"), ("South Sudan", "South Sudan"),
                 ("Haiti", "Haiti")):
@@ -1300,12 +1360,19 @@ for nm, key in (("Sudan", "Sudan"), ("Afghanistan", "Afghanistan"),
           f"{_html.escape(nm)} {sgn2(r['gap_p50'])}M" in ipcf
           if nm != "Afghanistan" else
           f"Afghanistan {sgn2(r['gap_p50'])}M" in ipcf, n=1)
-check("Sudan 0.01% is a single trial; lower tail 18.22M, IPC 19.5M",
-      f"Sudan&rsquo;s {100 * sud['p_ipc_gt_pin']:.2f}% is a single trial"
-      in ipcf
-      and f"lower tail reaches {sud['pin_min']:.2f}M" in flat
-      and f"below the {sud['ipc_point']:.1f}M IPC point" in flat
-      and "once in 10,000" in flat, n=4)
+check("Myanmar gap P90 +8.93M, up from 7.09M in v7 (scope tail)",
+      f"Myanmar&rsquo;s gap widens at the top with its scope tail: P90 "
+      f"{sgn2(ipc['per_crisis']['Myanmar']['gap_p90'])}M, up from "
+      f"{ipc_src['per_crisis']['Myanmar']['gap_p90']:.2f}M in v7" in ipcf,
+      "v7 P90 lives only in the vendored v3 experiment results", n=2)
+check("Sudan crossing gone, but only just: need minimum 19.54M vs IPC "
+      "19.5M, a 0.04M margin",
+      "Sudan&rsquo;s crossing is gone too, but only just" in ipcf
+      and f"its sampled need minimum is {sud['pin_min']:.2f}M against the "
+      f"{sud['ipc_point']:.1f}M IPC point" in ipcf
+      and "a 0.04M margin" in ipcf
+      and "the single trial that crossed in v7 does not recur" in ipcf
+      and sud_count == 0, n=3)
 # no-gap paragraph
 ng_gaza = ipc["no_gap"]["Gaza & OPT"]
 check("no-gap Gaza IPC 1.4M, Jul–Dec 2026, OPT-wide PiN 3.6M",
@@ -1331,7 +1398,7 @@ for nm in ("Myanmar", "Haiti"):
           f"({lo_}&ndash;{hi_}M and 5.7&ndash;5.94M)" in ipc_sec
           if nm == "Myanmar" else
           f"(12.4&ndash;13.3M and {lo_}&ndash;{hi_}M)" in ipc_sec,
-          "midpoint ranges live only in ipc-gap-v5.json (from the dig)",
+          "midpoint ranges live only in ipc-gap-v6.json (from the dig)",
           n=2, unanchored=2)
     half = (hi_ - lo_) / 2
     check(f"IPC method note {nm} half-width ±{half:.2f}M (computed)",
@@ -1350,10 +1417,10 @@ check("IPC method note vintages Feb–May / Apr–Jul 2026, Yemen ~18.1M",
       and "Yemen&rsquo;s &ldquo;~18.1M&rdquo; is approximate" in flat,
       "vintages live only in the JSON source strings (from the dig)",
       n=3, unanchored=2)
-check("IPC method note points to need-sources-dig.md + ipc-gap-v5.json + "
+check("IPC method note points to ipc-provenance.md + ipc-gap-v6.json + "
       "methodology-v5.md",
-      "IPC figures verified against <i>need-sources-dig.md</i>" in ipcf
-      and "are in <i>ipc-gap-v5.json</i>" in ipcf
+      "IPC figures verified against <i>ipc-provenance.md</i>" in ipcf
+      and "are in <i>ipc-gap-v6.json</i>" in ipcf
       and "the method is <i>methodology-v5.md</i>" in ipcf)
 
 section("PAGE one picture — axes, clouds, markers, segments, labels, note")
@@ -1402,12 +1469,24 @@ got_yt = re.findall(r'<text x="70" y="[\d.]+" font-size="12" '
 check("one-picture y ticks 3 5 10 20 40",
       got_yt == ["3", "5", "10", "20", "40"], f"got {got_yt}", n=5)
 # --- cloud dots: 7,000, one class (inventory §9) — coordinates exact ---
-dots = re.findall(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="2\.1" '
+# The regex allows a negative cy: one Myanmar far-tail trial (56.53M)
+# plots above the 45M axis top, outside the viewBox — emitted, invisible.
+dots = re.findall(r'<circle cx="(-?[\d.]+)" cy="(-?[\d.]+)" r="2\.1" '
                   r'fill="(#[0-9a-f]+)" fill-opacity="0\.32"/>', op_sec)
 check("one-picture cloud dots: 7,000 (14 x 500)",
       len(dots) == 7000
       and sum(len(op_sc[c]["deaths"]) for c in op_order) == 7000,
       f"found {len(dots)}")
+_off_viewbox = [(c, dd, nn) for c in op_order
+                for dd, nn in zip(op_sc[c]["deaths"], op_sc[c]["need"])
+                if OP_Y(nn) < 0]
+_above_frame = [(c, dd, nn) for c in op_order
+                for dd, nn in zip(op_sc[c]["deaths"], op_sc[c]["need"])
+                if OP_Y(nn) < OP_MT]
+check("one-picture: exactly one trial outside the viewBox (Myanmar far tail)",
+      len(_off_viewbox) == 1 and _off_viewbox[0][0] == "Myanmar"
+      and _off_viewbox[0][2] == max(op_sc["Myanmar"]["need"]),
+      f"outside viewBox: {_off_viewbox}; above frame: {len(_above_frame)}")
 _dot_i = 0
 _dots_ok, _dots_maxdev = True, 0.0
 for c in op_order:
@@ -1573,12 +1652,12 @@ check("one-picture note: DR Congo runs up, 26.5M vs about 15M, 99.68%",
 check("one-picture note: the seven without an IPC figure have no segment",
       "The seven crises without an IPC figure have no segment" in opf
       and len(op_order) - len(ipc_crises) == 7, n=1)
-check("one-picture sources line: SLURP v4 seed 1956, ipc-gap-v5.json, "
-      "one-picture-v7.json",
-      "trial clouds and medians from SLURP v4" in opf
-      and "humanitarian-needs-v2.4.slurp.json, seed 1956" in opf
-      and spec["seed"] == 1956 and "ipc-gap-v5.json" in opf
-      and "one-picture-v7.json" in opf, n=1)
+check("one-picture sources line: SLURP v5 seed 1956, ipc-gap-v6.json, "
+      "one-picture-v8.json",
+      "trial clouds and medians from SLURP v5" in opf
+      and "humanitarian-needs-v2.5.slurp.json, seed 1956" in opf
+      and spec["seed"] == 1956 and "ipc-gap-v6.json" in opf
+      and "one-picture-v8.json" in opf, n=1)
 
 section("PAGE footnotes 1–12")
 f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12 = lis
@@ -1643,10 +1722,10 @@ for pct in ("+8.5%", "+7.2%", "+4.3%", "+4.9%", "+2.8%", "+2.4%", "+1.8%"):
     check(f"F1 refit {pct} (methodology-v3.md movers table)",
           pct in ff1 and pct in _m3,
           "old endpoints live only in methodology-v3.md; new endpoints "
-          "are weighted-v5.json (Myanmar 1900/2327/6475, DR Congo 9819, "
+          "are weighted-v6.json (Myanmar 1900/2327/6475, DR Congo 9819, "
           "Haiti 2164/2368/3761)",
           n=1, unanchored=1)
-check("F1 refit new endpoints are weighted-v5.json",
+check("F1 refit new endpoints are weighted-v6.json",
       by_name["Myanmar"]["deaths"] == {"p10": 1900.0, "p50": 2327.0,
                                        "p90": 6475.0}
       and by_name["DR Congo"]["deaths"]["p50"] == 9819.0
@@ -1685,7 +1764,8 @@ check("F1 Afghanistan weighted 22.05–22.24M around 22.09M",
       and afg_w["p50"] == 22.09, n=3)
 _w3t = load_json("weighted-v3.json")["totals"]
 _w4t = load_json("weighted-v4.json")["totals"]
-_w5t = weighted["totals"]
+_w5t = load_json("weighted-v5.json")["totals"]
+_w6t = weighted["totals"]
 _v34_move = max(abs((_w4t[v][k] - _w3t[v][k]) / _w3t[v][k]) * 100
                 for v in ("need", "weighted") for k in ("p10", "p50", "p90"))
 check("F1 totals move under 0.1% (v3→v4, weighted-v3/v4.json)",
@@ -1729,6 +1809,56 @@ check("F1 v7 no crisis is a point in both dimensions",
       and all(not (is_constant(d[f"{c}/deaths"])
                    and is_constant(d[f"{c}/need"]))
               for c in CRISES_WEIGHTED), n=1)
+# --- footnote 1, v8: three corrected need fits ---
+check("F1 v8 Sudan low anchor 30.0→30.4 (exact 2025 figure, data-v5.csv)",
+      "Sudan&rsquo;s low anchor 30.0M&nbsp;&rarr;&nbsp;30.4M" in ff1
+      and "the exact 2025 figure, OCHA Sudan HNRP 2025 Executive Summary"
+      in ff1
+      and spec_by_name["Sudan"]["need_quantiles"]
+      == [[0.1, 30.4], [0.5, 33.7], [0.9, 33.7]]
+      and csv_val("Sudan", "people in need") == ["30.4", "33.7"], n=3)
+check("F1 v8 Yemen 2026-only spread 22.3/23.1 (18.6 unsourced)",
+      "Yemen&rsquo;s low point 18.6M" in ff1
+      and "unsourced in any OCHA publication" in ff1
+      and "replaced by the 2026 HNRP revision 22.3M" in ff1
+      and "the 2026-only spread 22.3&ndash;23.1M" in ff1
+      and spec_by_name["Yemen"]["need_quantiles"]
+      == [[0.1, 22.3], [0.5, 23.1], [0.9, 23.1]]
+      and csv_val("Yemen", "people in need") == ["22.3", "23.1"], n=6)
+check("F1 v8 Myanmar 16.0→16.2, 20.0→21.9, scope disagreement",
+      "Myanmar&rsquo;s P10 16.0M&nbsp;&rarr;&nbsp;16.2M" in ff1
+      and "P90 20.0M&nbsp;&rarr;&nbsp;21.9M" in ff1
+      and "the revised post-earthquake figure" in ff1
+      and "labelled as scope disagreement between the in-plan count and "
+      "the whole-country count" in ff1
+      and spec_by_name["Myanmar"]["need_quantiles"]
+      == [[0.1, 16.2], [0.5, 16.2], [0.9, 21.9]]
+      and csv_val("Myanmar", "people in need") == ["16.2", "21.9"], n=3)
+check("F1 v8 constraint binds; Myanmar bow M(0.1)=15.81, M(0.5)=16.68 "
+      "(methodology-v8.md)",
+      "none of the three was already monotone, so the constraint binds"
+      in ff1
+      and "deviate from the stated points by up to ~3%" in ff1
+      and "M(0.1)&nbsp;=&nbsp;15.81M, M(0.5)&nbsp;=&nbsp;16.68M against "
+      "stated 16.2M" in ff1
+      and "The ~3% bow at the middle" in _m8, n=6)
+check("F1 v8 totals move: need 184.61→186.12, weighted 234.61→236.55",
+      "need 184.61M&nbsp;&rarr;&nbsp;186.12M" in ff1
+      and "P10 177.83&nbsp;&rarr;&nbsp;180.00M" in ff1
+      and "P90 192.63&nbsp;&rarr;&nbsp;194.56M" in ff1
+      and "weighted 234.61M&nbsp;&rarr;&nbsp;236.55M" in ff1
+      and "P10 212.84&nbsp;&rarr;&nbsp;215.04M" in ff1
+      and "P90 250.77&nbsp;&rarr;&nbsp;252.73M" in ff1
+      and _w5t["need"] == {"p10": 177.83, "p50": 184.61, "p90": 192.63}
+      and _w6t["need"] == {"p10": 180.0, "p50": 186.12, "p90": 194.56}
+      and _w5t["weighted"] == {"p10": 212.84, "p50": 234.61,
+                               "p90": 250.77}
+      and _w6t["weighted"] == {"p10": 215.04, "p50": 236.55,
+                               "p90": 252.73}, n=6)
+check("F1 v8 methodology-v8.md cited; data-v5.csv closes the provenance gap",
+      "see methodology-v8.md" in ff1
+      and "Three need fits are corrected to their sources" in ff1
+      and "data-v5.csv" in _m8)
 check("no 'single point' language anywhere on the page",
       "single point" not in flat and "a single dot" not in flat
       and "single-point" not in flat, n=0)
@@ -1747,9 +1877,9 @@ check("F2 ACLED counts 15,468 (methodology-v2.md)",
       "states it (ACLED column)", n=1, unanchored=1)
 check("F2 'and IISS 16,927' (2nd occurrence)",
       ff2.count("16,927") == 2, n=1)
-check("F2 Myanmar median weighted area 17.1M",
-      "median weighted area (17.1M)" in ff2
-      and by_name["Myanmar"]["weighted"]["p50"] == 17.1, n=1)
+check("F2 Myanmar median weighted area 17.4M",
+      "median weighted area (17.4M)" in ff2
+      and by_name["Myanmar"]["weighted"]["p50"] == 17.37, n=1)
 check("F2 v1 figure 19.4M (build_treemap_v2.py literal)",
       "the v1 figure (19.4M)" in ff2 and "v1 figure (19.4M)" in _b2_src,
       "traceable only to the hardcoded literal in build_treemap_v2.py",
@@ -1818,13 +1948,13 @@ check("F6 denominator 78,350; Ukraine multiplier 2.19, P90 2.65",
 # --- footnote 7: need is also a range ---
 # Footnote 7's ranges are hand-typed literals in the builder (note Chad
 # "4.0", not :g "4"); the mc-spec values are checked numerically alongside.
-_f7_disp = {"Myanmar": "16–20", "Yemen": "18.6–23.1",
-            "DR Congo": "14.9–18.5", "Sudan": "30–33.7",
+_f7_disp = {"Myanmar": "16.2–21.9", "Yemen": "22.3–23.1",
+            "DR Congo": "14.9–18.5", "Sudan": "30.4–33.7",
             "Chad": "4.0–4.5", "Colombia": "6.9–8.1",
             "Burkina Faso": "4.4–4.5", "South Sudan": "9.9–10.7",
             "Venezuela": "7.9–18.2"}
-for name, lo_, hi_ in (("Myanmar", 16.0, 20.0), ("Yemen", 18.6, 23.1),
-                       ("DR Congo", 14.9, 18.5), ("Sudan", 30.0, 33.7),
+for name, lo_, hi_ in (("Myanmar", 16.2, 21.9), ("Yemen", 22.3, 23.1),
+                       ("DR Congo", 14.9, 18.5), ("Sudan", 30.4, 33.7),
                        ("Chad", 4.0, 4.5), ("Colombia", 6.9, 8.1),
                        ("Burkina Faso", 4.4, 4.5),
                        ("South Sudan", 9.9, 10.7),
@@ -1839,19 +1969,22 @@ check("F7 the other five crises have single published figures",
       "The other five crises have single published figures" in ff7
       and n_points == 5, n=1)
 # --- footnote 8: correlation ---
-check("F8 rho 0.5; boxes sum 231.5M; joint median 234.6M",
+check("F8 rho 0.5; boxes sum 232.4M; joint median 236.6M",
       "correlated in the simulation (rho&nbsp;=&nbsp;0.5)" in ff8
       and spec["rho"] == 0.5
-      and "the boxes sum to 231.5M at their medians" in ff8
+      and "the boxes sum to 232.4M at their medians" in ff8
       and f"{sum(by_name[c]['weighted']['p50'] for c in CRISES_DISPLAY):.1f}"
-      == "231.5"
-      and "the joint weighted total&rsquo;s median is 234.6M" in ff8
-      and wt["p50"] == 234.61, n=3)
+      == "232.4"
+      and "the joint weighted total&rsquo;s median is 236.6M" in ff8
+      and wt["p50"] == 236.55, n=3)
 # --- footnote 9: different years ---
-check("F9 need 2026; deaths 2025 only",
+check("F9 need 2026; deaths 2025 only (two 2025 fit-point anchors "
+      "documented in methodology-v8.md)",
       "The need figures are for 2026" in ff9
       and "the deaths cover 2025 only" in ff9
-      and need_years == {"2026"} and death_years == {"2025"}, n=2)
+      and need_years == {"2026", "2025"}
+      and need_2025_rows == [("Sudan", "30.4"), ("Myanmar", "21.9")]
+      and death_years == {"2025"}, n=2)
 # --- footnote 10: severity is one current scale ---
 check("F10 INFORM 0–10, September 2026; Gaza roll-up 8.4",
       "INFORM Severity Index, ACAPS September 2026 release, 0&ndash;10"
@@ -1879,7 +2012,7 @@ for crisis, label in _fund_labels.items():
                 "Colombia": 47.2, "Haiti": 38.8, "South Sudan": 35.7,
                 "Burkina Faso": 31.7}[crisis]
     match = [r for r in rows if float(r["value"]) == page_val]
-    check(f"F11 {label} {page_val}% (data-v4.csv funding row)",
+    check(f"F11 {label} {page_val}% (data-v5.csv funding row)",
           f"{label} {page_val}%" in ff11 and len(match) == 1,
           f"matching rows: {len(match)}", n=1)
     if match:
@@ -1936,40 +2069,39 @@ for label, frag, n in (
     check(f"sources {label}", frag in sources_f and extra, n=n)
 check("sources Built 8 December 2026 (builder literal)",
       f"Built {BUILT_DATE}." in sources_f and BUILT_DATE == "8 December 2026",
-      "build date is a hand-carried literal in build_treemap_v7.py",
+      "build date is a hand-carried literal in build_treemap_v8.py",
       n=2, unanchored=2)
-check("sources supersedes the 8 December v6 chart (builder literal)",
-      "Supersedes the 8 December v6 chart" in sources_f
-      and "Supersedes the 8 December v6 chart" in _b7_src,
-      "hand-carried literal in build_treemap_v7.py", n=1, unanchored=1)
-for fname in ("data-v4.csv", "mc-spec-v5.json", "weighted-v5.json",
-              "ipc-gap-v5.json", "need-sources-dig.md"):
+check("sources supersedes the 8 December v7 chart (builder literal)",
+      "Supersedes the 8 December v7 chart" in sources_f
+      and "Supersedes the 8 December v7 chart" in _b7_src,
+      "hand-carried literal in build_treemap_v8.py", n=1, unanchored=1)
+for fname in ("data-v5.csv", "mc-spec-v6.json", "weighted-v6.json",
+              "ipc-gap-v6.json", "ipc-provenance.md"):
     check(f"sources names {fname}", f"<i>{fname}</i>" in sources_f)
 check("PNG-export duplicate carries the same citation",
-      "Built 8 December 2026" in script and "ipc-gap-v5.json" in script
-      and "weighted-v5.json" in script
-      and "Supersedes the 8 December v6 chart" in script)
+      "Built 8 December 2026" in script and "ipc-gap-v6.json" in script
+      and "weighted-v6.json" in script
+      and "Supersedes the 8 December v7 chart" in script)
 
 section("DOC-LEVEL warnings (never fail the build)")
-if "build_treemap_v7.py" not in _readme:
-    warn("README still describes v4 as current",
-         "names build_treemap_v4.py as the rebuild; never mentions "
-         "build_treemap_v7.py, compute_one_picture_v7.py, "
-         "make_ipc_gap_v5.py or ipc-gap-v5.json")
-if spec["fits"].get("coefficients_file") != "constrained-coeffs-v5.json":
-    warn("mc-spec-v5.json coefficients_file does not point at the v5 file",
+if "build_treemap_v8.py" not in _readme:
+    warn("README still describes v7 as current",
+         "never mentions build_treemap_v8.py, compute_one_picture_v8.py, "
+         "make_ipc_gap_v6.py or ipc-gap-v6.json")
+if spec["fits"].get("coefficients_file") != "constrained-coeffs-v6.json":
+    warn("mc-spec-v6.json coefficients_file does not point at the v6 file",
          f"fits.coefficients_file is "
-         f"'{spec['fits'].get('coefficients_file')}'; the v7 run used "
-         "constrained-coeffs-v5.json (methodology-v7.md)")
-if "methodology-v7.md" not in html:
-    warn("page does not link methodology-v7.md",
-         "the v7 Venezuela/Syria methodology doc is unlinked from the page")
+         f"'{spec['fits'].get('coefficients_file')}'; the v8 run used "
+         "constrained-coeffs-v6.json (methodology-v8.md)")
+if "methodology-v8.md" not in html:
+    warn("page does not link methodology-v8.md",
+         "the v8 corrected-fits methodology doc is unlinked from the page")
 # Retired 2026-12-08: the VINTAGE warning that IPC provenance lived only in
 # need-sources-dig.md (working directory). The provenance is now vendored in
-# ipc-provenance.md and checked exactly against ipc-gap-v5.json above.
+# ipc-provenance.md and checked exactly against ipc-gap-v6.json above.
 print("\n== summary ==")
 print(f"displayed numbers checked: {NUMBERS} "
-      f"(inventory lists 1150; the 1-number difference is the DRC "
+      f"(inventory lists 1176; the 1-number difference is the DRC "
       f"overweight, left open — see docstring note; "
       f"unanchored {UNANCH_NUM}, "
       f"judgements {JUDGE_NUM})")

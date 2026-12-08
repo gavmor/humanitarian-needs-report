@@ -18,8 +18,8 @@ Live: https://gavmor.github.io/humanitarian-needs-report/
   not a bug.
 - **Colour** is the ACAPS INFORM Severity Index (September 2026, 0–10), a single
   current numeric scale. All fourteen crises score 8.4–9.5, i.e. Very High.
-- **Totals (medians of the joint totals)**: 184.6M people in need (P10–P90
-  177.8–192.6); 234.6M weighted (212.8–250.8).
+- **Totals (medians of the joint totals)**: 186.1M people in need (P10–P90
+  180.0–194.6); 236.6M weighted (215.0–252.7).
 
 ## Downloading the chart
 
@@ -73,37 +73,48 @@ disagreement between two counters, not measurement error. Syria's need moves
 to OCHA's revised 15.6M (HNRP, 2 April 2026). No crisis is a point in both
 dimensions any more; the totals move to 184.6M / 234.6M. See
 `methodology-v7.md`.
+v8 (8 December 2026) corrects three need fits to their sources
+(`flagged-fit-point-fixes.md`): Sudan's low anchor 30.0M → 30.4M (the exact
+2025 figure), Yemen's unsourced low point 18.6M replaced by the 2026 HNRP
+revision 22.3M (the 2026-only spread 22.3–23.1M), Myanmar's P10 16.0M →
+16.2M and P90 20.0M → 21.9M (the scope-disagreement tail). The totals move
+to 186.1M / 236.6M. The IPC section moves too and is recomputed from the
+SLURP v5 trials: Yemen is no longer a crossing (0.00%), Sudan's single
+crossing trial is gone, and the summed gap has no negative trial; DR Congo
+still crosses in 99.68% of trials. See `methodology-v8.md`.
 
 ## Files
 
 - `index.html` — the report itself (self-contained, inline SVG).
-- `build_treemap_v7.py` — rebuilds `index.html` from `weighted-v5.json`.
+- `build_treemap_v8.py` — rebuilds `index.html` from `weighted-v6.json`.
 - `rebuild_all.py` — the single rebuild entry point: regenerates
-  `weighted-v5.json`, `coupling-v5.json`, `ipc-gap-v5.json`,
-  `one-picture-v7.json` and `index.html` in one pass, byte-deterministically.
-- `compute_weighted_v5.py` — computes `weighted-v5.json` from the SLURP
+  `weighted-v6.json`, `coupling-v6.json`, `ipc-gap-v6.json`,
+  `one-picture-v8.json` and `index.html` in one pass, byte-deterministically.
+- `compute_weighted_v6.py` — computes `weighted-v6.json` from the SLURP
   trials (percentile method "lower").
-- `compute_coupling_v5.py` — computes `coupling-v5.json` from the SLURP.
-- `make_ipc_gap_v5.py` — computes `ipc-gap-v5.json` from the SLURP and the
-  IPC points in `ipc-provenance.md`.
-- `compute_one_picture_v7.py` — computes `one-picture-v7.json` from the
-  SLURP, `coupling-v5.json` and `ipc-gap-v5.json`.
-- `weighted-v5.json`, `coupling-v5.json`, `ipc-gap-v5.json`,
-  `one-picture-v7.json` — the v7 data files behind the page.
-- `ipc-gap-source.json` — the vendored IPC-gap results the page was built
+- `compute_coupling_v6.py` — computes `coupling-v6.json` from the SLURP.
+- `make_ipc_gap_v6.py` — recomputes `ipc-gap-v6.json` from the SLURP
+  trials (the four crises whose need trials did not move are cross-checked
+  against the vendored `ipc-gap-source.json`).
+- `compute_one_picture_v8.py` — computes `one-picture-v8.json` from the
+  SLURP, `coupling-v6.json` and `ipc-gap-v6.json`.
+- `weighted-v6.json`, `coupling-v6.json`, `ipc-gap-v6.json`,
+  `one-picture-v8.json` — the v8 data files behind the page.
+- `ipc-gap-source.json` — the vendored IPC-gap results the v5 page was built
   against; `ipc-provenance.md` — the seven IPC point values, their sources
   and midpoint flags, transcribed from `need-sources-dig.md`.
-- `data-v4.csv` — every figure with its source and what it actually counts
-  (79 data rows + header; the Afghanistan low/high filled in, the Venezuela
-  note corrected).
-- `mc-spec-v5.json`, `mc-spec-notes.md`, `constrained-coeffs-v5.json` — the
+- `data-v5.csv` — every figure with its source and what it actually counts
+  (85 data rows + header; the six sourced need rows for Sudan, Yemen and
+  Myanmar added — `data-v4.csv` had none for those three crises).
+- `mc-spec-v6.json`, `mc-spec-notes.md`, `constrained-coeffs-v6.json` — the
   Monte Carlo spec, notes and constrained fit coefficients.
-- `methodology-v7.md` — the v7 delta: the Venezuela fit, the Syria revision,
-  what moved. (`methodology-v5.md`, `methodology-v3.md`,
-  `methodology-v2.md` cover the earlier deltas.)
-- `humanitarian-needs-v2.4.slurp.json` — the SLURP storing the v7 run
-  (version 4 of the `humanitarian-needs-v2` model; 10,000 trials, seed 1956).
-- `verify_page.py` — the whole-page verifier: checks all 1,151 displayed
+- `methodology-v8.md` — the v8 delta: the three corrected need fits, the
+  IPC consequences, what moved. (`methodology-v7.md`,
+  `methodology-v5.md`, `methodology-v3.md`, `methodology-v2.md` cover the
+  earlier deltas.)
+- `humanitarian-needs-v2.5.slurp.json` — the SLURP storing the v8 run
+  (version 5 of the `humanitarian-needs-v2` model; 10,000 trials, seed 1956).
+- `verify_page.py` — the whole-page verifier: checks all 1,168 displayed
   numbers on the page exactly against the data files (exit 0 on a clean run).
 - `number-inventory.md` — the inventory of every displayed number, with
   source and verification status. `build-audit.md` — the build audit.
@@ -118,7 +129,7 @@ pass; run it twice and the outputs are byte-identical. The SLURP is an input,
 not regenerated — the Monte Carlo step lives in
 [gavmor/sipkit](https://github.com/gavmor/sipkit) (PR #11, branch
 `metalog-fit`) and in `rerun-slurp-v4` (working directory): it regenerates the
-SLURP from `mc-spec-v5.json` and `constrained-coeffs-v5.json`. The HTML rebuild
+SLURP from `mc-spec-v6.json` and `constrained-coeffs-v6.json`. The HTML rebuild
 needs only Python 3 and the committed JSON — no sipkit checkout required.
 `python3 verify_page.py` then rechecks every displayed number on the page.
 
@@ -129,7 +140,7 @@ Response Plans, via Concern Worldwide's 2026 ranking. Deaths: UCDP (Uppsala
 Conflict Data Program, v26.1), ACLED, IISS Armed Conflict Survey 2025, and
 UN-verified counts (OHCHR/BINUH). Severity: ACAPS INFORM Severity Index,
 September 2026. IPC points: see `ipc-provenance.md`. Full per-figure sourcing
-is in `data-v4.csv`.
+is in `data-v5.csv`.
 
 ## Licence
 

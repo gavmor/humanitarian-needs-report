@@ -1,0 +1,146 @@
+{
+ "per_crisis": {
+  "Afghanistan": {
+   "ipc_point": 17.4,
+   "pin_p10": 22.0,
+   "pin_p50": 22.0,
+   "pin_p90": 22.0,
+   "gap_p10": 4.600000000000001,
+   "gap_p50": 4.600000000000001,
+   "gap_p90": 4.600000000000001,
+   "p_ipc_gt_pin": 0.0,
+   "source": "WFP/IPC, lean season 2025\u201326",
+   "midpoint": null,
+   "pin_min": 22.0,
+   "pin_max": 22.0
+  },
+  "DR Congo": {
+   "ipc_point": 26.5,
+   "pin_p10": 14.64260718540914,
+   "pin_p50": 15.21538258528897,
+   "pin_p90": 18.497480429631885,
+   "gap_p10": -11.85739281459086,
+   "gap_p50": -11.28461741471103,
+   "gap_p90": -8.002519570368115,
+   "p_ipc_gt_pin": 0.9968,
+   "source": "IPC Phase 3+ (28.8M forecast through Dec 2026 not used)",
+   "midpoint": null,
+   "pin_min": 13.899155833413797,
+   "pin_max": 44.71785451290512
+  },
+  "Haiti": {
+   "ipc_point": 5.82,
+   "pin_p10": 6.4,
+   "pin_p50": 6.4,
+   "pin_p90": 6.4,
+   "gap_p10": 0.5800000000000001,
+   "gap_p50": 0.5800000000000001,
+   "gap_p90": 0.5800000000000001,
+   "p_ipc_gt_pin": 0.0,
+   "source": "Midpoint of 5.7\u20135.94M (IPC / FEWS NET)",
+   "midpoint": [
+    5.7,
+    5.94
+   ],
+   "pin_min": 6.4,
+   "pin_max": 6.4
+  },
+  "Myanmar": {
+   "ipc_point": 12.85,
+   "pin_p10": 15.811069119829714,
+   "pin_p50": 16.680740762881463,
+   "pin_p90": 21.77714152818018,
+   "gap_p10": 2.9610691198297143,
+   "gap_p50": 3.8307407628814634,
+   "gap_p90": 8.927141528180181,
+   "p_ipc_gt_pin": 0.0,
+   "source": "Midpoint of 12.4\u201313.3M (WFP 12.4M / 13.3M \u201cfacing hunger\u201d)",
+   "midpoint": [
+    12.4,
+    13.3
+   ],
+   "pin_min": 14.870269674751695,
+   "pin_max": 57.83245204031002
+  },
+  "South Sudan": {
+   "ipc_point": 7.8,
+   "pin_p10": 9.886133228142993,
+   "pin_p50": 10.015202602393554,
+   "pin_p90": 10.684134746845679,
+   "gap_p10": 2.0861332281429936,
+   "gap_p50": 2.2152026023935543,
+   "gap_p90": 2.884134746845679,
+   "p_ipc_gt_pin": 0.0,
+   "source": "IPC, Apr\u2013Jul 2026",
+   "midpoint": null,
+   "pin_min": 9.761780664086265,
+   "pin_max": 15.74824156625582
+  },
+  "Sudan": {
+   "ipc_point": 19.5,
+   "pin_p10": 30.549796569588423,
+   "pin_p50": 33.411098634586466,
+   "pin_p90": 33.98126627835892,
+   "gap_p10": 11.049796569588423,
+   "gap_p50": 13.911098634586466,
+   "gap_p90": 14.481266278358923,
+   "p_ipc_gt_pin": 0.0,
+   "source": "IPC Special Report, Jun 2026, Feb\u2013May 2026",
+   "midpoint": null,
+   "pin_min": 19.543350543142893,
+   "pin_max": 34.44685032149703
+  },
+  "Yemen": {
+   "ipc_point": 18.1,
+   "pin_p10": 22.311957860656804,
+   "pin_p50": 23.021746266142994,
+   "pin_p90": 23.1656933465182,
+   "gap_p10": 4.211957860656803,
+   "gap_p50": 4.921746266142993,
+   "gap_p90": 5.065693346518199,
+   "p_ipc_gt_pin": 0.0,
+   "source": "IPC, \u201cneed food assistance\u201d (~18.1M in the dig)",
+   "midpoint": null,
+   "pin_min": 20.064639799812443,
+   "pin_max": 23.323665637824764
+  }
+ },
+ "summed_gap": {
+  "p10": 16.24140794941726,
+  "p50": 19.33124688309475,
+  "p90": 25.249881570224566,
+  "sum_of_medians": 18.774170851293448,
+  "sum_of_p10s": 13.631563963627077,
+  "sum_of_p90s": 28.535716329534868,
+  "p_total_gap_lt_0": 0.0,
+  "summed_ipc_points": 107.97,
+  "summed_pin_p50s": 126.74417085129345,
+  "median_minus_sum_of_medians": 0.5570760318013015,
+  "negative_trials": []
+ },
+ "checks": {
+  "cross_crisis_need_corr": {
+   "min": -0.014552058150422164,
+   "max": 0.018231903988622546,
+   "mean": -0.001019165860269333
+  }
+ },
+ "no_gap": {
+  "Gaza & OPT": {
+   "ipc_point": 1.4,
+   "source": "IPC Phase 3+ in Gaza, Jul\u2013Dec 2026",
+   "reason": "Gaza-only; the model\u2019s PiN is OPT-wide (3.6M) with no Gaza-only PiN SIP, so a gap would mix geographies."
+  },
+  "Venezuela": {
+   "ipc_point": null,
+   "source": "3.0\u20133.49M is food assistance post-earthquake, not IPC Phase 3+",
+   "reason": "No IPC figure exists in the dig; the 3.0\u20133.49M figure is a different quantity and was not used."
+  }
+ },
+ "meta": {
+  "slurp": "humanitarian-needs-v2.5.slurp.json",
+  "trials": 10000,
+  "seed": 1956,
+  "method": "IPC Phase 3+ counts as point SIPs alongside the v5 PiN trials; gap PiN - IPC computed trial by trial (nearest-rank percentiles). Recomputed from the SLURP v5 trials \u2014 no copied results file."
+ }
+}

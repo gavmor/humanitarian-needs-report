@@ -45,17 +45,19 @@ Result classes:
               moved in v7 (methodology-v7.md).
 
 Tally note (2026-12-08): this verifier checks 1177 displayed numbers;
-number-inventory.md lists 1176. The 1-number difference is the verifier's
-DRC "Only 32 trials" overweight (n=4 for a 3-number string), left open
-deliberately — fixing it means changing this verifier's weight, which is
-the verifier author's call; the inventory counts the 3 displayed numbers.
+number-inventory.md lists 1175. The 2-number difference is the verifier's
+DRC "Only 32 trials" overweight (n=4 for a 3-number string, +1) and its
+Venezuela net overweight (+1: the conditional-table overweight of 2, partly
+offset by the scatter-Venezuela sentence underweight of 1), both left open
+deliberately — fixing either means changing this verifier's weight, which is
+the verifier author's call; the inventory counts the displayed numbers.
 The old +4 gap (verifier 1116 vs inventory 1112 at v6: coupling 443 vs 445,
 IPC 160 vs 155, footnotes 100 vs 99) is reconciled, cause by cause, in
 number-inventory.md §10 items 4–7: the inventory overcounted coupling by 2
 (a 0.48 the intro does not display; a 10,000 the method note does not
 display), undercounted IPC by 4 ("1" in "1 in 13", "3" in "Phase 3+", two
 2026s in the method note) and footnotes by 1 ("v26.1"), and the verifier
-overweights the DRC check by 1. Do not "fix" the remaining 1 by adjusting
+overweights the DRC check by 1. Do not "fix" the remaining 2 by adjusting
 an n= weight to hit a total.
 v7 adds +30 over v6 (coupling +10, footnotes +18, one-picture +2) and the
 footnote-11 mixed vintages add +5 (F11 9 → 14): 1116 → 1146 → 1151 here,
@@ -1074,9 +1076,11 @@ for name in coupled + need_point + deaths_point:
 print(f"  scatter dots checked: {circles_total} (class, not counted in the "
       f"1150 — inventory §9)")
 _ven_cond = per["Venezuela"]["need_given_deaths_quartile"]["Q1"]
-check("Venezuela conditional row: deaths = 2, need 7.9–18.2M in every quartile",
-      f"deaths = 2 &middot; need {_ven_cond['p10']:.1f}&ndash;"
-      f"{_ven_cond['p90']:.1f}M (P10&ndash;P90) in every quartile" in cpl
+_ven_dq = per["Venezuela"]["deaths_quartiles"]
+check("Venezuela conditional row: Q1 < 2, Q4 ≥ 2 (deaths a point)",
+      f"Q1 &lt; {fmt_int(_ven_dq['q1'])}</span><br>"
+      f"<span class=\"rg\" style=\"white-space:nowrap\">Q4 &ge; "
+      f"{fmt_int(_ven_dq['q3'])}" in cpl
       and all(per["Venezuela"]["need_given_deaths_quartile"][q] == _ven_cond
               for q in ("Q1", "Q2", "Q3", "Q4")), n=2)
 
@@ -1132,17 +1136,12 @@ for name in coupled + need_point + deaths_point:
     row = per[name]
     cond = row["need_given_deaths_quartile"]
     shift = cond["Q4"]["p50"] - cond["Q1"]["p50"]
-    if kinds[name] == "deaths-point":
-        sub = (f'deaths = {fmt_int(row["deaths_constant"])} &middot; '
-               f'need {cond["Q1"]["p10"]:.1f}&ndash;{cond["Q1"]["p90"]:.1f}M '
-               f'(P10&ndash;P90) in every quartile')
-        cut_n = 2
-    else:
-        dq = row["deaths_quartiles"]
-        sub = (f'Q1 &lt; {fmt_int(dq["q1"])}</span><br>'
-               f'<span class="rg" style="white-space:nowrap">Q4 &ge; '
-               f'{fmt_int(dq["q3"])}')
-        cut_n = 2
+    # every row gets the same Q1/Q4 sub, including the deaths-point one
+    # (Venezuela's cut-offs coincide at 2); the flatness is in the cells.
+    dq = row["deaths_quartiles"]
+    sub = (f'Q1 &lt; {fmt_int(dq["q1"])}</span><br>'
+           f'<span class="rg" style="white-space:nowrap">Q4 &ge; '
+           f'{fmt_int(dq["q3"])}')
     r = (f'<tr><td>{_html.escape(name)}<br>'
          f'<span class="rg" style="white-space:nowrap">{sub}</span></td>'
          + "".join(f'<td class="num">{cond_cell(cond[q])}</td>'
@@ -2101,8 +2100,8 @@ if "methodology-v8.md" not in html:
 # ipc-provenance.md and checked exactly against ipc-gap-v6.json above.
 print("\n== summary ==")
 print(f"displayed numbers checked: {NUMBERS} "
-      f"(inventory lists 1176; the 1-number difference is the DRC "
-      f"overweight, left open — see docstring note; "
+      f"(inventory lists 1175; the 2-number difference is the DRC + "
+      f"Venezuela overweights, left open — see docstring note; "
       f"unanchored {UNANCH_NUM}, "
       f"judgements {JUDGE_NUM})")
 print(f"data-layer checks (JSON vs SLURP/source): {DATA_CHECKS}")

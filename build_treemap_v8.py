@@ -720,17 +720,12 @@ def build_coupling_section():
         row = per[name]
         cond = row["need_given_deaths_quartile"]
         shift = cond["Q4"]["p50"] - cond["Q1"]["p50"]
-        if degen[name]["kind"] == "need-point":
-            dq = row["deaths_quartiles"]
-            sub = (f'Q1 &lt; {_fmt_deaths(dq["q1"])}</span><br>'
-                   f'<span class="rg" style="white-space:nowrap">Q4 &ge; {_fmt_deaths(dq["q3"])}')
-        else:
-            # deaths-point: every quartile cell is the overall need
-            # distribution (conditioning on a constant is no conditioning),
-            # so the row is flat at the overall P10–P90.
-            sub = (f'deaths = {_fmt_deaths(row["deaths_constant"])} &middot; '
-                   f'need {cond["Q1"]["p10"]:.1f}&ndash;{cond["Q1"]["p90"]:.1f}M '
-                   f'(P10&ndash;P90) in every quartile')
+        # every row gets the same Q1/Q4 label, including the deaths-point
+        # one: Venezuela's cut-offs coincide (q1 = q3 = 2, deaths a point),
+        # so the row reads flat in its cells, not in a special label.
+        dq = row["deaths_quartiles"]
+        sub = (f'Q1 &lt; {_fmt_deaths(dq["q1"])}</span><br>'
+               f'<span class="rg" style="white-space:nowrap">Q4 &ge; {_fmt_deaths(dq["q3"])}')
         crows.append(
             f'<tr><td>{html.escape(name)}<br><span class="rg" style="white-space:nowrap">'
             f'{sub}</span></td>'
@@ -749,10 +744,11 @@ def build_coupling_section():
     shown_line = (
         f'Six crises are shown in degenerate form: {", ".join(need_point)} have a '
         f'point-valued need, so their scatters are horizontal lines at that need and '
-        f'their need-given-deaths rows are flat; Venezuela&rsquo;s deaths are a point, '
-        f'so its scatter is a vertical line at 2 deaths and its need-given-deaths row '
-        f'is the same distribution in every quartile. No correlation is computed for '
-        f'any of the six.')
+        f'their need-given-deaths rows are flat; Venezuela&rsquo;s deaths are a point '
+        f'at 2, so its scatter is a vertical line at 2 deaths and the quartile '
+        f'cut-offs coincide &mdash; there is no coupling gradient to show, and the '
+        f'identical cells in its row are the finding, not a formatting accident. '
+        f'No correlation is computed for any of the six.')
     lo = min(coupled, key=lambda c: per[c]["spearman"])
     hi = max(coupled, key=lambda c: per[c]["spearman"])
     # the two crises where the P90 lift across quartiles is steepest in

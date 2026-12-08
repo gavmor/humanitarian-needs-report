@@ -7,9 +7,11 @@ rendering) but the exact displayed string is not checked; **U** = no existing ve
 covers it. Verifiers in repo: `verify_page.py` (whole page, v8 — every section), plus the
 older `verify_coupling_v4.py` (coupling) and `verify_ipc_v5.py` (IPC).
 
-Counts (see §9 for the tally): **1,176 displayed numbers** in total — **358 V, 154 P, 664 U**.
-The verifier checks 1,177: the 1-number difference is the known overweight in its
-DRC "Only 32 trials" check (n=4 for a 3-number string), left open — see §10 item 6.
+Counts (see §9 for the tally): **1,175 displayed numbers** in total — **357 V, 154 P, 664 U**.
+The verifier checks 1,177: the 2-number difference is the known overweights in its
+DRC "Only 32 trials" check (n=4 for a 3-number string, +1) and its Venezuela
+conditional-row checks (the Q1/Q4 sub's 2 numerals counted twice, +1 net of the
+scatter-Venezuela sentence underweight), both left open — see §10 items 6 and 9.
 Geometry-encoded values (tile areas, quartile-marker coordinates, gap bars, one-picture
 marker positions) are counted;
 the 7,000 individual scatter dots are one class, not 7,000 rows (their arrays are
@@ -341,12 +343,15 @@ Status: coupled **P50 cells + cut-offs V** (verifier check 2); coupled **P10/P90
 | Haiti | 2,189 | 2,903 | 6.40/6.40/6.40 | 6.40/6.40/6.40 | 6.40/6.40/6.40 | 6.40/6.40/6.40 | +0.00M |
 | Gaza & OPT | 13,779 | 15,562 | 3.60/3.60/3.60 | 3.60/3.60/3.60 | 3.60/3.60/3.60 | 3.60/3.60/3.60 | +0.00M |
 | Afghanistan | 238 | 514 | 22.00/22.00/22.00 | 22.00/22.00/22.00 | 22.00/22.00/22.00 | 22.00/22.00/22.00 | +0.00M |
-| Venezuela | deaths = 2 · need 7.9–18.2M (P10–P90) in every quartile (v7: was "deaths = 2 · need = 7.9M — a single point") | 12.33/7.93/18.17 | 12.33/7.93/18.17 | 12.33/7.93/18.17 | 12.33/7.93/18.17 | +0.00M |
+| Venezuela | 2 | 2 | 12.33/7.93/18.17 | 12.33/7.93/18.17 | 12.33/7.93/18.17 | 12.33/7.93/18.17 | +0.00M |
 
-Conditional-table total at v7: **211** (13 rows × 15 + Venezuela 16: sub 3 +
-cells 12 + shift 1). The verifier weights the table 212 (14 × 15 + a separate
-Venezuela check n=2): the Venezuela sub's 3 numerals are counted 4 times across
-its generic-row and extra checks — a verifier overweight of 1; see §10 item 6.
+Conditional-table total at v8: **210** (14 rows × 15). The deaths-point sub is gone:
+Venezuela now reads Q1 < 2 / Q4 ≥ 2 like every other row (v7: "deaths = 2 · need
+7.9–18.2M (P10–P90) in every quartile" — 3 numerals in the sub, 16 in the row).
+The verifier weights the table 212 (14 × 15 + a separate Venezuela check n=2): the
+Venezuela sub's 2 numerals are counted twice across its generic-row and extra
+checks — a verifier overweight of 2 on the table, partly offset by the
+scatter-Venezuela sentence underweight (n=2 for 3 numerals); see §10 item 9.
 
 Prose (conditional intro): "Quartiles are quarters of the 10,000 deaths trials, ranked;
 each holds exactly 2,500 trials" — **10,000 U, 2,500 U** (2,500 = 10000/4, by construction).
@@ -795,36 +800,38 @@ are **not counted**. Non-data numbers in the script (PNG scale 2, pad 12, 880×6
 
 Counts below count each displayed occurrence separately (a value shown in both tile and
 table counts twice). The `n/a` markers (12: 6 panel headers + 6 table rows) and the 2
-dagger markers are non-numeric and excluded from the 1,176.
+dagger markers are non-numeric and excluded from the 1,175.
 
 | Section | Numbers | V | P | U |
 |---|---|---|---|---|
 | 1. Title + lede | 9 | 0 | 0 | 9 |
 | 2. Treemap tiles (text 47 + geometry 27) | 74 | 0 | 0 | 74 |
 | 3. Legend (intro/formula/ramp 14 + table 182) | 196 | 0 | 0 | 196 |
-| 4. Coupling | 457 | 142 | 124 | 191 |
+| 4. Coupling | 456 | 141 | 124 | 191 |
 | 5. IPC gap | 159 | 95 | 30 | 34 |
 | 6. Footnotes (12 items) | 147 | 0 | 0 | 147 |
 | 7. Sources paragraph | 13 | 0 | 0 | 13 |
 | 8. One picture (v8) | 121 | 121 | 0 | 0 |
-| **Total** | **1,176** | **358** | **154** | **664** |
+| **Total** | **1,175** | **357** | **154** | **664** |
 
-Arithmetic: 9+74+196+457+159+147+13+121 = 1,176; 358+154+664 = 1,176. ✓ Counting rule: every
+Arithmetic: 9+74+196+456+159+147+13+121 = 1,175; 357+154+664 = 1,175. ✓ Counting rule: every
 displayed occurrence counts separately (a value in both tile text and legend table counts
 twice; a geometry encoding counts alongside its text twin). The 12 `n/a` markers, 2
 dagger markers and the 7,000 scatter dots are classes, not rows, and are excluded — as
 are the one-picture's 7,000 cloud dots (one class; their coordinates are checked against
 `one-picture-v8.json`).
 
-The verifier's tally is 1,177 — one more than this inventory. The 1-number difference
-is the verifier's DRC "Only 32 trials" overweight (n=4 for a 3-number string), left
-open; see §10 item 6. The footnote-11 mixed vintages (+5) are in both tallies.
+The verifier's tally is 1,177 — two more than this inventory. The 2-number difference
+is the verifier's DRC "Only 32 trials" overweight (n=4 for a 3-number string, +1) and
+its Venezuela net overweight (+1: the conditional-table overweight of 2, partly offset
+by the scatter-Venezuela sentence underweight of 1), both left open; see §10 items 6
+and 9. The footnote-11 mixed vintages (+5) are in both tallies.
 
-Coupling detail (457 = intro 12 + scatter-intro 9 + panels 93 + marker geometry 106 +
-Spearman prose 6 + Spearman table 10 + conditional intro 6 + conditional table 211 +
+Coupling detail (456 = intro 12 + scatter-intro 9 + panels 93 + marker geometry 106 +
+Spearman prose 6 + Spearman table 10 + conditional intro 6 + conditional table 210 +
 method note 4; V = Spearman table 9 + conditional coupled P50/cut-offs 48 + degenerate
-flat cells 72 + v7 additions 9 (intro-v7 4, "No crisis" 1, scatter-Venezuela 3,
-conditional Venezuela sub 1) + v8 additions 4 (intro-v8 8 replacing intro-v7 4);
+flat cells 72 + v7 additions 8 (intro-v7 4, "No crisis" 1, scatter-Venezuela 3) + v8
+additions 4 (intro-v8 8 replacing intro-v7 4);
 P = headers 8 + prose min/max 2 + coupled P10/P90 cells
 64 + conditional-intro P90s 4 + "500 plotted" 14 + coupled deaths_p50 markers 32;
 U = the rest, including all axis ticks, all prose, all degenerate cut-offs/shifts, all
@@ -971,3 +978,20 @@ kept as the record of what it was built to cover.**
    hit a total): F1 Yemen n=3 → 6, F1 bow n=2 → 6, IPC Sudan n=4 → 3, plus a new
    IPC Myanmar-P90 check (n=2) and the coupling-intro weight n=7 → 8 for the
    word-number "three".
+9. **Venezuela conditional row made uniform (2026-12-08).** The deaths-point
+   special-case sub ("deaths = 2 · need 7.9–18.2M (P10–P90) in every quartile")
+   is gone; Venezuela's row now reads Q1 < 2 / Q4 ≥ 2 like every other row, and
+   the prose says the cut-offs coincide because deaths are a point at 2 — the
+   identical cells are the finding, not a formatting accident. The row displays
+   15 numbers instead of 16 (sub 3 → 2), so the per-row check's n=15 weight,
+   which undercounted the row by 1, is now exact; coupling 457 → 456,
+   inventory total 1,176 → 1,175, V 358 → 357 (the v7 "conditional Venezuela
+   sub 1" leaves the V list — a degenerate row's cut-offs are U). The verifier
+   total is unchanged at 1,177: its generic-row check still weighs 15 and its
+   separate Venezuela check still weighs 2, so it now counts the table at 212
+   against 210 displayed (overweight 2, was 1). The scatter-Venezuela sentence
+   is still weighted n=2 for its 3 numerals (underweight 1), so the Venezuela
+   net overweight is 1 (was 0); with the DRC overweight of 1, the remaining
+   verifier–inventory difference is 2 (was 1), both pieces left open
+   deliberately — the weights are the verifier's to change, not this
+   inventory's to absorb.

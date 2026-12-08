@@ -4,8 +4,12 @@ IPC-as-SIPs experiment results — numbers are copied from the results JSON,
 never transcribed by hand.
 
 Inputs:
-  results JSON  scratch-ipc/ipc-gap-results.json (written by scratch-ipc/ipc-gap.py
-                from humanitarian-needs-v2.3.slurp.json, 10,000 trials, seed 1956)
+  results JSON  ipc-gap-source.json (vendored copy of
+                scratch-ipc/ipc-gap-results.json from the working directory,
+                byte-identical — sha256
+                36046866b682448141c669aa818df46e5b34a60b60e2fd1f90cfe21763673b0e;
+                written by scratch-ipc/ipc-gap.py from
+                humanitarian-needs-v2.3.slurp.json, 10,000 trials, seed 1956)
   SLURP         humanitarian-needs-v2.3.slurp.json (only for the single
                 negative-total-gap trial: its index and total gap, which the
                 results JSON does not carry at trial level)
@@ -24,9 +28,11 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-WORK = Path("/home/hatch/workspace/humanitarian-treemap")
 
-RESULTS = WORK / "scratch-ipc" / "ipc-gap-results.json"
+# Vendored in-repo copy of the experiment results (see module docstring).
+# The step used to read the working directory's scratch-ipc/ipc-gap-results.json;
+# vendoring it makes the whole page build repo-contained.
+RESULTS = HERE / "ipc-gap-source.json"
 SLURP = HERE / "humanitarian-needs-v2.3.slurp.json"
 
 # IPC source labels, verbatim from need-sources-dig.md via

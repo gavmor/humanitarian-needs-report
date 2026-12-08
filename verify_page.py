@@ -29,26 +29,33 @@ Result classes:
               as verified. A page-vs-stated-source mismatch here is a FAIL.
   JUDGEMENT   a stated judgement, computed nowhere ("sampling noise is about
               ±0.01"). Recorded, not a computed value.
-  WARN / VINTAGE  data-vs-world staleness (footnote-11 funding vintages,
-              README describing v4, IPC provenance outside the repo).
-              Never fails the build. The v6 Syria/Venezuela VINTAGE warns are
-              gone: both figures moved in v7 (methodology-v7.md).
+  WARN / VINTAGE  data-vs-world staleness. Never fails the build. All five
+              warnings that fired at v7 are gone or retired: the three
+              footnote-11 funding-vintage warns (the page now states the mixed
+              vintages, checked per crisis against data-v4.csv), the README
+              warning (README now describes v7), and the IPC-provenance
+              VINTAGE warning (provenance vendored in ipc-provenance.md,
+              checked exactly against ipc-gap-v5.json). The v6 Syria/Venezuela
+              VINTAGE warns are gone: both figures moved in v7
+              (methodology-v7.md).
 
-Tally note (2026-12-08): this verifier's computed tally was 1116 displayed
-numbers at v6, while number-inventory.md lists 1112 after its corrections
-(footnote 10: 8.3 / 8.1 / Nov 2026 / Dec 2026 are not on the page).
-Per-section the tallies differ — coupling 443 here vs 445 in the inventory,
-IPC 160 vs 155, footnotes 100 vs 99 — net +4. The 4-number gap is an open
-reconciliation item between the two tallies (likely n= weighting in the
-checks), not a page error: every FAIL-class check here is exact, and the
-run exits 0. Do not "fix" it by adjusting an n= weight to hit a total.
-The v6 one-picture section adds 119 to both tallies equally (997 → 1116
-here, 993 → 1112 in the inventory), so the +4 gap is unchanged.
-v7 checks 1146 displayed numbers (v6: 1116); the +30 is the new v7
-checks — the F1 v7 additions, the Venezuela deaths-point coupling checks,
-and the one-picture Venezuela checks. number-inventory.md still
-describes v6; the v7 tally is recorded here, not reconciled against the
-inventory.
+Tally note (2026-12-08): this verifier checks 1151 displayed numbers;
+number-inventory.md lists 1150. The 1-number difference is the verifier's
+DRC "Only 32 trials" overweight (n=4 for a 3-number string), left open
+deliberately — fixing it means changing this verifier's weight, which is
+the verifier author's call; the inventory counts the 3 displayed numbers.
+The old +4 gap (verifier 1116 vs inventory 1112 at v6: coupling 443 vs 445,
+IPC 160 vs 155, footnotes 100 vs 99) is reconciled, cause by cause, in
+number-inventory.md §10 items 4–7: the inventory overcounted coupling by 2
+(a 0.48 the intro does not display; a 10,000 the method note does not
+display), undercounted IPC by 4 ("1" in "1 in 13", "3" in "Phase 3+", two
+2026s in the method note) and footnotes by 1 ("v26.1"), and the verifier
+overweights the DRC check by 1. Do not "fix" the remaining 1 by adjusting
+an n= weight to hit a total.
+v7 adds +30 over v6 (coupling +10, footnotes +18, one-picture +2) and the
+footnote-11 mixed vintages add +5 (F11 9 → 14): 1116 → 1146 → 1151 here,
+1112 → 1142 → 1145 → 1150 in the inventory. The v7 tally is recorded here
+and reconciled against the inventory in number-inventory.md §10.
 
 Run:  python3 verify_page.py [html-path]     (default: index.html next to this script)
 Reads only; never writes.
@@ -74,7 +81,7 @@ FAILS = []
 WARNS = []
 UNANCHORED = []
 JUDGEMENTS = []
-NUMBERS = 0        # displayed numbers checked (verifier tally 1146 at v7; see docstring note)
+NUMBERS = 0        # displayed numbers checked (verifier tally 1151 at v7; see docstring note)
 UNANCH_NUM = 0     # of NUMBERS, unanchored
 JUDGE_NUM = 0      # of NUMBERS, judgements
 DATA_CHECKS = 0    # JSON-vs-SLURP checks (not displayed numbers)
@@ -1016,7 +1023,7 @@ for name in coupled + need_point + deaths_point:
     check(f"panel {name} scatter dots ({len(dots)} plotted)",
           ok, f"max pixel deviation {maxdev:.3f}")
 print(f"  scatter dots checked: {circles_total} (class, not counted in the "
-      f"1112 — inventory §9)")
+      f"1150 — inventory §9)")
 _ven_cond = per["Venezuela"]["need_given_deaths_quartile"]["Q1"]
 check("Venezuela conditional row: deaths = 2, need 7.9–18.2M in every quartile",
       f"deaths = 2 &middot; need {_ven_cond['p10']:.1f}&ndash;"
@@ -1121,6 +1128,43 @@ check("IPC intro: no IPC crisis moved in v7 (trials bit-identical v3→v4)",
       "none of the seven crises in this section moved in v7" in flat
       and "their trials are bit-identical between SLURP v3 and v4" in flat
       and "Syria stays 16.5M, Venezuela 7.9M" not in flat, n=2)
+# IPC provenance is vendored in-repo (ipc-provenance.md, transcribed from
+# need-sources-dig.md) — the 7 IPC points, midpoint flags and no-gap figures
+# must match ipc-gap-v5.json exactly. This retires the VINTAGE warning that
+# the provenance lived only in the working directory.
+_prov = (HERE / "ipc-provenance.md").read_text()
+_prov_rows = {}
+for _m in re.finditer(
+        r"^\| ([A-Za-z &]+) \| ([\d.]+) \| ([^|]+) \| ([^|]+) \|$",
+        _prov, re.MULTILINE):
+    _crisis, _val, _src, _mid = (g.strip() for g in _m.groups())
+    _prov_rows[_crisis] = (_val, _src, _mid)
+check("IPC provenance: all 7 points in ipc-provenance.md",
+      set(_prov_rows) == set(ipc["per_crisis"]),
+      f"provenance crises: {sorted(_prov_rows)}")
+for _c, (_val, _src, _mid) in sorted(_prov_rows.items()):
+    _r = ipc["per_crisis"][_c]
+    _mid_json = _r["midpoint"]
+    _mid_m = re.fullmatch(r"([\d.]+)[\u2013-]([\d.]+)", _mid)
+    _mid_ok = (_mid == "\u2014" and _mid_json is None) or (
+        _mid_json is not None and _mid_m is not None
+        and [float(x) for x in _mid_m.groups()]
+        == [float(x) for x in _mid_json])
+    check(f"IPC provenance {_c} point {_val}M, midpoint {_mid}",
+          float(_val) == _r["ipc_point"] and _mid_ok
+          and _src == _r["source"],
+          f"JSON: {_r['ipc_point']}M midpoint={_mid_json}")
+_no_gap_prov = {}
+for _m in re.finditer(r"^\| (Gaza & OPT|Venezuela) \| ([^|]+) \| ([^|]+) \|$",
+                      _prov, re.MULTILINE):
+    _no_gap_prov[_m.group(1).strip()] = _m.group(2).strip()
+check("IPC provenance no-gap: Gaza 1.4M, Venezuela none",
+      _no_gap_prov.get("Gaza & OPT")
+      == "1.4 \u2014 " + ipc["no_gap"]["Gaza & OPT"]["source"]
+      and _no_gap_prov.get("Venezuela")
+      == "none \u2014 " + ipc["no_gap"]["Venezuela"]["source"]
+      and ipc["no_gap"]["Gaza & OPT"]["ipc_point"] == 1.4
+      and ipc["no_gap"]["Venezuela"]["ipc_point"] is None)
 # gap table rows, gap-median descending, exact strings
 order_ipc = sorted(ipc["per_crisis"],
                    key=lambda c: -ipc["per_crisis"][c]["gap_p50"])
@@ -1814,13 +1858,21 @@ check("F10 INFORM 0–10, September 2026; Gaza roll-up 8.4",
       in ff10
       and "Gaza uses the Palestine country roll-up (8.4)" in ff10
       and csv_sev["Gaza & OPT"] == 8.4, n=4)
-# --- footnote 11: funding ---
-check("F11 'As of about 1 December 2026' claim present",
-      "As of about 1 December 2026" in ff11, n=2)
+# --- footnote 11: funding, mixed vintages ---
+# The page states the vintages honestly: the four ~1 Dec 2026 figures share
+# one clause ("are as of about 1 December 2026", n=2 for its two numerals);
+# the three older figures each carry their own spelled vintage, checked
+# per crisis below (n = numerals in the spelled vintage).
+check("F11 mixed vintages: four as of about 1 December 2026; old blanket "
+      "claim gone",
+      "are as of about 1 December 2026" in ff11
+      and "As of about 1 December 2026" not in ff11, n=2)
 _fund_labels = {"Venezuela": "Venezuela", "Gaza & OPT": "Palestine",
                 "Chad": "Chad", "Colombia": "Colombia", "Haiti": "Haiti",
                 "South Sudan": "South Sudan",
                 "Burkina Faso": "Burkina Faso"}
+_month_full = {"Aug": "August", "Sep": "September", "Jul": "July",
+               "Dec": "December"}
 for crisis, label in _fund_labels.items():
     rows = csv_funding(crisis)
     page_val = {"Venezuela": 60.8, "Gaza & OPT": 49.5, "Chad": 49.0,
@@ -1834,9 +1886,15 @@ for crisis, label in _fund_labels.items():
         asof = re.search(r"as of (.+)$", match[0]["year"])
         vintage = asof.group(1) if asof else match[0]["year"]
         if vintage != "~1 Dec 2026":
-            warn(f"F11 funding vintage: {label} {page_val}% is as of "
-                 f"{vintage}, not 'about 1 December 2026'",
-                 "data-vs-world staleness; page matches its CSV row")
+            # spell the CSV vintage in full, as the page states it:
+            # "Aug 2026" -> "August 2026", "4 Sep 2026" -> "4 September 2026"
+            spelled = " ".join(_month_full.get(tok, tok)
+                               for tok in vintage.split())
+            prefix = "figure is " if label == "Colombia" else "is "
+            check(f"F11 {label} vintage spelled: {spelled}",
+                  f"{label}&rsquo;s {prefix}{spelled}" in ff11,
+                  f"CSV vintage is '{vintage}'",
+                  n=len(re.findall(r"\d+", spelled)))
 # --- footnote 12: the coupling is drawn ---
 check("F12 fourteen shown; eight coupled; five horizontal lines; rho 0.5",
       "All fourteen crises are shown" in ff12
@@ -1906,13 +1964,13 @@ if spec["fits"].get("coefficients_file") != "constrained-coeffs-v5.json":
 if "methodology-v7.md" not in html:
     warn("page does not link methodology-v7.md",
          "the v7 Venezuela/Syria methodology doc is unlinked from the page")
-warn("VINTAGE IPC provenance below the JSON is outside the repo",
-     "the 7 IPC points and the no-gap figures trace only to "
-     "need-sources-dig.md (working directory); the page-vs-JSON checks "
-     "above are exact, but the JSON's own provenance is not in-repo")
+# Retired 2026-12-08: the VINTAGE warning that IPC provenance lived only in
+# need-sources-dig.md (working directory). The provenance is now vendored in
+# ipc-provenance.md and checked exactly against ipc-gap-v5.json above.
 print("\n== summary ==")
 print(f"displayed numbers checked: {NUMBERS} "
-      f"(inventory lists 1112 for v6; v7 tally 1146 — see docstring note; "
+      f"(inventory lists 1150; the 1-number difference is the DRC "
+      f"overweight, left open — see docstring note; "
       f"unanchored {UNANCH_NUM}, "
       f"judgements {JUDGE_NUM})")
 print(f"data-layer checks (JSON vs SLURP/source): {DATA_CHECKS}")

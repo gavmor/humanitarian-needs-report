@@ -135,18 +135,15 @@ def build_report(slurp, spec):
           "file regenerates byte-identical, and verify_page.py "
           "cross-checks it against the v4 trials — so this is a stale "
           "label, not stale data.")
-    print("  - Footnote-11 funding: the page says 'As of about 1 December "
-          "2026', but the matching data-v4.csv rows are older for 3 of 7:")
+    print("  - Footnote-11 funding: the page states the mixed vintages "
+          "(four as of about 1 December 2026; Colombia August 2026, "
+          "South Sudan 4 September 2026, Haiti 26 July 2026):")
     for crisis, value, asof in funding_vintages():
-        flag = "  <-- older than the footnote's claim" \
-            if asof != "~1 Dec 2026" else ""
-        print(f"      {crisis}: {value}% (as of {asof}){flag}")
-    print("  - README.md still describes v4 as current "
-          "(build_treemap_v4.py) and never mentions the v7 files.")
+        print(f"      {crisis}: {value}% (as of {asof})")
     print("  - The page links methodology-v7.md and methodology-v5.md; "
           "methodology-v4.md is cited only for the v4 Afghanistan change.")
-    print("  - IPC points' provenance is need-sources-dig.md, which lives "
-          "in the working directory, not this repo; the vendored "
+    print("  - IPC points' provenance is vendored in ipc-provenance.md "
+          "(transcribed from need-sources-dig.md); the vendored "
           "ipc-gap-source.json carries the points, not their sources.")
     print("  - IPC gap: DR Congo's 28.8M forecast through Dec 2026 was not "
           "used (ipc-gap-v5.json source string).")

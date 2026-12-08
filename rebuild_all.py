@@ -7,7 +7,9 @@ Single entry point for the humanitarian-needs-report build:
       ├─ compute_weighted_v4.py  ──▶ weighted-v4.json
       ├─ compute_coupling_v4.py  ──▶ coupling-v4.json
       ├─ make_ipc_gap_v5.py      ──▶ ipc-gap-v5.json   (reads ipc-gap-source.json)
-      └─ build_treemap_v5.py     ──▶ index.html
+      ├─ compute_one_picture_v6.py ──▶ one-picture-v6.json
+      │                              (reads ipc-gap-v5.json + weighted-v4.json)
+      └─ build_treemap_v6.py     ──▶ index.html
 
 Run:  python3 rebuild_all.py [--skip-page] [--report-only]
   --skip-page    regenerate the three JSON data files but not index.html
@@ -54,11 +56,12 @@ GENERATORS = [
                   "humanitarian-needs-v2.3.slurp.json", "weighted-v4.json"]),
     ("coupling", ["python3", "compute_coupling_v4.py"]),
     ("ipc-gap", ["python3", "make_ipc_gap_v5.py"]),
-    ("page", ["python3", "build_treemap_v5.py"]),
+    ("one-picture", ["python3", "compute_one_picture_v6.py"]),
+    ("page", ["python3", "build_treemap_v6.py"]),
 ]
 
 OUTPUTS = ["weighted-v4.json", "coupling-v4.json", "ipc-gap-v5.json",
-           "index.html"]
+           "one-picture-v6.json", "index.html"]
 
 
 def sha256(path):
@@ -172,7 +175,8 @@ def main(argv):
         if not path.exists():
             raise SystemExit(f"missing input: {path}")
     for script in ("compute_weighted_v4.py", "compute_coupling_v4.py",
-                   "make_ipc_gap_v5.py", "build_treemap_v5.py"):
+                   "make_ipc_gap_v5.py", "compute_one_picture_v6.py",
+                   "build_treemap_v6.py"):
         if not (HERE / script).exists():
             raise SystemExit(f"missing generator: {script}")
     if sha256(IPC_SOURCE) != IPC_SOURCE_SHA256:

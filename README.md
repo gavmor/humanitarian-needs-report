@@ -133,6 +133,13 @@ SLURP from `mc-spec-v6.json` and `constrained-coeffs-v6.json`. The HTML rebuild
 needs only Python 3 and the committed JSON — no sipkit checkout required.
 `python3 verify_page.py` then rechecks every displayed number on the page.
 
+The page is responsive: a viewport meta tag, tables and figures scroll
+horizontally inside their own containers instead of forcing the whole page
+sideways, and each figure keeps a legible minimum width below 640px
+(treemap 700px, one-picture scatter 1000px, gap chart 760px, coupling
+panels 440px). The layout change moves no displayed number — the verifier
+still checks all 1,177 — and the print rendering (WeasyPrint) is unchanged.
+
 ## Sources
 
 Need: UN OCHA Global Humanitarian Overview 2026 and country Humanitarian

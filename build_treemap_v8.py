@@ -676,14 +676,14 @@ def build_coupling_section():
                      f'{html.escape(name)} <span class="rg">({reason})</span></td>'
                      f'<td class="num">n/a</td></tr>')
     spearman_table = (
-        '<table><tr><th>Crisis</th>'
+        '<div class="table-scroll"><table><tr><th>Crisis</th>'
         '<th class="num">Sampled Spearman (deaths, need)</th></tr>'
         + "".join(srows) +
         f'<tr><td><b>Mean, 8 coupled crises</b></td>'
         f'<td class="num"><b>{COUPLING["spearman_mean"]:.4f}</b></td></tr>'
         f'<tr><td>Gaussian-copula expectation at rho&nbsp;=&nbsp;0.5</td>'
         f'<td class="num">{COUPLING["gaussian_expectation_rho_0.5"]:.4f}</td></tr>'
-        '</table>')
+        '</table></div>')
 
     def cond_cell(q):
         c = q
@@ -724,13 +724,13 @@ def build_coupling_section():
                       for q in ("Q1", "Q2", "Q3", "Q4"))
             + f'<td class="num">+{shift:.2f}M</td></tr>')
     cond_table = (
-        '<table><tr><th>Crisis</th>'
+        '<div class="table-scroll"><table><tr><th>Crisis</th>'
         '<th class="num">Bottom quarter of deaths</th>'
         '<th class="num">Second quarter</th>'
         '<th class="num">Third quarter</th>'
         '<th class="num">Top quarter of deaths</th>'
         '<th class="num">Top &minus; bottom (median)</th></tr>'
-        + "".join(crows) + '</table>')
+        + "".join(crows) + '</table></div>')
 
     shown_line = (
         f'Six crises are shown in degenerate form: {", ".join(need_point)} have a '
@@ -1001,7 +1001,9 @@ def build_one_picture_section():
     The section after this one breaks the same picture down crisis by
     crisis.</p>
     <figure>
+    <div class="fig-scroll">
 {svg_text}
+    </div>
     </figure>
     <div class="op-legend">
 <span class="op-dot"></span> one trial &mdash; each cloud is 500 of 10,000 trials, every 20th trial &nbsp;&middot;&nbsp;
@@ -1132,10 +1134,10 @@ def build_ipc_section():
             f'<td class="num">{_rng2(r["gap_p10"], r["gap_p50"], r["gap_p90"])}</td>'
             f'<td class="num">{100 * r["p_ipc_gt_pin"]:.2f}%</td></tr>')
     gap_table = (
-        '<table><tr><th>Crisis</th><th class="num">People in need (PiN)</th>'
+        '<div class="table-scroll"><table><tr><th>Crisis</th><th class="num">People in need (PiN)</th>'
         '<th class="num">IPC Phase 3+</th><th class="num">Gap, PiN &minus; IPC</th>'
         '<th class="num">P(IPC &gt; PiN)</th></tr>'
-        + "".join(trows) + '</table>')
+        + "".join(trows) + '</table></div>')
 
     drc = per["DR Congo"]
     yem = per["Yemen"]
@@ -1448,6 +1450,7 @@ def build():
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>People needing aid in 2026, weighted by 2025 conflict deaths — distributions, not points</title>
 <style>
   * {{ box-sizing: border-box; }}
@@ -1462,9 +1465,9 @@ def build():
   .chart-toolbar {{ display: flex; justify-content: flex-end; align-items: center;
                    gap: 10px; max-width: {W}px; margin: 8px auto 0; }}
   .chart-status {{ font-size: 12.5px; color: #78716c; }}
-  .btn {{ font-family: inherit; font-size: 13px; line-height: 1; color: #44403c;
+  .btn {{ font-family: inherit; font-size: 14px; line-height: 1; color: #44403c;
         background: #ffffff; border: 1px solid #d6d3d1; border-radius: 4px;
-        padding: 7px 11px; cursor: pointer; }}
+        padding: 12px 16px; min-height: 44px; cursor: pointer; }}
   .btn:hover {{ background: #f5f5f4; color: #1c1917; }}
   .btn:focus-visible {{ outline: 2px solid #6b1111; outline-offset: 2px; }}
   .btn[disabled] {{ opacity: 0.6; cursor: default; }}
@@ -1481,6 +1484,12 @@ def build():
     background: linear-gradient(to right, {sev_color(8.0)}, {sev_color(8.5)},
       {sev_color(9.0)}, {sev_color(9.5)}, {sev_color(10.0)}); }}
   table {{ width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }}
+  /* Wide tables scroll inside their own container instead of forcing the
+     whole page sideways (the coupling quartile table is 759px at minimum). */
+  .table-scroll {{ overflow-x: auto; -webkit-overflow-scrolling: touch;
+                   max-width: 100%; }}
+  .fig-scroll {{ overflow-x: auto; -webkit-overflow-scrolling: touch;
+                 max-width: 100%; }}
   th {{ text-align: left; font-size: 11.5px; text-transform: uppercase;
        letter-spacing: 0.03em; color: #78716c; border-bottom: 1px solid #e7e5e4;
        padding: 4px 4px; }}
@@ -1507,7 +1516,8 @@ def build():
   .coupling p b {{ color: #1c1917; }}
   .coupling p.method-note {{ font-size: 12.5px; color: #78716c; }}
   /* ipc-gap (v5) */
-  .ipc-gap .gap-chart {{ margin: 6px 0 4px; }}
+  .ipc-gap .gap-chart {{ margin: 6px 0 4px; overflow-x: auto;
+                        -webkit-overflow-scrolling: touch; max-width: 100%; }}
   .ipc-gap .gap-chart svg {{ display: block; width: 100%; height: auto; }}
   /* end ipc-gap (v5) */
   /* one-picture (v6) */
@@ -1539,10 +1549,27 @@ def build():
   @media print {{
     .map svg {{ width: 100%; height: auto; }}
     .chart-toolbar {{ display: none !important; }}
+    .table-scroll, .fig-scroll, .ipc-gap .gap-chart, .scatter-grid {{
+      overflow: visible; }}
   }}
   @media screen and (max-width: 900px) {{
     .map svg {{ width: 100%; height: auto; }}
     .scatter-grid {{ grid-template-columns: 1fr; }}
+  }}
+  @media screen and (max-width: 640px) {{
+    .page {{ padding: 20px 16px 32px; }}
+    h1 {{ font-size: 24px; }}
+    /* Figures keep a legible minimum width and scroll inside their own
+       container instead of shrinking to unreadability: treemap min text
+       11.5px renders at 9.1px, one-picture axis ticks 12px at 9.0px, gap
+       chart 10.5px at 9.1px, coupling panels at their 440px intrinsic
+       width (min text 10px at 9.5px). The page itself never scrolls
+       sideways; each figure scrolls within its own box. */
+    .map .fig-scroll svg {{ min-width: 700px; }}
+    .one-picture .fig-scroll svg {{ min-width: 1000px; }}
+    .ipc-gap .gap-chart svg {{ min-width: 760px; }}
+    .scatter-grid {{ grid-template-columns: minmax(440px, 1fr);
+                    overflow-x: auto; -webkit-overflow-scrolling: touch; }}
   }}
 </style>
 </head>
@@ -1560,7 +1587,7 @@ def build():
 
   <figure class="map chart" data-chart-slug="{CHART_SLUG}"
           data-chart-title="{html.escape(CHART_TITLE)}">
-    {''.join(svg)}
+    <div class="fig-scroll">{''.join(svg)}</div>
     <div class="chart-toolbar">
       <span class="chart-status" role="status" aria-live="polite"></span>
       <button type="button" class="btn dl-png" hidden
@@ -1580,11 +1607,11 @@ def build():
     Ukraine&rsquo;s median multiplier is 2.19.</p>
     <div class="ramp"><span>8.0</span><span class="bar"></span><span>10.0</span>
     <span>&larr; INFORM Severity (all fourteen crises score 8.4&ndash;9.5, i.e. Very High)</span></div>
-    <table>
+    <div class="table-scroll"><table>
       <tr><th>Crisis</th><th class="num">In need</th><th class="num">Deaths 2025</th>
       <th class="num">&times;</th><th class="num">Weighted</th><th class="num">Sev.</th></tr>
       {''.join(trows)}
-    </table>
+    </table></div>
   </aside>
 
   {one_picture_section}

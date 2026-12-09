@@ -64,7 +64,7 @@ IPC_SOURCE_SHA256 = (
 # vendoring time, 2026-12-08). Same rule as the IPC file: a change is a
 # data decision, not a rebuild artifact — fail loudly.
 ACLED_SOURCE_SHA256 = (
-    "b3331be129d6ff8705a60d29a9db862b6ade7a611531dfec9ba16d7681472289")
+    "47fbf240669019c9bee7331b3c627ae8ab8a01a26e2cbd496402f122c1ec7d14")
 
 GENERATORS = [
     ("weighted", ["python3", "compute_weighted_v6.py",

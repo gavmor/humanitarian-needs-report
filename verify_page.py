@@ -122,7 +122,7 @@ IPC_SOURCE_SHA256 = (
 # sha256 of the vendored ACLED figures (transcribed from the 2026-12-08
 # digs at vendoring time, 2026-12-08) — recorded in rebuild_all.py too.
 ACLED_SOURCE_SHA256 = (
-    "b3331be129d6ff8705a60d29a9db862b6ade7a611531dfec9ba16d7681472289")
+    "47fbf240669019c9bee7331b3c627ae8ab8a01a26e2cbd496402f122c1ec7d14")
 
 
 def _n_text(s):

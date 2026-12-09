@@ -41,12 +41,12 @@ The v3/v4/v5/v7/v8 background is in `methodology-v3.md` /
 The two measure different things and must never be averaged or merged.
 The divergence itself is the story the new material tells: Syria's ACLED
 figure (≥7,692) is more than double UCDP's best (3,449); Myanmar's
-(over 13,700) sits at UCDP's P95, far above UCDP's P50 (2,317); Sudan's
-(over 17,000) sits at UCDP's P05, ~4× below UCDP's P50 (75,174);
+(over 13,700) sits at UCDP's P95, far above the fitted P50 (2,327); Sudan's
+(over 17,000) sits at UCDP's P05, ~4× below the fitted P50 (71,334);
 Ukraine's (~78,000) sits just below UCDP's P05 (78,350); DR Congo's
 (6,969) sits below UCDP's low (8,305); South Sudan's Q2 alone (927)
-already exceeds UCDP's P90 (823); Gaza's (~18,350) sits between UCDP's
-P90 (15,244) and P95 (20,990).
+already exceeds UCDP's P90 (823); Gaza's (~18,350) sits between the fitted
+P90 (17,440) and P95 (20,990).
 
 ## UCDP-centred, not UCDP-pure
 

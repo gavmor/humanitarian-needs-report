@@ -30,7 +30,7 @@ combination must carry.
   0.3%, DR Congo / Chad / Venezuela 0.0%.
 - **SLURP `humanitarian-needs-v2.6.slurp.json`** (name
   `humanitarian-needs-v2`, version 6, 56 stored SIPs, 10,000 trials,
-  one shared coherence id `137eede44a5ce26368b2b1e95a5649e72ac41a4b`
+  one shared coherence id `f647a773c3106ebc7fbd15a12b10012b3c1fb83c0cbd913b3a5bafe4b681d2a3`
   `f016f11a9af2bd563763584b`, content hash
   `b14c81cfc8df514e1852c2e2a47aeb395deae2cde9afb47967ecb0184d6a3ec0`).
   Provenance cites both sources, the span method, and the corrected

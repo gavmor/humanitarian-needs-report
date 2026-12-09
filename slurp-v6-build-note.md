@@ -30,9 +30,19 @@ combination must carry.
   0.3%, DR Congo / Chad / Venezuela 0.0%.
 - **SLURP `humanitarian-needs-v2.6.slurp.json`** (name
   `humanitarian-needs-v2`, version 6, 56 stored SIPs, 10,000 trials,
-  one shared coherence id `f647a773c3106ebc7fbd15a12b10012b3c1fb83c0cbd913b3a5bafe4b681d2a3`
-  `f016f11a9af2bd563763584b`, content hash
-  `b14c81cfc8df514e1852c2e2a47aeb395deae2cde9afb47967ecb0184d6a3ec0`).
+  one shared coherence id `f647a773c3106ebc7fbd15a12b10012b3c1fb83c0cbd913b3a5bafe4b681d2a3`,
+  content hash
+  `033cc305d7b72cbc9f0c3ba8f76cb535814067264c15a5d58d2de8eb971badc9`).
+  Correction (2026-12-09): the note previously recorded content hash
+  `b14c81cfc8df514e1852c2e2a47aeb395deae2cde9afb47967ecb0184d6a3ec0`,
+  which matches no committed SLURP — it came from an uncommitted
+  intermediate run. The builder mints a fresh random coherence id on
+  every run and the manifest hash commits to it, so a hash from any
+  other run cannot match the committed file. Recomputed from the
+  committed file with the sipkit manifest rule (`content_hash.rs`,
+  `Slurp::content_hash`); the recomputation reproduces both of sipkit's
+  fixture-pinned hashes exactly. The stray `f016f11a…` fragment on this
+  line matched nothing in the file and is removed.
   Provenance cites both sources, the span method, and the corrected
   framing, including Myanmar's bound understatement and Venezuela's
   interpolation/extrapolation. Built with `rerun-slurp-v6` (same sampling

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Whole-page verifier for the humanitarian-needs-report (page v8).
+"""Whole-page verifier for the humanitarian-needs-report (page v9).
 
 Recomputes every displayed number from the inputs and fails (non-zero exit,
 listing each mismatch) on any page-vs-data disagreement.
@@ -13,6 +13,12 @@ Two layers:
           ipc-gap-v6.json (nearest-rank), one-picture-v8.json
           (stride-20 subsample + subsample medians). A DATA failure
           means the page's data files disagree with the simulation.
+          The vendored acled-deaths-source.json is a hand-entered
+          upstream (transcribed from the 2026-12-08 ACLED digs), not a
+          recomputation: the DATA layer pins its sha256 and cross-checks
+          its figures and classes against acled-provenance.md and the
+          design table in two-deaths-dimensions-design.md §3; the PAGE
+          layer recomputes every displayed ACLED number from it.
   PAGE  — the exact displayed strings in index.html, checked against the
           JSONs / mc-spec-v6.json / data-v5.csv / the builders' literals /
           the methodology docs. Formatting follows number-inventory.md §0:
@@ -32,20 +38,23 @@ Result classes:
   JUDGEMENT   a stated judgement, computed nowhere ("sampling noise is about
               ±0.01"). Recorded, not a computed value.
   WARN / VINTAGE  data-vs-world staleness. Never fails the build. One
-              warning fires at v8: mc-spec-v6.json's fits.coefficients_file
+              warning fires at v9: mc-spec-v6.json's fits.coefficients_file
               still points at constrained-coeffs-v5.json while SLURP v5 was
               built from constrained-coeffs-v6.json — a stale pointer in a
               Phase 1 input the v8 build did not edit (methodology-v8.md).
               The v7 warnings are gone: the three footnote-11 funding-vintage
               warns (the page states the mixed vintages, checked per crisis
-              against data-v5.csv), the README warning (README describes v8),
+              against data-v5.csv), the README warning (README describes v9),
               and the IPC-provenance VINTAGE warning (provenance vendored in
               ipc-provenance.md, checked exactly against ipc-gap-v6.json).
               The v6 Syria/Venezuela VINTAGE warns are gone: both figures
-              moved in v7 (methodology-v7.md).
+              moved in v7 (methodology-v7.md). The ACLED provenance is
+              vendored in acled-provenance.md and checked exactly against
+              acled-deaths-source.json below, so no ACLED VINTAGE warning
+              is needed either.
 
-Tally note (2026-12-08): this verifier checks 1177 displayed numbers;
-number-inventory.md lists 1175. The 2-number difference is the verifier's
+Tally note (2026-12-08): this verifier checks 1515 displayed numbers;
+number-inventory.md lists 1513. The 2-number difference is the verifier's
 DRC "Only 32 trials" overweight (n=4 for a 3-number string, +1) and its
 Venezuela net overweight (+1: the conditional-table overweight of 2, partly
 offset by the scatter-Venezuela sentence underweight of 1), both left open
@@ -53,7 +62,7 @@ deliberately — fixing either means changing this verifier's weight, which is
 the verifier author's call; the inventory counts the displayed numbers.
 The old +4 gap (verifier 1116 vs inventory 1112 at v6: coupling 443 vs 445,
 IPC 160 vs 155, footnotes 100 vs 99) is reconciled, cause by cause, in
-number-inventory.md §10 items 4–7: the inventory overcounted coupling by 2
+number-inventory.md §11 items 4–7: the inventory overcounted coupling by 2
 (a 0.48 the intro does not display; a 10,000 the method note does not
 display), undercounted IPC by 4 ("1" in "1 in 13", "3" in "Phase 3+", two
 2026s in the method note) and footnotes by 1 ("v26.1"), and the verifier
@@ -62,10 +71,21 @@ an n= weight to hit a total.
 v7 adds +30 over v6 (coupling +10, footnotes +18, one-picture +2) and the
 footnote-11 mixed vintages add +5 (F11 9 → 14): 1116 → 1146 → 1151 here,
 1112 → 1142 → 1145 → 1150 in the inventory. The v7 tally is recorded here
-and reconciled against the inventory in number-inventory.md §10.
+and reconciled against the inventory in number-inventory.md §11.
 v8 adds +26 over v7 (footnotes +24, coupling +4, tiles -2, IPC 0):
 1151 → 1177 here;
-the inventory reconciliation is in number-inventory.md §10 item 8.
+the inventory reconciliation is in number-inventory.md §11 item 8.
+v9 adds +338 over v8 (comparison 267, legend 24, one-picture 21,
+footnotes 19, sources 5, coupling 2): 1177 → 1515 here;
+the inventory reconciliation is in number-inventory.md §11 item 10.
+Counting rule for the v9 material (item 10): digit-runs count and
+spelled-out counts count ("two", "fourteen", "single"); label digits
+do not — H1/Q1/Q2/Q4, P10/P50/P90/P05/P95, version tokens (v6/v7/v8/v9,
+filenames) — and neither do the fixed terms "one-picture" (section
+name) and "one-sided" (violence type). Geometry counts alongside its
+text twin, as before: a comparison-chart bar is 3 (P10/P50/P90), a
+marker or diamond is 1 (the ACLED deaths value; its height duplicates
+the median-need value already counted at the median circle).
 
 Run:  python3 verify_page.py [html-path]     (default: index.html next to this script)
 Reads only; never writes.
@@ -91,13 +111,38 @@ FAILS = []
 WARNS = []
 UNANCHORED = []
 JUDGEMENTS = []
-NUMBERS = 0        # displayed numbers checked (verifier tally 1177 at v8; see docstring note)
+NUMBERS = 0        # displayed numbers checked (verifier tally 1515 at v9; see docstring note)
 UNANCH_NUM = 0     # of NUMBERS, unanchored
 JUDGE_NUM = 0      # of NUMBERS, judgements
 DATA_CHECKS = 0    # JSON-vs-SLURP checks (not displayed numbers)
 
 IPC_SOURCE_SHA256 = (
     "36046866b682448141c669aa818df46e5b34a60b60e2fd1f90cfe21763673b0e")
+
+# sha256 of the vendored ACLED figures (transcribed from the 2026-12-08
+# digs at vendoring time, 2026-12-08) — recorded in rebuild_all.py too.
+ACLED_SOURCE_SHA256 = (
+    "b3331be129d6ff8705a60d29a9db862b6ade7a611531dfec9ba16d7681472289")
+
+
+def _n_text(s):
+    """Displayed numbers in visible text s, per inventory §11 item 10:
+    digit-runs count; spelled-out counts count; label digits do not
+    (H1/Q1/Q2/Q4, P10/P50/P90/P05/P95, version tokens and filenames);
+    'one-picture' (section name) and 'one-sided' (fixed term) do not.
+    Numeric HTML entities (e.g. &#x27;) are unescaped first: without
+    that, the '27' inside '&#x27;' would be counted as a displayed
+    number (it inflated the v9 class-key total 21 -> 26 before the fix)."""
+    t = _html.unescape(s)
+    t = re.sub(r"one-picture", " ", t)
+    t = re.sub(r"one-sided", " ", t)
+    t = re.sub(r"\b[HQ][124]\b", " ", t)
+    t = re.sub(r"\bP\d\d\b", " ", t)
+    t = re.sub(r"\bv\d+\b", " ", t)
+    t = re.sub(r"[\w.-]*-v\d+(?:\.\w+)?", " ", t)
+    return len(re.findall(r"\d[\d,]*\.?\d*", t)) + len(re.findall(
+        r"\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|"
+        r"twelve|fourteen|single)\b", t, re.I))
 
 CRISES_DISPLAY = ["Sudan", "Ukraine", "Yemen", "Afghanistan", "DR Congo",
                   "Syria", "Myanmar", "South Sudan", "Venezuela", "Colombia",
@@ -219,14 +264,22 @@ ipc_src = load_json("ipc-gap-source.json")
 check("vendored ipc-gap-source.json sha256 matches the recorded hash",
       hashlib.sha256((HERE / "ipc-gap-source.json").read_bytes()).hexdigest()
       == IPC_SOURCE_SHA256)
+acled_src = load_json("acled-deaths-source.json")
+check("vendored acled-deaths-source.json sha256 matches the recorded hash",
+      hashlib.sha256(
+          (HERE / "acled-deaths-source.json").read_bytes()).hexdigest()
+      == ACLED_SOURCE_SHA256)
+check("ACLED denominator is 78,350 (the v1 normaliser)",
+      acled_src["denominator"] == 78350
+      and spec["max_deaths"] == 78350)
 with open(HERE / "data-v5.csv", newline="") as f:
     csv_rows = list(csv.DictReader(f))
 print(f"  data-v5.csv: {len(csv_rows)} rows")
 
 # Builder literals, read from source (AST — no import side effects).
-_b7 = ast.parse((HERE / "build_treemap_v8.py").read_text())
-META, BUILT_DATE, OP_COLORS = None, None, None
-for node in _b7.body:
+_b9 = ast.parse((HERE / "build_treemap_v9.py").read_text())
+META, BUILT_DATE, OP_COLORS, _SHORT_SOURCE = None, None, None, None
+for node in _b9.body:
     if isinstance(node, ast.Assign) and len(node.targets) == 1 \
             and isinstance(node.targets[0], ast.Name):
         if node.targets[0].id == "META":
@@ -235,9 +288,12 @@ for node in _b7.body:
             BUILT_DATE = ast.literal_eval(node.value)
         elif node.targets[0].id == "OP_COLORS":
             OP_COLORS = ast.literal_eval(node.value)
-assert META and BUILT_DATE and OP_COLORS, \
-    "META / BUILT_DATE / OP_COLORS not found in build_treemap_v8.py"
-_b7_src = (HERE / "build_treemap_v8.py").read_text()
+        elif node.targets[0].id == "_SHORT_SOURCE":
+            _SHORT_SOURCE = ast.literal_eval(node.value)
+assert META and BUILT_DATE and OP_COLORS and _SHORT_SOURCE, \
+    "META / BUILT_DATE / OP_COLORS / _SHORT_SOURCE not found in " \
+    "build_treemap_v9.py"
+_b9_src = (HERE / "build_treemap_v9.py").read_text()
 _b2_src = (HERE / "build_treemap_v2.py").read_text()
 _m2 = (HERE / "methodology-v2.md").read_text()
 _m3 = (HERE / "methodology-v3.md").read_text()
@@ -247,6 +303,9 @@ _m7 = (HERE / "methodology-v7.md").read_text()
 _m7f = re.sub(r"\s+", " ", _m7)  # flattened: prose phrases can span lines
 _m8 = (HERE / "methodology-v8.md").read_text()
 _m8f = re.sub(r"\s+", " ", _m8)  # flattened: prose phrases can span lines
+_m9 = (HERE / "methodology-v9.md").read_text()
+_m9f = re.sub(r"\s+", " ", _m9)  # flattened: prose phrases can span lines
+_prov_acled = (HERE / "acled-provenance.md").read_text()
 _readme = (HERE / "README.md").read_text()
 # IPC_META / NO_GAP literals from make_ipc_gap_v6.py.
 _mg = ast.parse((HERE / "make_ipc_gap_v6.py").read_text())
@@ -264,18 +323,22 @@ html = HTML_PATH.read_text()
 flat = re.sub(r"\s+", " ", html)
 fig = html[html.index('<figure class="map chart"'):html.index("</figure>") + 9]
 legend = html[html.index('<aside class="legend">'):html.index("</aside>") + 8]
+legendf = re.sub(r"\s+", " ", legend)
 op_start = html.index('<section class="one-picture">')
 cpl_start = html.index('<section class="coupling">')
+comp_start = html.index('<section class="coupling acled-comp">')
 ipc_start = html.index('<section class="coupling ipc-gap">')
 op_sec = html[op_start:cpl_start]
 opf = re.sub(r"\s+", " ", op_sec)
-cpl = html[cpl_start:ipc_start]
+cpl = html[cpl_start:comp_start]
+comp_sec = html[comp_start:ipc_start]
+compf = re.sub(r"\s+", " ", comp_sec)
 ipc_sec = html[ipc_start:html.index("</section>", ipc_start) + 10]
 ipcf = re.sub(r"\s+", " ", ipc_sec)
 notes = html[html.index('<div class="notes">'):]
 notes_ol = notes[notes.index("<ol>"):notes.index("</ol>") + 5]
 lis = notes_ol.split("<li>")[1:]
-assert len(lis) == 12, f"expected 12 footnotes, found {len(lis)}"
+assert len(lis) == 16, f"expected 16 footnotes, found {len(lis)}"
 sources_p = re.search(r'<p class="sources">.*?</p>', html, re.DOTALL).group(0)
 sources_f = re.sub(r"\s+", " ", sources_p)
 script = html[html.index("<script>"):html.index("</script>") + 9]
@@ -588,6 +651,113 @@ for c in CRISES_DISPLAY:
                    abs(pct) <= 5, f"subsample {got:.2f} vs published {want:.2f} ({pct:+.2f}%)")
 print(f"  one-picture data checks done ({DATA_CHECKS} total data checks)")
 
+section("DATA acled-deaths-source.json vs acled-provenance.md + design §3")
+# The vendored ACLED figures are a hand-entered upstream, not a
+# recomputation: pin the file (sha256 above), cross-check every plotted
+# figure and class against the provenance table, and recompute every
+# multiplier / ACLED-weighted median from weighted-v6.json — the design
+# §3 table (secondary figures) and the plotted-figure recomputations
+# (Myanmar/Sudan) are the independent anchors.
+_prov_rows = {}
+for _m in re.finditer(r"^\| ([A-Za-z &]+) \| ([^|]+) \| ([A-Z]) —",
+                      _prov_acled, re.MULTILINE):
+    _prov_rows[_m.group(1).strip()] = (_m.group(2).strip(), _m.group(3))
+data_check("ACLED provenance table has all 14 crises",
+           set(_prov_rows) == set(CRISES_DISPLAY),
+           f"provenance crises: {sorted(_prov_rows)}")
+_SUPER = {"A": "\u1d2c", "B": "\u1d2e", "C": "\u1d9c", "D": "\u1d30",
+          "E": "\u1d31", "F": "\u1da0", "G": "\u1d33"}
+# Marker form per coverage class (design §4): solid diamond = class B
+# (full-year, three event types); open diamond with a rightward arrow =
+# a lower bound (class C "over"/"≥" figures and class E H1-only figures);
+# triangle = class D (shifted 12-month window). No marker = class F/G.
+# All three plotted class-C figures happen to be lower bounds, so no
+# solid diamond is drawn for a class-C crisis in v9.
+_ACLED_MARKER = {"Burkina Faso": "solid-diamond", "Chad": "solid-diamond",
+                 "DR Congo": "solid-diamond",
+                 "Afghanistan": "lower-bound", "Venezuela": "lower-bound",
+                 "Yemen": "lower-bound", "Myanmar": "lower-bound",
+                 "Sudan": "lower-bound", "Syria": "lower-bound",
+                 "Gaza & OPT": "triangle", "Ukraine": "triangle"}
+ACLED = {}
+for _name, _row in acled_src["per_crisis"].items():
+    _v = _row["plotted_value"]
+    _prov_val, _prov_cls = _prov_rows[_name]
+    data_check(f"ACLED {_name} class {_row['class']} == provenance table",
+               _prov_cls == _row["class"])
+    if _v is None:
+        data_check(f"ACLED {_name} no plotted figure (class "
+                   f"{_row['class']})",
+                   _prov_val in ("—", "927, table-only")
+                   and _row.get("table_only_value") in (None, 927))
+        ACLED[_name] = {"value": None, "multiplier": None,
+                        "weighted_median": None,
+                        "table_only": _row.get("table_only_value"),
+                        "class": _row["class"],
+                        "window": _row["window"],
+                        "secondary": _row["secondary"]}
+        continue
+    data_check(f"ACLED {_name} plotted {_row['plotted_display']} in "
+               f"provenance table",
+               _row["plotted_display"] in _prov_val
+               or _row["plotted_display"] == _prov_val.split(" (")[0])
+    _mult = 1 + _v / acled_src["denominator"]
+    _wtd = by_name[_name]["need"]["p50"] * _mult
+    _qual = "≥" if _row["lower_bound"] else (
+        "~" if _row["approximate"] else "")
+    ACLED[_name] = {"value": _v, "multiplier": _mult,
+                    "weighted_median": _wtd, "qualifier": _qual,
+                    "display": _row["plotted_display"],
+                    "class": _row["class"],
+                    "window": _row["window"],
+                    "secondary": _row["secondary"],
+                    "table_only": _row.get("table_only_value")}
+data_check("ACLED South Sudan has no multiplier (table-only Q2 927)",
+           ACLED["South Sudan"]["multiplier"] is None
+           and ACLED["South Sudan"]["table_only"] == 927)
+data_check("ACLED class key: A–G rows exist in the provenance class table",
+           all(re.search(rf"^\| {k} \|", _prov_acled, re.MULTILINE)
+               for k in "ABCDEFG")
+           and set(acled_src["classes"]) == set("ABCDEFG"))
+# Design §3 table (secondary figures where two exist) + the plotted
+# recomputations for Myanmar/Sudan (design §3 uses the secondaries
+# ~15,100 / ~19,000; the page plots the ACLED-primary figures).
+_DESIGN_V3 = {"Afghanistan": (475, 1.0061, 22.13),
+              "Burkina Faso": (5209, 1.0665, 4.70),
+              "Chad": (247, 1.0032, 4.06),
+              "DR Congo": (6969, 1.0889, 16.57),
+              "Gaza & OPT": (18350, 1.2342, 4.44),
+              "Myanmar": (15100, 1.1927, 19.89),
+              "Sudan": (19000, 1.2425, 41.51),
+              "Syria": (7692, 1.0982, 17.13),
+              "Ukraine": (78000, 1.9955, 21.55),
+              "Venezuela": (239, 1.0031, 12.37),
+              "Yemen": (1896, 1.0242, 23.58)}
+for _n, (_v, _m, _w) in _DESIGN_V3.items():
+    data_check(f"design §3 {_n}: 1+{_v}/78350 == {_m}, weighted == {_w}M",
+               abs(1 + _v / 78350 - _m) < 0.00005
+               and abs(by_name[_n]["need"]["p50"] * (1 + _v / 78350)
+                       - _w) < 0.005)
+data_check("plotted Myanmar over 13,700 -> multiplier >=1.1749, "
+           "weighted >=19.60M",
+           abs(ACLED["Myanmar"]["multiplier"] - 1.1749) < 0.00005
+           and abs(ACLED["Myanmar"]["weighted_median"] - 19.60) < 0.005)
+data_check("plotted Sudan over 17,000 -> multiplier >=1.2170, "
+           "weighted >=40.66M",
+           abs(ACLED["Sudan"]["multiplier"] - 1.2170) < 0.00005
+           and abs(ACLED["Sudan"]["weighted_median"] - 40.66) < 0.005)
+for _n in _DESIGN_V3:
+    if _n in ("Myanmar", "Sudan"):
+        continue
+    data_check(f"plotted {_n} == design §3 figure "
+               f"(multiplier {ACLED[_n]['multiplier']:.4f})",
+               abs(ACLED[_n]["multiplier"] - _DESIGN_V3[_n][1]) < 0.00005
+               and abs(ACLED[_n]["weighted_median"]
+                       - _DESIGN_V3[_n][2]) < 0.005)
+print(f"  ACLED data checks done ({DATA_CHECKS} total data checks)")
+
+# =====================================================================
+# PAGE CHECKS
 # =====================================================================
 # PAGE LAYER — index.html vs the data
 # =====================================================================
@@ -603,15 +773,16 @@ need_2025_rows = [(r["crisis"], r["value"]) for r in csv_rows
 death_years = {r["year"] for r in csv_rows if "deaths" in r["figure"]
                and "homicides" not in r["figure"]}
 check("title years 2026 / 2025 (not displayed on the page)",
-      "<title>People needing aid in 2026, weighted by 2025 conflict deaths"
-      in html and need_years == {"2026", "2025"}
+      "<title>People needing aid in 2026, weighted by 2025 "
+      "organised-violence deaths (UCDP)" in html
+      and need_years == {"2026", "2025"}
       and need_2025_rows == [("Sudan", "30.4"), ("Myanmar", "21.9")]
       and death_years == {"2025"},
       f"need years {need_years}, 2025 rows {need_2025_rows}, "
       f"deaths years {death_years}", n=0)
 check("H1 years 2026 / 2025",
       "<h1>People needing humanitarian aid in 2026, weighted by 2025 "
-      "conflict deaths</h1>" in html, n=2)
+      "organised-violence deaths (UCDP)</h1>" in html, n=2)
 check("lede 'Fourteen crises' (word = count)",
       "Fourteen crises" in html and len(weighted["crises"]) == 14, n=1)
 nt, wt = weighted["totals"]["need"], weighted["totals"]["weighted"]
@@ -702,9 +873,10 @@ for name in order:
     cands.append((joined, 12.5, False) if len(joined) * 12.5 * 0.52 <= maxw
                  else (need_line, 12.5, False))
     det_full = (f'\u00d7{c["multiplier"]["p50"]:.2f} \u00b7 '
-                f'{fmt_int(c["deaths"]["p50"])} deaths in 2025')
+                f'{fmt_int(c["deaths"]["p50"])} organised-violence '
+                f'deaths in 2025')
     det_mid = (f'\u00d7{c["multiplier"]["p50"]:.2f} \u00b7 '
-               f'{fmt_int(c["deaths"]["p50"])} deaths')
+               f'{fmt_int(c["deaths"]["p50"])} organised-violence deaths')
     det_short = f'\u00d7{c["multiplier"]["p50"]:.2f}'
     chosen = None
     for det in (det_full, det_mid, det_short):
@@ -855,12 +1027,25 @@ check("legend formula denominator 78,350 (both occurrences)",
       and "Ukraine&rsquo;s 2025 toll" in legend, n=3)
 check("legend v1 scale 1.00–2.00 (historical, hand-carried literal)",
       "no longer a 1.00&ndash;2.00 scale" in legend
-      and "1.00&ndash;2.00" in _b7_src,
+      and "1.00&ndash;2.00" in _b9_src,
       "v1 scale bounds; no data file states them",
       n=2, unanchored=2)
 check("legend Ukraine multiplier 2.19",
       "Ukraine&rsquo;s median multiplier is 2.19" in legend
       and by_name["Ukraine"]["multiplier"]["p50"] == 2.19, n=1)
+check("legend v9 intro: ACLED deaths column is a single published figure, "
+      "ACLED-weighted a median only",
+      "except the ACLED deaths column, which is a single published figure "
+      "per crisis with its coverage class as a superscript" in legendf
+      and "the ACLED-weighted column, which is a median only: a point has "
+      "no P10/P90, so none is shown" in legendf, n=1)
+check("legend v9 formula: ACLED-weighted uses the same denominator and "
+      "formula, rescales need without changing its shape",
+      "The ACLED-weighted column uses the same denominator and the same "
+      "formula, with the ACLED point in place of the UCDP distribution"
+      in legendf
+      and "so it rescales the need figure without changing its shape"
+      in legendf)
 check("legend ramp 8.0 / 10.0 (scale bounds)",
       "<span>8.0</span>" in legend and "<span>10.0</span>" in legend, n=2)
 sev_vals = [META[c][0] for c in CRISES_DISPLAY]
@@ -874,11 +1059,44 @@ csv_sev = {r["crisis"]: float(r["value"]) for r in csv_rows
 for c in csv_sev:
     check(f"severity {c} {csv_sev[c]:.1f} in data-v5.csv == META",
           META[c][0] == csv_sev[c])
-# legend table rows, in display order, exact strings
+# legend table rows, in display order, exact strings.
+# v9: two added columns — "ACLED deaths 2025" (value + class superscript;
+# 1 number where a figure is shown) and "ACLED-weighted" (median only;
+# 1 number where shown). The "(H1)"/"(Q2)" label digits are not counted
+# (inventory §11 item 10).
+def _acled_cell(name):
+    a = ACLED[name]
+    if a["value"] is None:
+        if a["table_only"] is not None:
+            return f'{a["table_only"]}<sup>F</sup> (Q2)'
+        return "—"
+    disp = _html.escape(a["display"])
+    if name in ("Afghanistan", "Venezuela", "Yemen"):
+        disp += " (H1)"
+    return f'{disp}<sup>{a["class"]}</sup>'
+
+
+def _acled_wtd_cell(name):
+    a = ACLED[name]
+    if a["weighted_median"] is None:
+        return "—"
+    return f'{a["qualifier"]}{a["weighted_median"]:.2f}M'
+
+
+check("legend table headers: Deaths 2025 (UCDP), UCDP ×, UCDP-weighted, "
+      "ACLED deaths 2025, ACLED-weighted",
+      '<th class="num">Deaths 2025 (UCDP)</th>' in legend
+      and '<th class="num">UCDP &times;</th>' in legend
+      and '<th class="num">UCDP-weighted</th>' in legend
+      and '<th class="num">ACLED deaths 2025</th>' in legend
+      and '<th class="num">ACLED-weighted</th>' in legend)
 positions = []
 for name in order:
     sev, drv = META[name]
     c = by_name[name]
+    a = ACLED[name]
+    n_acled = (1 if a["value"] is not None or a["table_only"] is not None
+               else 0) + (1 if a["weighted_median"] is not None else 0)
     row = (
         f'<tr><td><span class="sw" style="background:{sev_color(sev)}"></span>'
         f'{_html.escape(name)}</td>'
@@ -886,14 +1104,17 @@ for name in order:
         f'<td class="num">{rng_int(c["deaths"])}</td>'
         f'<td class="num">{rng(c["multiplier"], "")}</td>'
         f'<td class="num">{rng(c["weighted"], "M")}</td>'
+        f'<td class="num">{_acled_cell(name)}</td>'
+        f'<td class="num">{_acled_wtd_cell(name)}</td>'
         f'<td class="num">{sev:.1f}</td></tr>')
     un = 1 if name not in csv_sev else 0
     check(f"legend table row {name}",
           row in legend, "13 numbers (need 3, deaths 3, × 3, weighted 3, "
-          f"sev 1{'; sev unanchored' if un else ''})",
-          n=13, unanchored=un)
+          f"sev 1{'; sev unanchored' if un else ''}) + {n_acled} ACLED "
+          f"(deaths + weighted)",
+          n=13 + n_acled, unanchored=un)
     positions.append(legend.index(row) if row in legend else -1)
-    drow = (f'<tr class="driver"><td colspan="6">'
+    drow = (f'<tr class="driver"><td colspan="8">'
             f'{_html.escape(drv)}</td></tr>')
     check(f"legend driver {name} (hand-carried literal)",
           drow in legend,
@@ -1074,7 +1295,7 @@ for name in coupled + need_point + deaths_point:
     check(f"panel {name} scatter dots ({len(dots)} plotted)",
           ok, f"max pixel deviation {maxdev:.3f}")
 print(f"  scatter dots checked: {circles_total} (class, not counted in the "
-      f"1150 — inventory §9)")
+      f"1150 — inventory §10)")
 _ven_cond = per["Venezuela"]["need_given_deaths_quartile"]["Q1"]
 _ven_dq = per["Venezuela"]["deaths_quartiles"]
 check("Venezuela conditional row: Q1 < 2, Q4 ≥ 2 (deaths a point)",
@@ -1170,6 +1391,229 @@ check("coupling method note: 6/pi arcsin(0.25) = 0.4826, rho 0.5, 10,000",
       and "rho&nbsp;=&nbsp;0.5" in cpl
       and "computed from all 10,000 trials" in flat
       and "coupling-v6.json" in cpl, n=5)
+check("coupling v9 end paragraph: no ACLED coupling panel (a point has "
+      "no quartiles, no correlation)",
+      "The ACLED deaths dimension has no coupling panel" in flat
+      and "ACLED publishes one fatality figure per crisis, not a "
+      "distribution, so there are no deaths quartiles to condition on "
+      "and no correlation to compute" in flat
+      and "the same reason Venezuela&rsquo;s UCDP panel is a vertical "
+      "line with no Spearman" in flat
+      and "Where the two death counts diverge, the divergence is drawn in "
+      "the one-picture scatter above "
+      "(diamonds and triangles) and tabulated in the comparison below, "
+      "not coupled" in flat, n=2)
+
+section("PAGE comparison — 'A second count of deaths' (v9)")
+check("comparison section sits between the coupling and IPC sections",
+      html.index("</section>", cpl_start) < comp_start < ipc_start
+      and comp_sec.startswith('<section class="coupling acled-comp">')
+      and "<h2>A second count of deaths</h2>" in comp_sec)
+check("comparison intro: two different quantities, not two estimates; "
+      "no ACLED total",
+      "Deaths, organised violence (UCDP) against deaths, political "
+      "violence (ACLED)" in compf
+      and "two different quantities, not two estimates of one thing"
+      in compf
+      and "each bucket with a 25-death-per-year threshold" in compf
+      and "one fatality estimate per event, and publishes no low/high "
+      "range" in compf
+      and "These figures do not share a window, a scope, or a vintage"
+      in compf
+      and "They are shown together so the two death counts can be compared "
+      "crisis by crisis &mdash; not so they can be summed, averaged, or "
+      "ranked as one series" in compf
+      and "There is no ACLED total across crises on this page" in compf,
+      n=7)
+check("comparison chart subhead: grey bar UCDP P10–P90, marker ACLED, "
+      "gaps labelled never zero",
+      "The grey bar is the UCDP fitted distribution (P10&ndash;P90, median "
+      "tick); the marker is the single ACLED published figure, with its "
+      "coverage class beside it" in compf
+      and "solid diamond, full-year three event types" in compf
+      and "triangle, a shifted 12-month window" in compf
+      and "Colombia and Haiti have no published ACLED 2025 figure and are "
+      "shown as a labelled gap, never as zero" in compf
+      and "South Sudan&rsquo;s Q2-only figure is not plotted as a marker"
+      in compf, n=4)
+# --- comparison chart: log deaths axis 1..100,000, one row per crisis
+# sorted by UCDP fitted median deaths descending; grey bar = fitted
+# P10–P90 with median tick, marker = ACLED point (same forms as the
+# scatter), tag text at the right. Bar = 3 numbers, marker = 1, tag =
+# its displayed numbers (n via _n_text on the tag text).
+comp_order = sorted(CRISES_DISPLAY, key=lambda c: -by_name[c]["deaths"]["p50"])
+
+
+def COMP_X(v):
+    return 150 + (math.log10(max(v, 1.0)) - 0.0) / (
+        math.log10(200000.0)) * 540
+
+
+_comp_chart = comp_sec[comp_sec.index('<div class="comp-chart">'):
+                       comp_sec.index("</svg>") + 6]
+_got_xt = re.findall(r'<text x="[\d.]+" y="18\.0" font-size="10\.5" '
+                     r'fill="#78716c" text-anchor="middle">([^<]+)</text>',
+                     _comp_chart)
+check("comparison chart x ticks 1 .. 100,000",
+      _got_xt == ["1", "10", "100", "1,000", "10,000", "100,000"],
+      f"got {_got_xt}", n=6)
+check("comparison chart axis label (both death counts, log scale)",
+      "deaths, organised violence (UCDP) and political violence (ACLED) "
+      "\u2014 log scale (grey bar: UCDP fitted P10\u2013P90, tick: "
+      "median; marker: ACLED figure)" in _comp_chart)
+for _i, _name in enumerate(comp_order):
+    _c = by_name[_name]
+    _a = ACLED[_name]
+    _cy = 28 + _i * 34 + 17
+    _exp_bar = (f'<rect x="{COMP_X(_c["deaths"]["p10"]):.1f}" '
+                f'y="{_cy - 5:.1f}" '
+                f'width="{COMP_X(_c["deaths"]["p90"]) - COMP_X(_c["deaths"]["p10"]):.1f}" '
+                f'height="10" fill="#a8a29e"/>')
+    _exp_tick = (f'<line x1="{COMP_X(_c["deaths"]["p50"]):.1f}" '
+                 f'y1="{_cy - 8:.1f}" x2="{COMP_X(_c["deaths"]["p50"]):.1f}" '
+                 f'y2="{_cy + 8:.1f}" stroke="#1c1917" stroke-width="2"/>')
+    check(f"comparison chart bar {_name} UCDP P10–P90 + median tick",
+          _exp_bar in _comp_chart and _exp_tick in _comp_chart, n=3)
+    _dx = COMP_X(_a["value"]) if _a["value"] is not None else None
+    _col = OP_COLORS[_name]
+    if _a["value"] is not None:
+        if _ACLED_MARKER[_name] == "solid-diamond":
+            _exp_m = (f'<polygon points="{_dx:.1f},{_cy - 7:.1f} '
+                      f'{_dx + 7:.1f},{_cy:.1f} {_dx:.1f},{_cy + 7:.1f} '
+                      f'{_dx - 7:.1f},{_cy:.1f}" fill="{_col}" '
+                      f'stroke="#ffffff" stroke-width="1.2"/>')
+        elif _ACLED_MARKER[_name] == "lower-bound":
+            _exp_m = (f'<polygon points="{_dx:.1f},{_cy - 7:.1f} '
+                      f'{_dx + 7:.1f},{_cy:.1f} {_dx:.1f},{_cy + 7:.1f} '
+                      f'{_dx - 7:.1f},{_cy:.1f}" fill="#ffffff" '
+                      f'stroke="{_col}" stroke-width="1.8"/>')
+            _exp_arr = (f'<text x="{_dx + 9:.1f}" y="{_cy + 4:.1f}" '
+                        f'font-size="12" font-weight="bold" '
+                        f'fill="{_col}">\u2192</text>')
+            check(f"comparison chart lower-bound arrow {_name}",
+                  _exp_arr in _comp_chart)
+        else:  # triangle
+            _exp_m = (f'<polygon points="{_dx:.1f},{_cy - 7:.1f} '
+                      f'{_dx + 7:.1f},{_cy + 6:.1f} {_dx - 7:.1f},'
+                      f'{_cy + 6:.1f}" fill="{_col}" stroke="#ffffff" '
+                      f'stroke-width="1.2"/>')
+        _tag = (f'{_html.escape(_a["display"])}{_SUPER[_a["class"]]}'
+                + (" (H1)" if _name in ("Afghanistan", "Venezuela",
+                                        "Yemen") else ""))
+        _exp_tag = (f'<text x="700.0" y="{_cy + 3.5:.1f}" font-size="11.5" '
+                    f'fill="#44403c">{_tag}</text>')
+        check(f"comparison chart marker + tag {_name} {_tag}",
+              _exp_m in _comp_chart and _exp_tag in _comp_chart,
+              n=1 + _n_text(_tag))
+    elif _a["table_only"] is not None:
+        _exp_tag = (f'<text x="700.0" y="{_cy + 3.5:.1f}" font-size="11.5" '
+                    f'fill="#44403c">927{_SUPER["F"]} \u2014 Q2 only, see '
+                    f'table</text>')
+        check("comparison chart South Sudan Q2-only tag, no marker",
+              _exp_tag in _comp_chart, n=1)
+    else:
+        _exp_tag = (f'<text x="700.0" y="{_cy + 3.5:.1f}" font-size="11.5" '
+                    f'fill="#78716c">no published ACLED 2025 figure</text>')
+        check(f"comparison chart gap row {_name} (labelled, never zero)",
+              _exp_tag in _comp_chart, n=1)
+
+
+def _comp_window_cell(name, a):
+    if a["value"] is None and a["table_only"] is None:
+        note = ""
+        if name == "Haiti":
+            note = ("<br><span class=\"rg\">Vintage break: ACLED&rsquo;s "
+                    "31 Mar 2026 ORDEDH integration added 4,011 deaths "
+                    "(Jan 2024&ndash;Oct 2025); pre- and post-break "
+                    "figures are not comparable.</span>")
+        return f'No published ACLED 2025 figure{note}'
+    short = _SHORT_SOURCE[name]
+    win = _html.escape(a["window"])
+    return (f'{win}<br><span class="rg">{_html.escape(short)}</span>')
+
+
+def _comp_secondary_cell(a):
+    s = a["secondary"]
+    if s is None:
+        return "—"
+    sup = f"<sup>{s['class']}</sup>" if s["class"] else ""
+    return (f'{_html.escape(s["display"])}{sup}<br>'
+            f'<span class="rg">{_html.escape(s["window"])}</span>')
+
+
+# --- comparison table: exact rows, UCDP median-deaths descending ---
+check("comparison table headers",
+      '<th class="num">Deaths, organised violence (UCDP), fitted P10 / '
+      'median / P90</th>' in comp_sec
+      and '<th class="num">Deaths, political violence (ACLED)</th>'
+      in comp_sec
+      and '<th>Coverage class &amp; window / vintage</th>' in comp_sec
+      and '<th class="num">Other ACLED figure</th>' in comp_sec
+      and '<th class="num">ACLED multiplier</th>' in comp_sec
+      and '<th class="num">ACLED-weighted need (median)</th>' in comp_sec)
+_cpos = []
+for _name in comp_order:
+    _c = by_name[_name]
+    _a = ACLED[_name]
+    if _a["value"] is not None:
+        _acled = (f'{_html.escape(_a["display"])}<sup>{_a["class"]}</sup>'
+                  + (" (H1)" if _name in ("Afghanistan", "Venezuela",
+                                          "Yemen") else ""))
+        _mult = f'{_a["qualifier"]}{_a["multiplier"]:.4f}'
+        _wtd = f'{_a["qualifier"]}{_a["weighted_median"]:.2f}M'
+    elif _a["table_only"] is not None:
+        _acled = f'{_a["table_only"]}<sup>F</sup>'
+        _mult = "—"
+        _wtd = "—"
+    else:
+        _acled = "—"
+        _mult = "—"
+        _wtd = "—"
+    _row = (
+        f'<tr><td><span class="sw" style="background:'
+        f'{sev_color(META[_name][0])}"></span>{_html.escape(_name)}</td>'
+        f'<td class="num">{rng_int(_c["deaths"])}</td>'
+        f'<td class="num">{_acled}</td>'
+        f'<td>{_comp_window_cell(_name, _a)}</td>'
+        f'<td class="num">{_comp_secondary_cell(_a)}</td>'
+        f'<td class="num">{_mult}</td>'
+        f'<td class="num">{_wtd}</td></tr>')
+    _n_row = _n_text(re.sub(r"<[^>]+>", " ", _row))
+    check(f"comparison table row {_name}",
+          _row in comp_sec,
+          "UCDP 3 + ACLED + window + secondary + multiplier + weighted",
+          n=_n_row)
+    _cpos.append(comp_sec.index(_row) if _row in comp_sec else -1)
+check("comparison table rows in UCDP-median-deaths descending order",
+      _cpos == sorted(_cpos) and all(p >= 0 for p in _cpos))
+check("comparison method note: multiplier 1 + (ACLED ÷ 78,350), median "
+      "only, South Sudan Q2 927 exceeds UCDP P90 825",
+      "UCDP columns are the fitted sampled quantiles from "
+      "<i>weighted-v6.json</i>" in compf
+      and "The ACLED multiplier is 1&nbsp;+&nbsp;(ACLED figure&nbsp;"
+      "&divide;&nbsp;78,350)" in compf
+      and "a point has no P10/P90 and no core/frame" in compf
+      and "South Sudan&rsquo;s Q2-only 927 already exceeds the "
+      "model&rsquo;s UCDP P90 (823)" in compf
+      and "The full source for every ACLED figure is in "
+      "<i>acled-deaths-source.json</i>, verified against "
+      "<i>acled-provenance.md</i>" in compf, n=4)
+check("comparison class-A paragraph: empty class is itself the finding",
+      "Every ACLED figure on this page carries its class. Class A is "
+      "empty: no full-year 2025 ACLED figure, covering all event types "
+      "and published by ACLED, exists for any of the fourteen crises"
+      in compf
+      and "the ACCORD quarterly series stopped after Q2 2025 everywhere "
+      "it covered" in compf
+      and "the 2024 pattern of a February annual was not repeated for "
+      "2025" in compf, n=5)
+# --- coverage-class key table: exact rows from acled-deaths-source.json ---
+for _k in "ABCDEFG":
+    _krow = (f'<tr><td><b>{_k}</b></td>'
+             f'<td>{_html.escape(acled_src["classes"][_k])}</td></tr>')
+    check(f"comparison class key {_k}",
+          _krow in comp_sec,
+          n=_n_text(re.sub(r"<[^>]+>", " ", _krow)))
 
 section("PAGE IPC gap — table, chart, prose")
 check("IPC intro: three crises moved in v8 (Sudan, Yemen, Myanmar); "
@@ -1467,7 +1911,7 @@ got_yt = re.findall(r'<text x="70" y="[\d.]+" font-size="12" '
                     r'text-anchor="end" fill="#555">([^<]+)</text>', op_sec)
 check("one-picture y ticks 3 5 10 20 40",
       got_yt == ["3", "5", "10", "20", "40"], f"got {got_yt}", n=5)
-# --- cloud dots: 7,000, one class (inventory §9) — coordinates exact ---
+# --- cloud dots: 7,000, one class (inventory §10) — coordinates exact ---
 # The regex allows a negative cy: one Myanmar far-tail trial (56.53M)
 # plots above the 45M axis top, outside the viewBox — emitted, invisible.
 dots = re.findall(r'<circle cx="(-?[\d.]+)" cy="(-?[\d.]+)" r="2\.1" '
@@ -1502,7 +1946,7 @@ _dots_ok = _dots_ok and _dots_maxdev <= 0.051
 check("one-picture cloud dots at the stored trials' coordinates",
       _dots_ok, f"max pixel deviation {_dots_maxdev:.3f}")
 print(f"  one-picture cloud dots checked: {len(dots)} (class, not counted "
-      f"in the tally — inventory §9)")
+      f"in the tally — inventory §10)")
 # --- median markers ---
 markers = re.findall(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)" '
                      r'fill="(#[0-9a-f]+)" stroke="#ffffff" '
@@ -1657,13 +2101,84 @@ check("one-picture sources line: SLURP v5 seed 1956, ipc-gap-v6.json, "
       and "humanitarian-needs-v2.5.slurp.json, seed 1956" in opf
       and spec["seed"] == 1956 and "ipc-gap-v6.json" in opf
       and "one-picture-v8.json" in opf, n=1)
+# --- ACLED diamonds (v9): one marker per plotted crisis at (ACLED deaths,
+# median need), leader line to the median circle. Marker form encodes the
+# coverage class (see _ACLED_MARKER in the DATA ACLED section: solid
+# diamond = class B, open diamond + arrow = lower bound, triangle =
+# class D). No marker = class F/G (South Sudan, Colombia, Haiti). The
+# diamond's height duplicates the median-need value already counted at
+# the median circle, so each diamond counts 1 (its ACLED deaths
+# x-position).
+_plotted = [c for c in op_order if ACLED[c]["value"] is not None]
+check("one-picture ACLED diamonds: 11 plotted (all but Colombia, Haiti, "
+      "South Sudan)",
+      len(_plotted) == 11
+      and set(_plotted) == set(op_order) - {"Colombia", "Haiti",
+                                            "South Sudan"})
+for _c in _plotted:
+    _a = ACLED[_c]
+    _dx, _dy = OP_X(_a["value"]), OP_Y(op_per[_c]["need_median"])
+    _mx, _my = OP_X(op_per[_c]["deaths_median"]), OP_Y(op_per[_c]["need_median"])
+    _col = OP_COLORS[_c]
+    _exp_leader = (f'<line x1="{_dx:.1f}" y1="{_dy:.1f}" x2="{_mx:.1f}" '
+                   f'y2="{_my:.1f}" stroke="{_col}" stroke-width="1.2" '
+                   f'stroke-dasharray="3 2"/>')
+    if _ACLED_MARKER[_c] == "solid-diamond":
+        _exp_marker = (f'<polygon points="{_dx:.1f},{_dy - 9:.1f} '
+                       f'{_dx + 9:.1f},{_dy:.1f} {_dx:.1f},{_dy + 9:.1f} '
+                       f'{_dx - 9:.1f},{_dy:.1f}" fill="{_col}" '
+                       f'stroke="#ffffff" stroke-width="1.5"/>')
+    elif _ACLED_MARKER[_c] == "lower-bound":
+        _exp_marker = (f'<polygon points="{_dx:.1f},{_dy - 9:.1f} '
+                       f'{_dx + 9:.1f},{_dy:.1f} {_dx:.1f},{_dy + 9:.1f} '
+                       f'{_dx - 9:.1f},{_dy:.1f}" fill="#fdfcf8" '
+                       f'stroke="{_col}" stroke-width="2"/>')
+    else:
+        _exp_marker = (f'<polygon points="{_dx:.1f},{_dy - 9:.1f} '
+                       f'{_dx + 9:.1f},{_dy + 8:.1f} {_dx - 9:.1f},'
+                       f'{_dy + 8:.1f}" fill="{_col}" stroke="#ffffff" '
+                       f'stroke-width="1.5"/>')
+    check(f"one-picture diamond {_c} at ACLED {_a['value']} "
+          f"({_ACLED_MARKER[_c]}) + leader to median circle",
+          _exp_leader in op_sec and _exp_marker in op_sec, n=1)
+    if _ACLED_MARKER[_c] == "lower-bound":
+        _exp_arrow = (f'<text x="{_dx + 12:.1f}" y="{_dy + 5:.1f}" '
+                      f'font-size="15" font-weight="bold" fill="{_col}">'
+                      f'\u2192</text>')
+        check(f"one-picture lower-bound arrow {_c}",
+              _exp_arrow in op_sec)
+check("one-picture legend: ACLED diamond key (solid B, open+arrow lower "
+      "bound, triangle shifted window, no marker F/G)",
+      "ACLED political-violence deaths, single published figure per "
+      "crisis" in opf
+      and "solid diamond: full-year, three event types (class B)" in opf
+      and "open diamond with a rightward arrow: a lower bound on the year "
+      "(H1-only, or &ldquo;over&rdquo;/&ldquo;&ge;&rdquo; near-year)" in opf
+      and "triangle: shifted 12-month window, 1 Dec 2024&ndash;28 Nov 2025 "
+      "(class D)" in opf
+      and "no marker: no published ACLED 2025 figure (Colombia, Haiti) or "
+      "Q2 only (South Sudan)" in opf, n=8)
+check("one-picture diamonds note: height is a plotting position, the "
+      "finding is horizontal",
+      "Each diamond sits at the crisis&rsquo;s median need from the model; "
+      "ACLED publishes deaths, not a joint distribution with need, so the "
+      "diamond&rsquo;s height is a plotting position, not a finding" in flat
+      and "What the diamond shows is horizontal: where the ACLED "
+      "political-violence figure sits against the UCDP organised-violence "
+      "cloud on the deaths axis" in flat
+      and "A dashed leader joins each diamond to its crisis&rsquo;s median "
+      "circle, so the gap between the two death counts is drawn directly"
+      in flat
+      and "The two counts measure different things and must never be "
+      "averaged or merged" in flat, n=2)
 
-section("PAGE footnotes 1–12")
-f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12 = lis
+section("PAGE footnotes 1–16")
+f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15, f16 = lis
 # whitespace-flattened copies: the builder wraps prose across lines, so a
 # prose fragment can span a newline in the raw HTML. Exact-format checks
 # (table rows, cells) stay on the raw slices.
-ff1, ff2, ff3, ff4, ff5, ff6, ff7, ff8, ff9, ff10, ff11, ff12 = (
+ff1, ff2, ff3, ff4, ff5, ff6, ff7, ff8, ff9, ff10, ff11, ff12, ff13, ff14, \
+    ff15, ff16 = (
     re.sub(r"\s+", " ", x) for x in lis)
 # --- footnote 1: distributions, v3 refit, v4 ---
 check("F1 sampled 10,000 times", "sampled 10,000 times" in ff1
@@ -1858,6 +2373,27 @@ check("F1 v8 methodology-v8.md cited; data-v5.csv closes the provenance gap",
       "see methodology-v8.md" in ff1
       and "Three need fits are corrected to their sources" in ff1
       and "data-v5.csv" in _m8)
+# --- footnote 1, v9: a second count of deaths (methodology-v9.md) ---
+check("F1 v9 second count of deaths; no model figure moves; ACLED-weighted "
+      "rescales by 1 + (ACLED ÷ 78,350); Class A empty",
+      "A second count of deaths joins the page (see methodology-v9.md)"
+      in ff1
+      and "No model figure moves: the treemap stays UCDP-weighted" in ff1
+      and "rescaling the need figure by 1&nbsp;+&nbsp;(ACLED "
+      "figure&nbsp;&divide;&nbsp;78,350)" in ff1
+      and "Class A is empty: no full-year 2025 ACLED figure exists for any "
+      "crisis" in ff1
+      and "A second count of deaths" in _m9, n=3)
+check("F1 v9 plotted figure is the ACLED-primary one (Myanmar over 13,700 "
+      "≥19.60M, Sudan over 17,000 ≥40.66M; secondaries tabled)",
+      "The plotted figure is the ACLED-primary one where two exist" in ff1
+      and "Myanmar&rsquo;s ACLED-weighted median uses over 13,700 "
+      "(&ge;19.60M)" in ff1
+      and "Sudan&rsquo;s uses over 17,000 (&ge;40.66M)" in ff1
+      and "the shifted/secondary figures (~15,100 and ~19,000) are tabled "
+      "alongside" in ff1
+      and abs(ACLED["Myanmar"]["weighted_median"] - 19.60) < 0.005
+      and abs(ACLED["Sudan"]["weighted_median"] - 40.66) < 0.005, n=8)
 check("no 'single point' language anywhere on the page",
       "single point" not in flat and "a single dot" not in flat
       and "single-point" not in flat, n=0)
@@ -1935,7 +2471,7 @@ check("F5 criminal homicide ~6,884 a year (OSAC, 2024 data)",
 # --- footnote 6: the 1–2 weighting ---
 check("F6 1–2 weighting is a display choice (v1 scale, hand-carried)",
       "The 1&ndash;2 weighting is a display choice" in ff6
-      and "1&ndash;2 weighting" in _b7_src,
+      and "1&ndash;2 weighting" in _b9_src,
       "v1 scale bounds; no data file states them",
       n=2, unanchored=2)
 check("F6 denominator 78,350; Ukraine multiplier 2.19, P90 2.65",
@@ -2027,16 +2563,55 @@ for crisis, label in _fund_labels.items():
                   f"{label}&rsquo;s {prefix}{spelled}" in ff11,
                   f"CSV vintage is '{vintage}'",
                   n=len(re.findall(r"\d+", spelled)))
-# --- footnote 12: the coupling is drawn ---
-check("F12 fourteen shown; eight coupled; five horizontal lines; rho 0.5",
-      "All fourteen crises are shown" in ff12
-      and "eight with a full coupling" in ff12
+# --- new v9 footnotes: the ACLED dimension is a point, windows differ,
+# no coupling, "UCDP" is UCDP-centred ---
+check("F12 ACLED dimension is a point per crisis, not a distribution "
+      "(median only, multiplier a scalar)",
+      "<b>The ACLED dimension is a point per crisis, not a distribution."
+      "</b>" in f12
+      and "ACLED publishes one fatality figure per crisis and no low/high "
+      "range, so no spread was invented" in ff12
+      and "the ACLED-weighted column is a median only, with no P10/P90 "
+      "and no core/frame" in ff12
+      and "the ACLED multiplier is a scalar, not a distribution" in ff12,
+      n=1)
+check("F13 ACLED figures do not share one window, scope, or vintage "
+      "(no summing, no ACLED total)",
+      "<b>The ACLED figures do not share one window, scope, or vintage."
+      "</b>" in f13
+      and "H1-only, near-year, shifted-window and three-event-type "
+      "figures sit in the same comparison figure" in ff13
+      and "each carrying its coverage class (A&ndash;G)" in ff13
+      and "They must not be summed, averaged, or ranked as one series, "
+      "and there is no ACLED total across crises on this page" in ff13,
+      n=3)
+check("F14 no ACLED coupling exists or is shown (conditioning on a "
+      "constant; coupling stays UCDP-only)",
+      "<b>No ACLED coupling exists or is shown.</b>" in f14
+      and "Conditioning need on a single ACLED figure per crisis is "
+      "conditioning on a constant" in ff14
+      and "there are no ACLED deaths quartiles and no correlation to "
+      "compute" in ff14
+      and "The coupling section stays UCDP-only by design" in ff14, n=1)
+check("F15 'UCDP' means UCDP-centred, not UCDP-pure (Sudan P05 18,447 "
+      "and Ukraine P05 78,350 are ACLED; Myanmar P95 16,927 is IISS)",
+      "<b>&ldquo;UCDP&rdquo; on this page means UCDP-centred, not "
+      "UCDP-pure.</b>" in ff15
+      and "Sudan&rsquo;s P05 (18,447) and Ukraine&rsquo;s P05 (78,350) "
+      "are ACLED figures" in ff15
+      and "Myanmar&rsquo;s P95 (16,927) is IISS" in ff15
+      and "a standalone point per crisis, not a tail anchor inside a "
+      "UCDP fit" in ff15, n=3)
+# --- footnote 16: the coupling is drawn (was F12 in v8) ---
+check("F16 fourteen shown; eight coupled; five horizontal lines; rho 0.5",
+      "All fourteen crises are shown" in ff16
+      and "eight with a full coupling" in ff16
       and len(coupled) == 8
-      and "five as horizontal lines at their point-valued need" in ff12
+      and "five as horizontal lines at their point-valued need" in ff16
       and len(need_point) == 5
-      and "rho&nbsp;=&nbsp;0.5" in ff12, n=4)
-check("F12 Venezuela a vertical line at its point-valued deaths (2)",
-      "Venezuela as a vertical line at its point-valued deaths (2)" in ff12
+      and "rho&nbsp;=&nbsp;0.5" in ff16, n=4)
+check("F16 Venezuela a vertical line at its point-valued deaths (2)",
+      "Venezuela as a vertical line at its point-valued deaths (2)" in ff16
       and deaths_point == ["Venezuela"], n=1)
 
 section("PAGE sources paragraph (+ PNG-export duplicate)")
@@ -2044,7 +2619,16 @@ _src_csv = " ".join(r["source"] for r in csv_rows)
 for label, frag, n in (
         ("GHO 2026", "OCHA Global Humanitarian Overview 2026", 1),
         ("Concern 2026", "Concern Worldwide&rsquo;s 2026 ranking", 1),
-        ("2025 deaths", "2025 conflict deaths", 1),
+        ("2025 deaths", "2025 deaths, organised violence (UCDP)", 1),
+        ("ACLED 2025", "2025 deaths, political violence (ACLED): one "
+         "published figure per crisis, with its coverage class &mdash; "
+         "ACLED / ACCORD quarterly updates (ACLED dataset 1 Aug 2025); "
+         "ACLED Conflict Watchlist / Conflict Index Dec 2025; "
+         "darkwater-research.com casualty tracker (secondary aggregation "
+         "of ACLED&rsquo;s public Africa file) &mdash; each figure&rsquo;s "
+         "source is named in the comparison table, and the full sources "
+         "are in <i>acled-deaths-source.json</i>, verified against "
+         "<i>acled-provenance.md</i>", 5),
         ("UCDP v26.1", "UCDP Country-Year Dataset on Organized Violence "
          "v26.1", 1),
         ("IISS 2025", "IISS Armed Conflict Survey 2025", 1),
@@ -2068,39 +2652,45 @@ for label, frag, n in (
     check(f"sources {label}", frag in sources_f and extra, n=n)
 check("sources Built 8 December 2026 (builder literal)",
       f"Built {BUILT_DATE}." in sources_f and BUILT_DATE == "8 December 2026",
-      "build date is a hand-carried literal in build_treemap_v8.py",
+      "build date is a hand-carried literal in build_treemap_v9.py",
       n=2, unanchored=2)
-check("sources supersedes the 8 December v7 chart (builder literal)",
-      "Supersedes the 8 December v7 chart" in sources_f
-      and "Supersedes the 8 December v7 chart" in _b7_src,
-      "hand-carried literal in build_treemap_v8.py", n=1, unanchored=1)
+check("sources supersedes the 8 December v8 chart (builder literal)",
+      "Supersedes the 8 December v8 chart" in sources_f
+      and "Supersedes the 8 December v8 chart" in _b9_src,
+      "hand-carried literal in build_treemap_v9.py", n=1, unanchored=1)
 for fname in ("data-v5.csv", "mc-spec-v6.json", "weighted-v6.json",
-              "ipc-gap-v6.json", "ipc-provenance.md"):
+              "ipc-gap-v6.json", "ipc-provenance.md",
+              "acled-deaths-source.json"):
     check(f"sources names {fname}", f"<i>{fname}</i>" in sources_f)
 check("PNG-export duplicate carries the same citation",
-      "Built 8 December 2026" in script and "ipc-gap-v6.json" in script
+      # the duplicate re-wraps the sources paragraph into SVG text lines,
+      # so "Built 8 December 2026" is split across two lines in v9
+      "ipc-provenance.md. Built" in script
+      and "8 December 2026. Supersedes the 8 December v8 chart." in script
+      and "ipc-gap-v6.json" in script
       and "weighted-v6.json" in script
-      and "Supersedes the 8 December v7 chart" in script)
+      and "acled-deaths-source.json" in script)
 
 section("DOC-LEVEL warnings (never fail the build)")
-if "build_treemap_v8.py" not in _readme:
-    warn("README still describes v7 as current",
-         "never mentions build_treemap_v8.py, compute_one_picture_v8.py, "
+if "build_treemap_v9.py" not in _readme:
+    warn("README still describes v8 as current",
+         "never mentions build_treemap_v9.py, compute_one_picture_v8.py, "
          "make_ipc_gap_v6.py or ipc-gap-v6.json")
 if spec["fits"].get("coefficients_file") != "constrained-coeffs-v6.json":
     warn("mc-spec-v6.json coefficients_file does not point at the v6 file",
          f"fits.coefficients_file is "
          f"'{spec['fits'].get('coefficients_file')}'; the v8 run used "
          "constrained-coeffs-v6.json (methodology-v8.md)")
-if "methodology-v8.md" not in html:
-    warn("page does not link methodology-v8.md",
-         "the v8 corrected-fits methodology doc is unlinked from the page")
+if "methodology-v9.md" not in html:
+    warn("page does not link methodology-v9.md",
+         "the v9 two-deaths-dimensions methodology doc is unlinked from "
+         "the page")
 # Retired 2026-12-08: the VINTAGE warning that IPC provenance lived only in
 # need-sources-dig.md (working directory). The provenance is now vendored in
 # ipc-provenance.md and checked exactly against ipc-gap-v6.json above.
 print("\n== summary ==")
 print(f"displayed numbers checked: {NUMBERS} "
-      f"(inventory lists 1175; the 2-number difference is the DRC + "
+      f"(inventory lists 1513; the 2-number difference is the DRC + "
       f"Venezuela overweights, left open — see docstring note; "
       f"unanchored {UNANCH_NUM}, "
       f"judgements {JUDGE_NUM})")

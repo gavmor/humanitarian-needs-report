@@ -12,7 +12,9 @@ Single entry point for the humanitarian-needs-report build:
       │                                                 is a cross-check only)
       ├─ compute_one_picture_v8.py ──▶ one-picture-v8.json
       │                              (reads ipc-gap-v6.json + weighted-v6.json)
-      └─ build_treemap_v8.py     ──▶ index.html
+      └─ build_treemap_v9.py     ──▶ index.html
+                         (reads acled-deaths-source.json for the v9 ACLED
+                          comparison material; no SLURP/spec change)
 
 Run:  python3 rebuild_all.py [--skip-page] [--report-only]
   --skip-page    regenerate the three JSON data files but not index.html
@@ -47,6 +49,7 @@ SLURP = HERE / "humanitarian-needs-v2.5.slurp.json"
 SPEC = HERE / "mc-spec-v6.json"
 DATA_CSV = HERE / "data-v5.csv"
 IPC_SOURCE = HERE / "ipc-gap-source.json"
+ACLED_SOURCE = HERE / "acled-deaths-source.json"
 
 # sha256 of the vendored IPC results (byte-identical to the working
 # directory's scratch-ipc/ipc-gap-results.json at vendoring time, 2026-12-08).
@@ -56,13 +59,20 @@ IPC_SOURCE = HERE / "ipc-gap-source.json"
 IPC_SOURCE_SHA256 = (
     "36046866b682448141c669aa818df46e5b34a60b60e2fd1f90cfe21763673b0e")
 
+# sha256 of the vendored ACLED figures (transcribed from the 2026-12-08
+# digs in ~/workspace/humanitarian-treemap/scratch-two-deaths/ at
+# vendoring time, 2026-12-08). Same rule as the IPC file: a change is a
+# data decision, not a rebuild artifact — fail loudly.
+ACLED_SOURCE_SHA256 = (
+    "b3331be129d6ff8705a60d29a9db862b6ade7a611531dfec9ba16d7681472289")
+
 GENERATORS = [
     ("weighted", ["python3", "compute_weighted_v6.py",
                   "humanitarian-needs-v2.5.slurp.json", "weighted-v6.json"]),
     ("coupling", ["python3", "compute_coupling_v6.py"]),
     ("ipc-gap", ["python3", "make_ipc_gap_v6.py"]),
     ("one-picture", ["python3", "compute_one_picture_v8.py"]),
-    ("page", ["python3", "build_treemap_v8.py"]),
+    ("page", ["python3", "build_treemap_v9.py"]),
 ]
 
 OUTPUTS = ["weighted-v6.json", "coupling-v6.json", "ipc-gap-v6.json",
@@ -127,7 +137,8 @@ def build_report(slurp, spec):
           f"(rho={spec['rho']}, seed={spec['seed']}, "
           f"trials={spec['trials']}, max_deaths={spec['max_deaths']})")
     print(f"data:             {DATA_CSV.name}, {IPC_SOURCE.name} "
-          f"(sha256 {sha256(IPC_SOURCE)[:16]}…)")
+          f"(sha256 {sha256(IPC_SOURCE)[:16]}…), {ACLED_SOURCE.name} "
+          f"(sha256 {sha256(ACLED_SOURCE)[:16]}…)")
     print()
     print("KNOWN-STALE INPUTS (surfaced, not changed — see verify_page.py "
           "WARN/VINTAGE):")
@@ -141,11 +152,17 @@ def build_report(slurp, spec):
           "South Sudan 4 September 2026, Haiti 26 July 2026):")
     for crisis, value, asof in funding_vintages():
         print(f"      {crisis}: {value}% (as of {asof})")
-    print("  - The page links methodology-v8.md and methodology-v5.md; "
-          "methodology-v7.md is cited for the Venezuela/Syria change.")
+    print("  - The page links methodology-v9.md and methodology-v5.md; "
+          "methodology-v8.md is cited for the three corrected need fits, "
+          "methodology-v7.md for the Venezuela/Syria change.")
     print("  - IPC points' provenance is vendored in ipc-provenance.md "
           "(transcribed from need-sources-dig.md); the vendored "
           "ipc-gap-source.json carries the points, not their sources.")
+    print("  - ACLED figures' provenance is vendored in "
+          "acled-provenance.md (transcribed from the 2026-12-08 ACLED "
+          "digs); acled-deaths-source.json carries the figures, windows, "
+          "coverage classes and sources. Class A (full-year 2025, all "
+          "event types, ACLED-published) is empty: no crisis has one.")
     print("  - IPC gap: DR Congo's 28.8M forecast through Dec 2026 was not "
           "used (ipc-gap-v6.json source string).")
     print()
@@ -171,12 +188,12 @@ def main(argv):
     report_only = "--report-only" in argv
     skip_page = "--skip-page" in argv
 
-    for path in (SLURP, SPEC, DATA_CSV, IPC_SOURCE):
+    for path in (SLURP, SPEC, DATA_CSV, IPC_SOURCE, ACLED_SOURCE):
         if not path.exists():
             raise SystemExit(f"missing input: {path}")
     for script in ("compute_weighted_v6.py", "compute_coupling_v6.py",
                    "make_ipc_gap_v6.py", "compute_one_picture_v8.py",
-                   "build_treemap_v8.py"):
+                   "build_treemap_v9.py"):
         if not (HERE / script).exists():
             raise SystemExit(f"missing generator: {script}")
     if sha256(IPC_SOURCE) != IPC_SOURCE_SHA256:
@@ -184,6 +201,13 @@ def main(argv):
             f"ipc-gap-source.json sha256 mismatch: got {sha256(IPC_SOURCE)}\n"
             f"expected {IPC_SOURCE_SHA256}\n"
             "The vendored IPC points changed — that is a data decision, "
+            "not a rebuild artifact. Update the recorded hash deliberately "
+            "or restore the vendored file.")
+    if sha256(ACLED_SOURCE) != ACLED_SOURCE_SHA256:
+        raise SystemExit(
+            f"acled-deaths-source.json sha256 mismatch: got {sha256(ACLED_SOURCE)}\n"
+            f"expected {ACLED_SOURCE_SHA256}\n"
+            "The vendored ACLED figures changed — that is a data decision, "
             "not a rebuild artifact. Update the recorded hash deliberately "
             "or restore the vendored file.")
 

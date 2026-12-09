@@ -82,11 +82,28 @@ to 186.1M / 236.6M. The IPC section moves too and is recomputed from the
 SLURP v5 trials: Yemen is no longer a crossing (0.00%), Sudan's single
 crossing trial is gone, and the summed gap has no negative trial; DR Congo
 still crosses in 99.68% of trials. See `methodology-v8.md`.
+v9 (8 December 2026) adds a second count of deaths, comparison-only: ACLED
+political-violence deaths as a standalone point per crisis, compared with
+the UCDP organised-violence distributions and never merged with them. No
+model change — the treemap stays UCDP-weighted and every v8 number is
+unchanged. New on the page: two legend-table columns ("ACLED deaths 2025",
+value + coverage-class superscript, and "ACLED-weighted", median only),
+ACLED diamonds on the one-picture scatter (solid diamond = full-year
+three event types, open diamond + arrow = lower bound, triangle = shifted
+12-month window), and a comparison section ("A second count of deaths")
+after the coupling section, with a dot-and-range chart and a per-crisis
+table plus the coverage-class key. Class A (full-year 2025, all event
+types, ACLED-published) is empty: no crisis has one. The plotted figure
+is the ACLED-primary one where two exist, so Myanmar's ACLED-weighted
+median uses over 13,700 (≥19.60M) and Sudan's uses over 17,000 (≥40.66M).
+See `methodology-v9.md`; figures and sources are vendored in
+`acled-deaths-source.json` / `acled-provenance.md`.
 
 ## Files
 
 - `index.html` — the report itself (self-contained, inline SVG).
-- `build_treemap_v8.py` — rebuilds `index.html` from `weighted-v6.json`.
+- `build_treemap_v9.py` — rebuilds `index.html` from `weighted-v6.json`
+  and `acled-deaths-source.json`.
 - `rebuild_all.py` — the single rebuild entry point: regenerates
   `weighted-v6.json`, `coupling-v6.json`, `ipc-gap-v6.json`,
   `one-picture-v8.json` and `index.html` in one pass, byte-deterministically.
@@ -100,6 +117,11 @@ still crosses in 99.68% of trials. See `methodology-v8.md`.
   SLURP, `coupling-v6.json` and `ipc-gap-v6.json`.
 - `weighted-v6.json`, `coupling-v6.json`, `ipc-gap-v6.json`,
   `one-picture-v8.json` — the v8 data files behind the page.
+- `acled-deaths-source.json` — the vendored ACLED political-violence
+  deaths figures the v9 comparison material is built from (plotted figure,
+  secondaries, windows, coverage classes A–G, sources);
+  `acled-provenance.md` — the fourteen figures with their sources,
+  transcribed from the 2026-12-08 ACLED digs.
 - `ipc-gap-source.json` — the vendored IPC-gap results the v5 page was built
   against; `ipc-provenance.md` — the seven IPC point values, their sources
   and midpoint flags, transcribed from `need-sources-dig.md`.
@@ -108,13 +130,14 @@ still crosses in 99.68% of trials. See `methodology-v8.md`.
   Myanmar added — `data-v4.csv` had none for those three crises).
 - `mc-spec-v6.json`, `mc-spec-notes.md`, `constrained-coeffs-v6.json` — the
   Monte Carlo spec, notes and constrained fit coefficients.
-- `methodology-v8.md` — the v8 delta: the three corrected need fits, the
-  IPC consequences, what moved. (`methodology-v7.md`,
+- `methodology-v9.md` — the v9 delta: the second count of deaths, the
+  coverage classes, the lower-bound principle, and the Myanmar/Sudan
+  recomputations. (`methodology-v8.md`, `methodology-v7.md`,
   `methodology-v5.md`, `methodology-v3.md`, `methodology-v2.md` cover the
   earlier deltas.)
 - `humanitarian-needs-v2.5.slurp.json` — the SLURP storing the v8 run
   (version 5 of the `humanitarian-needs-v2` model; 10,000 trials, seed 1956).
-- `verify_page.py` — the whole-page verifier: checks all 1,168 displayed
+- `verify_page.py` — the whole-page verifier: checks all 1,515 displayed
   numbers on the page exactly against the data files (exit 0 on a clean run).
 - `number-inventory.md` — the inventory of every displayed number, with
   source and verification status. `build-audit.md` — the build audit.
@@ -138,7 +161,7 @@ horizontally inside their own containers instead of forcing the whole page
 sideways, and each figure keeps a legible minimum width below 640px
 (treemap 700px, one-picture scatter 1000px, gap chart 760px, coupling
 panels 440px). The layout change moves no displayed number — the verifier
-still checks all 1,177 — and the print rendering (WeasyPrint) is unchanged.
+still checks all 1,515 — and the print rendering (WeasyPrint) is unchanged.
 
 ## Sources
 

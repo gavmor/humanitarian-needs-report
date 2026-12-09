@@ -1,32 +1,32 @@
-# Displayed-number inventory — humanitarian-needs-report v8 (page v8, verifier tally 1177)
+# Displayed-number inventory — humanitarian-needs-report v9 (page v9, verifier tally 1515)
 
 Spec for a whole-page verifier. Every number visible on the page, mapped to its
 source. Status: **V** = an existing verifier check directly establishes the displayed
 string; **P** = the value is established (JSON vs SLURP, or the same value in another
 rendering) but the exact displayed string is not checked; **U** = no existing verifier
-covers it. Verifiers in repo: `verify_page.py` (whole page, v8 — every section), plus the
+covers it. Verifiers in repo: `verify_page.py` (whole page, v9 — every section), plus the
 older `verify_coupling_v4.py` (coupling) and `verify_ipc_v5.py` (IPC).
 
-Counts (see §9 for the tally): **1,175 displayed numbers** in total — **357 V, 154 P, 664 U**.
-The verifier checks 1,177: the 2-number difference is the known overweights in its
+Counts (see §10 for the tally): **1,513 displayed numbers** in total — **645 V, 154 P, 714 U**.
+The verifier checks 1,515: the 2-number difference is the known overweights in its
 DRC "Only 32 trials" check (n=4 for a 3-number string, +1) and its Venezuela
 conditional-row checks (the Q1/Q4 sub's 2 numerals counted twice, +1 net of the
-scatter-Venezuela sentence underweight), both left open — see §10 items 6 and 9.
+scatter-Venezuela sentence underweight), both left open — see §11 items 6 and 9.
 Geometry-encoded values (tile areas, quartile-marker coordinates, gap bars, one-picture
 marker positions) are counted;
 the 7,000 individual scatter dots are one class, not 7,000 rows (their arrays are
 checked in JSON by `verify_coupling_v4.py` check 3), and the one-picture's 7,000 cloud
 dots are likewise one class (their arrays are checked in JSON by `verify_page.py`'s
 DATA one-picture section). The PNG-export legend inside the
-`<script>` block repeats on-page numbers and is listed once in §7 as duplicates, not
+`<script>` block repeats on-page numbers and is listed once in §8 as duplicates, not
 counted again. Spelled-out counts ("Fourteen crises", "eight coupled crises") are
 counted as displayed numbers and marked *(word)*.
 
 Row-level source filenames below cite the version where each value was established
 (v4–v6 files); the whole-page verifier checks the current v6 files
 (`weighted-v6.json`, `coupling-v6.json`, `mc-spec-v6.json`, `ipc-gap-v6.json`,
-`one-picture-v8.json`). The V/P/U split in §9 is the v5-era classification (which
-verifier covered what when §9 was written); `verify_page.py` now checks every number
+`one-picture-v8.json`). The V/P/U split in §10 is the v5-era classification (which
+verifier covered what when §10 was written); `verify_page.py` now checks every number
 in this table exactly, except the unanchored / judgement items it reports separately.
 
 ## 0. Conventions a verifier must implement
@@ -39,12 +39,13 @@ in this table exactly, except the unanchored / judgement items it reports separa
 | Coupling (`coupling-v6.json`) | numpy `percentile(method="linear")` for conditional P10/P50/P90, quartile cut-offs q1/q2/q3 and deaths_p50; Spearman = `scipy.stats.spearmanr` on stored trial pairs | `compute_coupling_v6.py` |
 | IPC gap (`ipc-gap-v6.json`) | **Nearest-rank**: sorted trial `ceil(p/100*n)-1`, n=10,000; P(IPC>PiN) = mean(PiN < IPC) over trials | `make_ipc_gap_v6.py` (true recomputation from the SLURP in v6), `verify_ipc_v5.py:pct()` |
 | One picture (`one-picture-v8.json`) | **statistics.median of the 500-point stride-20 subsample** — not a percentile of the full 10,000-trial run; the plotted marker sits at the centre of the cloud as drawn. Stored scatter rounded as in `coupling-v6.json` (deaths 0.1, need 0.001); Venezuela stored as a vertical line at deaths = 2 (its need is now a distribution) | `compute_one_picture_v8.py` |
+| ACLED dimension (`acled-deaths-source.json`, v9) | **No percentile method — a point, not a distribution.** One published figure per crisis (with qualifier ≥ / ~ / "over" where the source states one); the ACLED multiplier is 1 + figure ÷ 78,350 (the v1 denominator) and the ACLED-weighted need is need P50 × that multiplier, a median only (no P10/P90, no core/frame). South Sudan's Q2-only 927 has no multiplier and no marker. | `acled-provenance.md` (the dig) → `acled-deaths-source.json`; design §3 |
 
 A whole-page verifier must NOT use one percentile method for all three sections.
 Recompute-then-compare goes SLURP → JSON (with the section's method) → HTML string
 (with the section's formatting).
 
-### 0.2 Formatting (all Python `format` specs, from `build_treemap_v8.py`)
+### 0.2 Formatting (all Python `format` specs, from `build_treemap_v9.py`)
 
 | Number class | Display format | Tolerance rule for the verifier |
 |---|---|---|
@@ -68,6 +69,10 @@ Recompute-then-compare goes SLURP → JSON (with the section's method) → HTML 
 | IPC table P(IPC>PiN) | `{100*p:.2f}%` | < 0.005 pp |
 | IPC prose / chart labels | `:.2f` / `:.1f` as noted per row | per format |
 | Footnote / sources integers | `:,` integer or plain | exact |
+| ACLED figure (legend, comparison table/chart) | as published: `:,` integer, or `over {n:,}` / `≥{n:,}` / `~{n:,}` with the qualifier | exact string incl. qualifier |
+| ACLED multiplier (comparison table) | `{qualifier}{1 + acled/78350:.4f}` | exact 4dp string |
+| ACLED-weighted need (legend, comparison table) | `{qualifier}{need_p50 * multiplier:.2f}M` | < 0.005 |
+| ACLED window / class superscript | class letter as Unicode superscript (ᴬ–ᴳ); `(H1)` / `(Q2)` labels | exact |
 
 Rounding is Python `format` (round-half-even on the decimal representation).
 Note the deliberate double rounding in the treemap: the table multiplier is **1dp**
@@ -89,6 +94,9 @@ IPC negatives render as the `&minus;` entity, not `-`; the verifier must match
 | One-picture median markers | (subsample median deaths, subsample median need); r = 4 + 9·√(w_med / WMAX) | always | 0.1 px |
 | One-picture IPC segments | vertical at median deaths, PiN median → IPC point; red iff IPC > PiN | 7 crises with an IPC count | 0.1 px |
 | One-picture labels | greedy 8-candidate placement, largest markers first, no overlap | always (fallback would be a build defect) | exact pixel position |
+| One-picture ACLED diamond (v9) | diamond at (ACLED deaths, median need), log-x / linear-y, half-size 9; leader line (dashed, 1.2) to the median circle; open diamond + rightward arrow iff lower bound; triangle iff shifted window | plotted ACLED figure (11 crises) | 0.1 px on the (ACLED value, need median) |
+| Comparison-chart bar (v9) | x = P10→P90 on log 1..200,000 (X(v) = 150 + log10(max(v,1))/log10(200000)×540), y = row cy−5, h = 10; median tick y cy−8..cy+8 | always | 0.1 px |
+| Comparison-chart marker (v9) | diamond/triangle at (ACLED value, row cy), half-size 7; lower-bound arrow at dx+9; tag text at x=700 | plotted ACLED figure; gap rows show a label, never a marker | 0.1 px |
 | Scatter x-axis | log10 deaths, 2% padding each side; ticks = powers of 10 in range; Venezuela padded ±0.3 in log10 | always | tick labels exact |
 | Scatter y-axis | linear need; ticks = plotted min / midpoint / max; flat need → padded axis (pad = max(0.5, 5% of value)); 1dp if range ≥ 1.0 else 2dp | always | tick labels exact |
 
@@ -123,13 +131,16 @@ Totals are medians of the per-trial joint sums across crises (not sums of median
 see `compute_weighted_v6.py`. Lede totals at 1dp: 236.55→236.6, 252.73→252.7.
 (v7 lede: 184.6 / 177.8–192.6 / 234.6 / 212.8–250.8 — superseded at v8 by the
 three need-fit corrections; see footnote 1.)
+At v9 the title and H1 name the deaths dimension: "…weighted by 2025
+organised-violence deaths (UCDP)" (was "…weighted by 2025 conflict deaths"); the
+lede's "death multiplier" is likewise "UCDP death multiplier". No number moves.
 
 ## 2. Treemap tiles (text + geometry)
 
 Tile text: need `:.1f`M, severity `:.1f` (only where it fits — the 5 tiles whose
 width takes the joined line), multiplier `:.2f`, deaths integer. Source for every
 cell: `weighted-v6.json` crises[] (need/deaths/multiplier p50) + severity from the
-`META` literal in `build_treemap_v8.py` (see §8: 9 of 14 severities exist nowhere
+`META` literal in `build_treemap_v8.py` (see §9: 9 of 14 severities exist nowhere
 else in the repo). Tile order below is the display order (weighted P50 descending).
 All U — no verifier covers any tile value.
 
@@ -162,6 +173,9 @@ ratio from `weighted-v6.json`).
 Small-tile detail lines: Colombia and Gaza & OPT and Chad show "×1.01" / "×1.18" / "×1.00"
 with the deaths figure on a second line ("987", "14,274", "174"); Venezuela shows
 "×1.00 · 2 deaths in 2025". Same values, same sources.
+At v9 the detail strings name the dimension: "organised-violence deaths in 2025" /
+"organised-violence deaths" (was "deaths in 2025" / "deaths"). No number moves; the
+longer text wraps some tiles onto two lines.
 
 ## 3. Legend ("How to read it")
 
@@ -181,27 +195,45 @@ with the deaths figure on a second line ("987", "14,274", "174"); Venezuela show
 | 3.12 | 8.4 | Ramp label: "all fourteen crises score 8.4–9.5" | Min of the 14 META severities (Burkina Faso / Gaza / Chad 8.4) | U |
 | 3.13 | 9.5 | Same label | Max of the 14 META severities (Sudan / Myanmar / South Sudan 9.5) | U |
 | 3.14 | fourteen *(word)* | Same label | Count of crises | U |
+| 3.15 | single *(word)* | v9 intro: "…except the ACLED deaths column, which is a single published figure per crisis with its coverage class as a superscript…, and the ACLED-weighted column, which is a median only: a point has no P10/P90, so none is shown" | `acled-deaths-source.json`: one figure per crisis | U |
+
+The v9 formula sentence ("The ACLED-weighted column uses the same denominator and
+the same formula, with the ACLED point in place of the UCDP distribution — so it
+rescales the need figure without changing its shape") displays no numeral: +0.
+Legend prose total 14 → 15.
 
 ### 3b. Legend table — one row per crisis: need P50 (P10–P90), deaths P50 (P10–P90),
 multiplier P50 (P10–P90) at **1dp**, weighted P50 (P10–P90), severity. All from
 `weighted-v6.json` crises[] except severity (`META` literal). 13 numbers × 14 crises = 182. All U.
 
-| Crisis | In need (M) | Deaths 2025 | × | Weighted (M) | Sev. |
-|---|---|---|---|---|---|
-| Sudan | 33.4 (30.6–34.0) | 71,334 (26,074–91,858) | 1.9 (1.3–2.2) | 62.8 (42.2–73.4) | 9.5 |
-| Ukraine | 10.8 (10.8–10.8) | 93,254 (81,684–129,558) | 2.2 (2.0–2.6) | 23.6 (22.1–28.7) | 9.1 |
-| Yemen | 23.0 (22.3–23.2) | 1,716 (1,056–2,055) | 1.0 (1.0–1.0) | 23.5 (22.7–23.8) | 9.3 |
-| Afghanistan | 22.0 (22.0–22.0) | 331 (180–852) | 1.0 (1.0–1.0) | 22.1 (22.1–22.2) | 9.2 |
-| DR Congo | 15.2 (14.6–18.5) | 9,819 (7,865–29,099) | 1.1 (1.1–1.4) | 17.5 (16.1–24.5) | 9.2 |
-| Syria | 15.6 (15.6–15.6) | 3,450 (3,148–3,758) | 1.0 (1.0–1.1) | 16.3 (16.2–16.4) | 8.9 |
-| Myanmar | 16.7 (15.8–21.8) | 2,327 (1,900–6,475) | 1.0 (1.0–1.1) | 17.4 (16.2–23.4) | 9.5 |
-| Venezuela | 12.3 (7.9–18.2) | 2 (2–2) | 1.0 (1.0–1.0) | 12.3 (7.9–18.2) | 8.5 |
-| South Sudan | 10.0 (9.9–10.7) | 660 (621–823) | 1.0 (1.0–1.0) | 10.1 (10.0–10.8) | 9.5 |
-| Colombia | 7.0 (6.8–8.1) | 987 (818–1,194) | 1.0 (1.0–1.0) | 7.1 (6.9–8.2) | 8.5 |
-| Haiti | 6.4 (6.4–6.4) | 2,368 (2,164–3,761) | 1.0 (1.0–1.1) | 6.6 (6.6–6.7) | 8.9 |
-| Burkina Faso | 4.4 (4.4–4.5) | 4,551 (4,275–6,237) | 1.1 (1.1–1.1) | 4.7 (4.6–4.8) | 8.4 |
-| Gaza & OPT | 3.6 (3.6–3.6) | 14,274 (13,708–17,440) | 1.2 (1.2–1.2) | 4.3 (4.2–4.4) | 8.4 |
-| Chad | 4.0 (4.0–4.5) | 174 (150–190) | 1.0 (1.0–1.0) | 4.1 (4.0–4.5) | 8.4 |
+v9 adds two columns — **ACLED deaths 2025** (the published figure + coverage-class
+superscript; 1 number where a figure is shown, 0 for the two gaps) and **ACLED-weighted**
+(the median only, `:.2f`M; 1 number where shown, 0 where no multiplier exists).
+12 ACLED cells + 11 weighted cells = **+23**. Legend table total 182 → 205; legend
+section total 196 → 220.
+
+| Crisis | In need (M) | Deaths 2025 | × | Weighted (M) | ACLED deaths 2025 | ACLED-weighted | Sev. |
+|---|---|---|---|---|---|---|---|
+| Sudan | 33.4 (30.6–34.0) | 71,334 (26,074–91,858) | 1.9 (1.3–2.2) | 62.8 (42.2–73.4) | over 17,000ᶜ | ≥40.66M | 9.5 |
+| Ukraine | 10.8 (10.8–10.8) | 93,254 (81,684–129,558) | 2.2 (2.0–2.6) | 23.6 (22.1–28.7) | ~78,000ᴰ | ~21.55M | 9.1 |
+| Yemen | 23.0 (22.3–23.2) | 1,716 (1,056–2,055) | 1.0 (1.0–1.0) | 23.5 (22.7–23.8) | 1,896ᴱ (H1) | ≥23.58M | 9.3 |
+| Afghanistan | 22.0 (22.0–22.0) | 331 (180–852) | 1.0 (1.0–1.0) | 22.1 (22.1–22.2) | 475ᴱ (H1) | ≥22.13M | 9.2 |
+| DR Congo | 15.2 (14.6–18.5) | 9,819 (7,865–29,099) | 1.1 (1.1–1.4) | 17.5 (16.1–24.5) | 6,969ᴮ | 16.57M | 9.2 |
+| Syria | 15.6 (15.6–15.6) | 3,450 (3,148–3,758) | 1.0 (1.0–1.1) | 16.3 (16.2–16.4) | ≥7,692ᶜ | ≥17.13M | 8.9 |
+| Myanmar | 16.7 (15.8–21.8) | 2,327 (1,900–6,475) | 1.0 (1.0–1.1) | 17.4 (16.2–23.4) | over 13,700ᶜ | ≥19.60M | 9.5 |
+| Venezuela | 12.3 (7.9–18.2) | 2 (2–2) | 1.0 (1.0–1.0) | 12.3 (7.9–18.2) | 239ᴱ (H1) | ≥12.37M | 8.5 |
+| South Sudan | 10.0 (9.9–10.7) | 660 (621–823) | 1.0 (1.0–1.0) | 10.1 (10.0–10.8) | 927ᶠ (Q2) | — | 9.5 |
+| Colombia | 7.0 (6.8–8.1) | 987 (818–1,194) | 1.0 (1.0–1.0) | 7.1 (6.9–8.2) | — | — | 8.5 |
+| Haiti | 6.4 (6.4–6.4) | 2,368 (2,164–3,761) | 1.0 (1.0–1.1) | 6.6 (6.6–6.7) | — | — | 8.9 |
+| Burkina Faso | 4.4 (4.4–4.5) | 4,551 (4,275–6,237) | 1.1 (1.1–1.1) | 4.7 (4.6–4.8) | 5,209ᴮ | 4.70M | 8.4 |
+| Gaza & OPT | 3.6 (3.6–3.6) | 14,274 (13,708–17,440) | 1.2 (1.2–1.2) | 4.3 (4.2–4.4) | ~18,350ᴰ | ~4.44M | 8.4 |
+| Chad | 4.0 (4.0–4.5) | 174 (150–190) | 1.0 (1.0–1.0) | 4.1 (4.0–4.5) | 247ᴮ | 4.06M | 8.4 |
+
+The `(H1)` / `(Q2)` label digits are not counted (inventory §11 item 10: label
+digits never count). The class superscripts are letters, not numbers. The weighted
+cells are medians only — a point has no P10/P90, so no interval is shown, and the
+qualifier (≥ / ~) carries over from the figure. South Sudan's Q2-only 927 has no
+multiplier and no weighted cell.
 
 Note the 1dp/2dp split: table multiplier Sudan 1.9 (1.3–2.2) vs tile ×1.91 — same JSON
 value 1.91/1.33/2.17. Rounding traps: Sudan need P10 30.55→30.6 (the binary value is just above
@@ -217,7 +249,7 @@ binary value).
 |---|---|---|---|---|
 | 4a.1 | 0.5 | "Gaussian copula at rho = 0.5" | `mc-spec-v4.json` rho = 0.5; `weighted-v4.json` rho; `coupling-v4.json` (copula assumption) | U |
 | 4a.2 | 0.34 | "The v2 fits broke that link (sampled Spearman 0.34)" | v2 mean Spearman 0.3410 — `methodology-v3.md:50,97` only; NOT recomputable from `humanitarian-needs-v2.2.slurp.json` (that file already carries the constrained refit; its 8-crisis mean Spearman is 0.4792) | U |
-| 4a.3 | — | "the v3 refit restores it" — **no numeral displayed** (corrected 2026-12-08; see §10 item 6). The 0.48 lives in footnote 1 ("the sampled Spearman recovers to 0.48") and in §4d prose as 0.4826, not in this sentence. | v3 mean 0.4792 — `methodology-v3.md:101`, `coupling-v4.json` spearman_mean | — |
+| 4a.3 | — | "the v3 refit restores it" — **no numeral displayed** (corrected 2026-12-08; see §11 item 6). The 0.48 lives in footnote 1 ("the sampled Spearman recovers to 0.48") and in §4d prose as 0.4826, not in this sentence. | v3 mean 0.4792 — `methodology-v3.md:101`, `coupling-v4.json` spearman_mean | — |
 | 4a.4 | eight *(word)* | "the eight coupled crises are untouched" | `coupling-v4.json` coupled_crises (8) | U |
 | 4a.5 | 10,000 | "computed from the 10,000 stored trials in humanitarian-needs-v2.5.slurp.json" | SLURP `PM_Trials` = 10000 | U |
 | 4a.6 | 7.9–18.2 | v7 only — replaced by 4a.8 in v8: "v7 changes Venezuela's need, now a distribution (7.9–18.2M)" | `weighted-v5.json` Venezuela need P10/P90 (sampled 7.93/18.17); stated points `mc-spec-v5.json` 7.9/18.2 | U |
@@ -245,7 +277,7 @@ Scatter-intro total at v7: **9** (4b.1–4b.5, 4b.6 ×3, 4b.7). The verifier's
 scatter-intro weights total 6 (3 + 1 + 2): it counts the second 10,000 (4b.4)
 once, inside its method-note check (§4f) via a whole-page match; it weights
 4b.6 as 2; and it counts 4b.7 under its "coupling intro" check — attribution
-differences, not total differences; see §10 item 6.
+differences, not total differences; see §11 item 6.
 
 ### 4c. Scatter panels — headers, axis ticks, quartile markers
 
@@ -351,7 +383,7 @@ Venezuela now reads Q1 < 2 / Q4 ≥ 2 like every other row (v7: "deaths = 2 · n
 The verifier weights the table 212 (14 × 15 + a separate Venezuela check n=2): the
 Venezuela sub's 2 numerals are counted twice across its generic-row and extra
 checks — a verifier overweight of 2 on the table, partly offset by the
-scatter-Venezuela sentence underweight (n=2 for 3 numerals); see §10 item 9.
+scatter-Venezuela sentence underweight (n=2 for 3 numerals); see §11 item 9.
 
 Prose (conditional intro): "Quartiles are quarters of the 10,000 deaths trials, ranked;
 each holds exactly 2,500 trials" — **10,000 U, 2,500 U** (2,500 = 10000/4, by construction).
@@ -371,11 +403,155 @@ DR Congo's need P90 goes from 16.18M … to 20.74M" — **18.10 / 25.57 / 16.18 
 Method-note total: **4**. An earlier version of this table listed a fifth row,
 "10,000 — 'computed from all 10,000 trials'": that string occurs exactly once on
 the page, in the scatter intro, where §4b.4 already counts it — the method note
-itself displays no 10,000 (corrected 2026-12-08; see §10 item 6). The verifier's
+itself displays no 10,000 (corrected 2026-12-08; see §11 item 6). The verifier's
 method-note check still weights 5, borrowing that occurrence via a whole-page
 match.
 
-## 5. IPC gap section (v5)
+### 4g. Coupling end paragraph (v9) — no ACLED coupling panel
+
+| # | Displayed | Location | Source | Status |
+|---|---|---|---|---|
+| 4g.1 | one *(word)* | "ACLED publishes one fatality figure per crisis, not a distribution, so there are no deaths quartiles to condition on and no correlation to compute" | `acled-deaths-source.json`: one figure per crisis | U |
+| 4g.2 | two *(word)* | "the two death counts" | The UCDP and ACLED dimensions (§5) | U |
+
+End-paragraph total: **2**. The paragraph also states the reason Venezuela's UCDP
+panel is a vertical line with no Spearman (the same reason: a point has no
+quartiles), and that the divergence is drawn in the one-picture scatter (diamonds
+and triangles) and tabulated in the comparison below, not coupled. Coupling section
+total 456 → 458.
+
+## 5. Comparison — "A second count of deaths" (v9)
+
+A whole new section between the coupling and IPC sections. Two death counts, never
+merged: UCDP organised violence (distributions, fitted P10/P50/P90) against ACLED
+political violence (one published point per crisis, no spread). All values from
+`acled-deaths-source.json` (vendored, sha256-checked by the verifier) and
+`weighted-v6.json`; the class key is the source JSON's `classes` dict verbatim.
+Section total **267**, all V — `verify_page.py` checks every row, bar, marker, tag
+and prose number exactly.
+
+### 5a. Intro prose
+
+| # | Displayed | Location | Source | Status |
+|---|---|---|---|---|
+| 5a.1 | 25 | "each bucket with a 25-death-per-year threshold" | UCDP event-count threshold (design §2) | V |
+| 5a.2 | two *(word)* | "two different quantities, not two estimates of one thing" (first "two") | The two death counts | V |
+| 5a.3 | two *(word)* | Same sentence (second "two") | Same | V |
+| 5a.4 | one *(word)* | "not two estimates of one thing" | Same | V |
+| 5a.5 | one *(word)* | "one fatality estimate per event" | ACLED methodology (design §2) | V |
+| 5a.6 | two *(word)* | "so the two death counts can be compared crisis by crisis" | The two dimensions | V |
+| 5a.7 | one *(word)* | "ranked as one series" | No ACLED total; the two counts are not one series | V |
+
+Intro total: **7**. ("one-sided" in "one-sided violence" is a fixed term and is not
+counted — inventory §11 item 10.)
+
+### 5b. Comparison chart — UCDP bar vs ACLED marker, log deaths axis
+
+Axis X(v) = 150 + log10(max(v,1)) / log10(200000) × 540, rows at cy = 28 + i×34 + 17
+in UCDP fitted-median-deaths descending order. Grey bar = fitted P10–P90 (3 numbers),
+median tick; marker = ACLED point (1 number); tag = the figure + class superscript
+(1 number where plotted). Gap rows show "no published ACLED 2025 figure" (1 number:
+2025) and South Sudan's Q2-only tag shows 927 (1 number, no marker).
+
+| Item | Numbers |
+|---|---|
+| X ticks: 1, 10, 100, 1,000, 10,000, 100,000 | 6 |
+| Bars: 14 × (P10, P50, P90) | 42 |
+| Markers: 11 plotted ACLED figures | 11 |
+| Tags: 11 figure tags + South Sudan 927 + 2 gap labels ("no published ACLED 2025 figure") | 14 |
+| Chart subhead: "The grey bar is the UCDP fitted distribution (P10–P90, median tick); the marker is the single ACLED published figure…" — 12 (the "12-month window" in "a shifted 12-month window"), 2025, "single", "three" (three event types) | 4 |
+| **Chart total** | **77** |
+
+Marker forms (design §4): solid diamond = class B (Burkina Faso, DR Congo, Chad);
+open diamond + rightward arrow = a lower bound (class C "over"/"≥": Myanmar, Sudan,
+Syria; class E H1-only: Afghanistan, Venezuela, Yemen); triangle = class D shifted
+window (Gaza & OPT, Ukraine). No marker = class F/G (South Sudan, Colombia, Haiti).
+
+### 5c. Comparison table — one row per crisis, UCDP-median-deaths descending
+
+Columns: crisis; UCDP fitted P10 / median / P90 (3); ACLED figure + class (1 where
+shown); coverage class & window / vintage (window dates and secondary-figure
+breakdowns as stated in the source); other ACLED figure (1 where one exists, with
+its window); ACLED multiplier (1 where computed); ACLED-weighted need, median (1
+where computed). Per-row counts (verifier's exact-row checks): Ukraine 12, Sudan 12,
+Gaza & OPT 12, DR Congo 12, Burkina Faso 12, Syria 10, Haiti 9, Myanmar 16, Yemen 12,
+Colombia 4, South Sudan 10, Afghanistan 12, Chad 8, Venezuela 12. **Table total 153.**
+
+| Crisis | UCDP fitted P10 / median / P90 | ACLED figure | Window / vintage | Other ACLED figure | ACLED multiplier | ACLED-weighted need |
+|---|---|---|---|---|---|---|
+| Ukraine | 93,254 (81,684–129,558) | ~78,000ᴰ | 1 Dec 2024–28 Nov 2025 (shifted 12-month window) ACLED Conflict Index, Dec 2025 | — | ~1.9955 | ~21.55M |
+| Sudan | 71,334 (26,074–91,858) | over 17,000ᶜ | 1 Jan–28 Nov 2025 ACLED Conflict Watchlist report, Dec 2025 | ~19,000 — Full calendar year 2025 (secondary, rounded) | ≥1.2170 | ≥40.66M |
+| Gaza & OPT | 14,274 (13,708–17,440) | ~18,350ᴰ | 1 Dec 2024–28 Nov 2025 (shifted 12-month window), OPT-wide ACLED Conflict Index, Dec 2025 | — | ~1.2342 | ~4.44M |
+| DR Congo | 9,819 (7,865–29,099) | 6,969ᴮ | Full-year 2025, three event types only — Darkwater casualty tracker (secondary) | 3,453ᴱ H1 2025 only (Q1 2,583 + Q2 870) | 1.0889 | 16.57M |
+| Burkina Faso | 4,551 (4,275–6,237) | 5,209ᴮ | Full-year 2025, three event types only — Darkwater casualty tracker (secondary) | 3,539ᴱ H1 2025 only (Q1 1,819 + Q2 1,720) | 1.0665 | 4.70M |
+| Syria | 3,450 (3,148–3,758) | ≥7,692ᶜ | 1 Jan–28 Nov 2025 ACLED year review, Dec 2025 | — | ≥1.0982 | ≥17.13M |
+| Haiti | 2,368 (2,164–3,761) | — | No published ACLED 2025 figure. Vintage break: ACLED's 31 Mar 2026 ORDEDH integration added 4,011 deaths (Jan 2024–Oct 2025); pre- and post-break figures are not comparable. | — | — | — |
+| Myanmar | 2,327 (1,900–6,475) | over 13,700ᶜ | 1 Jan–28 Nov 2025 ACLED Conflict Watchlist report, Dec 2025 | ~15,100ᴰ 1 Dec 2024–28 Nov 2025 (shifted 12-month window) | ≥1.1749 | ≥19.60M |
+| Yemen | 1,716 (1,056–2,055) | 1,896ᴱ (H1) | H1 2025 only (1 Jan–30 Jun 2025) ACCORD Q1+Q2 (ACLED dataset 1 Aug 2025) | — | ≥1.0242 | ≥23.58M |
+| Colombia | 987 (818–1,194) | — | No published ACLED 2025 figure | — | — | — |
+| South Sudan | 660 (621–823) | 927ᶠ | Q2 2025 only (1 Apr–30 Jun 2025) ACCORD Q2 (ACLED dataset 1 Aug 2025) | — | — | — |
+| Afghanistan | 331 (180–852) | 475ᴱ (H1) | H1 2025 only (1 Jan–30 Jun 2025) ACCORD Q1+Q2 (ACLED dataset 1 Aug 2025) | — | ≥1.0061 | ≥22.13M |
+| Chad | 174 (150–190) | 247ᴮ | Full-year 2025, three event types only — Darkwater casualty tracker (secondary) | — | 1.0032 | 4.06M |
+| Venezuela | 2 (2–2) | 239ᴱ (H1) | H1 2025 only (1 Jan–30 Jun 2025) ACCORD Q1+Q2 (ACLED dataset 1 Aug 2025) | — | ≥1.0031 | ≥12.37M |
+
+The plotted figure is the ACLED-primary one where two exist (Myanmar over 13,700,
+Sudan over 17,000); the secondaries are tabled alongside (Myanmar ~15,100 shifted,
+Sudan ~19,000 full-year rounded, DR Congo 3,453 H1, Burkina Faso 3,539 H1). The
+Haiti vintage break (31 Mar 2026 ORDEDH integration, 4,011 deaths Jan 2024–Oct 2025)
+lives in Haiti's window cell. South Sudan's Q2-only 927 has no multiplier and no
+marker by design — it already exceeds the model's UCDP P90 (825).
+
+### 5d. Method note + class-A paragraph
+
+| # | Displayed | Location | Source | Status |
+|---|---|---|---|---|
+| 5d.1 | 1 | "The ACLED multiplier is 1 + (ACLED figure ÷ 78,350)" | Design §3; v1 denominator | V |
+| 5d.2 | 78,350 | Same formula | `mc-spec-v4.json` max_deaths | V |
+| 5d.3 | 927 | "South Sudan's Q2-only 927 already exceeds the model's UCDP P90 (825)" | `acled-deaths-source.json` | V |
+| 5d.4 | 823 | Same sentence (UCDP P90) | `weighted-v6.json` South Sudan deaths.p90 = 823 (the comparison table shows 660 (621–823)) | V |
+| 5d.5 | 2025 | Class-A paragraph: "no full-year 2025 ACLED figure…" | `acled-deaths-source.json` classes.A | V |
+| 5d.6 | 2025 | Same paragraph: "the ACCORD quarterly series stopped after Q2 2025" | ACCORD series end | V |
+| 5d.7 | 2024 | Same paragraph: "the 2024 pattern of a February annual was not repeated for 2025" | 2024 annual pattern | V |
+| 5d.8 | 2025 | Same sentence ("…was not repeated for 2025") | Same | V |
+| 5d.9 | fourteen *(word)* | Same paragraph: "…exists for any of the fourteen crises" | Count of crises | V |
+
+Method note total: **4** (5d.1–5d.4). Class-A paragraph total: **5** (5d.5–5d.9).
+The class-A emptiness is itself the finding: no full-year 2025 ACLED figure,
+covering all event types and published by ACLED, exists for any crisis.
+
+Note on 5d.4 (corrected in the v9 verify pass): the builder first carried the
+method note as "UCDP P90 (825)" — 825 is the UCDP **stated high** for South Sudan
+(`data-v5.csv`), carried over from the design doc's §2 table, which lists
+low/best/high (621/661/825). The fitted P90 is 823 (`weighted-v6.json`, and the
+comparison table on the same page shows 660 (621–823)). The note now says 823,
+matching the table. The design doc's §2 note still says "(825)" and
+`methodology-v9.md`'s paraphrase of the design doc's §2 notes still mixes stated
+and fitted figures in the same way (Gaza P90 15,244 is the stated high; the fitted
+P90 is 17,440; Sudan P50 75,174 is the stated best; the fitted P50 is 71,334) —
+the claims hold under either number, but the labels conflate the two. Flagged for
+the design doc, not the page: the page uses fitted values throughout.
+
+### 5e. Coverage-class key table
+
+Exact rows from `acled-deaths-source.json` `classes` (A–G). Per-row counts:
+A 1, B 2, C 5, D 8, E 3, F 1, G 1. **Key total 21.**
+
+| Class | Meaning (as displayed) |
+|---|---|
+| A | Full-year 2025, all event types, ACLED-published. No crisis has this. |
+| B | Full-year 2025, three event types only (battles + explosions/remote violence + violence against civilians), secondary aggregation of ACLED's public Africa aggregated data file. Riots, protests, strategic developments excluded. |
+| C | Near-year 1 Jan–28 Nov 2025, ACLED-published (Conflict Watchlist reports, Dec 2025). December 2025 missing; 'over'/'≥' figures are lower bounds. |
+| D | Shifted 12-month window 1 Dec 2024–28 Nov 2025, ACLED Conflict Index. Includes December 2024, excludes December 2025. Not calendar 2025. |
+| E | H1 2025 only (ACCORD Q1+Q2 sums, ACLED dataset as of 1 Aug 2025). A lower bound on the year, not a total. |
+| F | Q2 2025 only. South Sudan (Q1 PDF not retrievable, so no H1 sum can be formed). |
+| G | No published ACLED 2025 figure. |
+
+Class A is empty — no crisis has one. The key's window dates are the same dates as
+the table's window cells; the per-crisis figures and classes are cross-checked
+against `acled-provenance.md` by the verifier's DATA section.
+
+Section 5 arithmetic: intro 7 + chart 77 + table 153 + method note 4 + class-A 5 +
+key 21 = **267**.
 
 ### 5a. Intro prose
 
@@ -469,7 +645,7 @@ DRC total: **12** (5d.16–5d.27). The verifier weights the DRC finding 13: its
 "Only 32 trials in 10,000 above the 26.5M IPC count" check carries n=4 for a
 string displaying exactly three numerals (32, 10,000, 26.5) — a verifier
 overweight of 1, left open (the weight is the verifier's to change, not this
-inventory's to absorb by inventing a number); see §10 item 6.
+inventory's to absorb by inventing a number); see §11 item 6.
 
 Yemen finding ("no longer a crossing"):
 
@@ -508,12 +684,12 @@ repo). "Myanmar ±0.45M on a +3.83M median gap; Haiti ±0.12M on a +0.58M gap" �
 "DR Congo's 28.8M forecast through December 2026 was not used" — **28.8 U, 2026 U**.
 "Sudan's IPC is February–May 2026, South Sudan's April–July 2026" — **2026 U, 2026 U**
 (two vintage ranges, two displayed years — corrected 2026-12-08; an earlier version
-of this paragraph counted one 2026 for both ranges, and §9 counted one 2026 for the
+of this paragraph counted one 2026 for both ranges, and §10 counted one 2026 for the
 whole method note). "Yemen's '~18.1M' is approximate" — **18.1 P** (table cell V).
 Method-note total: **14** (0.5 + 12.4, 13.3, 5.7, 5.94 + ±0.45, ±0.12 + +3.83,
 +0.58 + 28.8 + three 2026s + 18.1).
 
-## 6. Footnotes — "What this chart does not show" (12 items)
+## 7. Footnotes — "What this chart does not show" (16 items)
 
 At v5 no verifier touched the notes (all U below). `verify_page.py` now checks every
 footnote number exactly against `data-v5.csv`, `mc-spec-v6.json`,
@@ -522,7 +698,7 @@ footnote number exactly against `data-v5.csv`, `mc-spec-v6.json`,
 checked against their stated doc or literal, not a data file. Sources given per
 number; "external" = the underlying analysis note lives outside this repo
 (`~/workspace/humanitarian-treemap/`), which the whole-page verifier cannot rely on
-unless it is vendored in — the IPC provenance now is (`ipc-provenance.md`, §8 item 5).
+unless it is vendored in — the IPC provenance now is (`ipc-provenance.md`, §9 item 5).
 
 ### Footnote 1 — distributions, v3 refit, v4 (one `<li>`, three parts)
 
@@ -569,6 +745,26 @@ unless it is vendored in — the IPC provenance now is (`ipc-provenance.md`, §8
 
 Footnote 1 total at v8: **71** (47 + 24 v8: 3 + 6 + 3 + 6 + 6).
 
+v9 adds a fourth part to footnote 1 — "A second count of deaths" (see
+`methodology-v9.md`), **+11**:
+
+| Displayed | Location / wording | Source |
+|---|---|---|
+| 1 | "rescaling the need figure by 1 + (ACLED figure ÷ 78,350)" — the "1" in the formula | Design §3; v1 denominator |
+| 78,350 | Same formula | `mc-spec-v4.json` max_deaths |
+| 2025 | "Class A is empty: no full-year 2025 ACLED figure exists for any crisis" | `acled-deaths-source.json` classes.A |
+| one *(word)* | "The plotted figure is the ACLED-primary one where two exist" | Myanmar + Sudan have secondaries |
+| two *(word)* | Same sentence ("where two exist") | Same |
+| 13,700 | "Myanmar's ACLED-weighted median uses over 13,700 (≥19.60M)" | `acled-deaths-source.json` Myanmar |
+| 19.60 | Same (Myanmar ACLED-weighted median) | Need P50 16.7M × ≥1.1749 |
+| 17,000 | "Sudan's uses over 17,000 (≥40.66M)" | `acled-deaths-source.json` Sudan |
+| 40.66 | Same (Sudan ACLED-weighted median) | Need P50 33.4M × ≥1.2170 |
+| 15,100 | "the shifted/secondary figures (~15,100 and ~19,000) are tabled alongside" | `acled-deaths-source.json` Myanmar secondary |
+| 19,000 | Same (Sudan secondary) | `acled-deaths-source.json` Sudan secondary |
+| — | "No model figure moves: the treemap stays UCDP-weighted" displays no numeral | — |
+
+Footnote 1 total at v9: **82** (71 + 11: the v9 part's two checks weigh 3 + 8).
+
 ### Footnote 2 — Myanmar's toll
 
 | Displayed | Location / wording | Source |
@@ -576,7 +772,7 @@ Footnote 1 total at v8: **71** (47 + 24 v8: 3 + 6 + 3 + 6 + 6).
 | 2,317 | "Myanmar's toll is the widest spread on the chart: 2,317 to 16,927 deaths" | `data-v4.csv` Myanmar deaths best = 2317 |
 | 16,927 | Same range | `mc-spec-v4.json` P95 = 16927 |
 | 2,317 | "UCDP counts 2,317" | `data-v4.csv` |
-| 15,468 | "ACLED counts 15,468" | **UNTRACEABLE in repo** — in no data file (see §8) |
+| 15,468 | "ACLED counts 15,468" | **UNTRACEABLE in repo** — in no data file (see §9) |
 | 16,927 | "and IISS 16,927" | `mc-spec-v4.json` P95 |
 | 17.4 | "Myanmar's median weighted area (17.4M)" | `weighted-v6.json` Myanmar weighted.p50 = 17.37 |
 | 19.4 | "below the v1 figure (19.4M)" | v1 Myanmar weighted area, hardcoded in `build_treemap_v2.py:702` |
@@ -591,7 +787,7 @@ Footnote 1 total at v8: **71** (47 + 24 v8: 3 + 6 + 3 + 6 + 6).
 | 75,174 | "UCDP's organised-violence total is 75,174" | `data-v4.csv` Sudan deaths best = 75174 |
 | 20,890 | "(low 20,890, high 90,837)" | `data-v4.csv` Sudan deaths low = 20890 |
 | 90,837 | Same parenthetical | `data-v4.csv` high |
-| 62,775 | "of which 62,775 are one-sided killings of civilians" | **UNTRACEABLE in repo** — in no data file (see §8) |
+| 62,775 | "of which 62,775 are one-sided killings of civilians" | **UNTRACEABLE in repo** — in no data file (see §9) |
 | 71,334 | "The fitted median is 71,334 deaths" | `weighted-v4.json` Sudan deaths.p50 = 71334 |
 
 ### Footnote 4 — Gaza
@@ -685,7 +881,7 @@ percentages plus 1, 2026 (the ~1 Dec group) + 2026 (August) + 4, 2026 (September
 26, 2026 (July). All seven percentages are in `data-v4.csv` (funding coverage); the
 vintages are each row's year field. An earlier version of this footnote claimed all
 seven figures were "as of about 1 December 2026" — three were older (Colombia Aug 2026,
-South Sudan 4 Sep 2026, Haiti 26 Jul 2026); corrected 2026-12-08, see §10 item 7.
+South Sudan 4 Sep 2026, Haiti 26 Jul 2026); corrected 2026-12-08, see §11 item 7.
 
 | Crisis | Displayed | Source row |
 |---|---|---|
@@ -697,7 +893,47 @@ South Sudan 4 Sep 2026, Haiti 26 Jul 2026); corrected 2026-12-08, see §10 item 
 | South Sudan | 35.7% | `data-v4.csv` South Sudan funding 35.7 ($522.6M of $1.46B) |
 | Burkina Faso | 31.7% | `data-v4.csv` Burkina Faso funding 31.7 ($208M of $658M) |
 
-### Footnote 12 — the coupling is drawn, not just stated
+### Footnote 12 — the ACLED dimension is a point, not a distribution
+
+| Displayed | Location / wording | Source |
+|---|---|---|
+| one *(word)* | "ACLED publishes one fatality figure per crisis and no low/high range, so no spread was invented" | `acled-deaths-source.json`: one figure per crisis |
+
+Footnote 12 total: **1**. The note also states the ACLED-weighted column is a
+median only (no P10/P90, no core/frame) and the ACLED multiplier is a scalar,
+not a distribution — no numerals.
+
+### Footnote 13 — the ACLED figures do not share one window, scope, or vintage
+
+| Displayed | Location / wording | Source |
+|---|---|---|
+| one *(word)* | "The ACLED figures do not share one window, scope, or vintage" | The two dimensions (§5) |
+| three *(word)* | "H1-only, near-year, shifted-window and three-event-type figures sit in the same comparison figure" | Coverage classes C/D/E/B |
+| one *(word)* | "They must not be summed, averaged, or ranked as one series" | No ACLED total |
+
+Footnote 13 total: **3**. The class range "A–G" is letters, not a number.
+
+### Footnote 14 — no ACLED coupling exists or is shown
+
+| Displayed | Location / wording | Source |
+|---|---|---|
+| single *(word)* | "Conditioning need on a single ACLED figure per crisis is conditioning on a constant" | `acled-deaths-source.json`: one figure per crisis |
+
+Footnote 14 total: **1**. The coupling section stays UCDP-only by design (§4g).
+
+### Footnote 15 — "UCDP" means UCDP-centred, not UCDP-pure
+
+| Displayed | Location / wording | Source |
+|---|---|---|
+| 18,447 | "Sudan's P05 (18,447) … [is an] ACLED [figure]" | `mc-spec-v6.json` Sudan deaths_quantiles P05 (ACLED tail anchor) |
+| 78,350 | "Ukraine's P05 (78,350) [is an] ACLED [figure]" | `mc-spec-v6.json` Ukraine deaths_quantiles P05; also the multiplier denominator |
+| 16,927 | "Myanmar's P95 (16,927) is IISS" | `mc-spec-v6.json` Myanmar deaths_quantiles P95 (IISS tail anchor) |
+
+Footnote 15 total: **3**. (P05/P95 are labels, not counted.) The current UCDP fits
+already contain ACLED figures as tail anchors; the new ACLED dimension is a
+standalone point per crisis, not a tail anchor inside a UCDP fit.
+
+### Footnote 16 — the coupling is drawn, not just stated
 
 | Displayed | Location / wording | Source |
 |---|---|---|
@@ -707,29 +943,34 @@ South Sudan 4 Sep 2026, Haiti 26 Jul 2026); corrected 2026-12-08, see §10 item 
 | 0.5 | "The correlation is a modelling choice (rho = 0.5, Gaussian copula)" | `mc-spec-v4.json` rho |
 | 2 | v7: "Venezuela as a vertical line at its point-valued deaths (2)" (was "Venezuela as the only single point in both dimensions", counted as the word 1) | `coupling-v5.json` degenerate deaths-point = [Venezuela] |
 
-## 7. Sources paragraph (+ PNG-export duplicate)
+## 8. Sources paragraph (+ PNG-export duplicate)
 
 | # | Displayed | Location | Source | Status |
 |---|---|---|---|---|
-| 7.1 | 2026 | "OCHA Global Humanitarian Overview 2026" | Need source year | U |
-| 7.2 | 2026 | "via Concern Worldwide's 2026 ranking" | Ranking year | U |
-| 7.3 | 2025 | "2025 conflict deaths" | Deaths year | U |
-| 7.4 | 26.1 | "UCDP Country-Year Dataset on Organized Violence v26.1" | Dataset version, `data-v4.csv` | U |
-| 7.5 | 2025 | "IISS Armed Conflict Survey 2025" | Survey year | U |
-| 7.6 | 2026 | "ACAPS INFORM Severity Index, September 2026" | Release date | U |
-| 7.7 | 10,000 | "sampled 10,000 times with the sipkit kernel" | SLURP trials | U |
-| 7.8 | 1956 | "HDR PRNG seed 1956" | `mc-spec-v4.json` seed; `weighted-v4.json` seed | U |
-| 7.9 | 0.5 | "Gaussian copula rho 0.5" | `mc-spec-v4.json` rho | U |
-| 7.10 | 8 | "Built 8 December 2026" | Build date (build-time literal `BUILT_DATE`) | U |
-| 7.11 | 2026 | Same sentence | Build year | U |
-| 7.12 | 8 | "Supersedes the 8 December v7 chart" | Previous build date | U |
-| 7.13 | 7 | "8 December v7 chart" — the superseded version digit is displayed but not counted (the verifier weights the supersedes check 1, for the day) | — | U |
-| 7.14 | 3 | "IPC Phase 3+ counts" | IPC phase label (categorical, not a quantity) | U |
+| 8.1 | 2026 | "OCHA Global Humanitarian Overview 2026" | Need source year | U |
+| 8.2 | 2026 | "via Concern Worldwide's 2026 ranking" | Ranking year | U |
+| 8.3 | 2025 | "2025 deaths, organised violence (UCDP)" (v9 wording; was "2025 conflict deaths") | Deaths year | U |
+| 8.4 | 26.1 | "UCDP Country-Year Dataset on Organized Violence v26.1" | Dataset version, `data-v4.csv` | U |
+| 8.5 | 2025 | "IISS Armed Conflict Survey 2025" | Survey year | U |
+| 8.6 | 2026 | "ACAPS INFORM Severity Index, September 2026" | Release date | U |
+| 8.7 | 10,000 | "sampled 10,000 times with the sipkit kernel" | SLURP trials | U |
+| 8.8 | 1956 | "HDR PRNG seed 1956" | `mc-spec-v4.json` seed; `weighted-v4.json` seed | U |
+| 8.9 | 0.5 | "Gaussian copula rho 0.5" | `mc-spec-v4.json` rho | U |
+| 8.10 | 8 | "Built 8 December 2026" | Build date (build-time literal `BUILT_DATE`) | U |
+| 8.11 | 2026 | Same sentence | Build year | U |
+| 8.12 | 8 | "Supersedes the 8 December v8 chart" | Previous build date | U |
+| 8.13 | 8 | "8 December v8 chart" — the superseded version digit is displayed but not counted (the verifier weights the supersedes check 1, for the day) | — | U |
+| 8.14 | 3 | "IPC Phase 3+ counts" | IPC phase label (categorical, not a quantity) | U |
+| 8.15 | 2025 | v9: "2025 deaths, political violence (ACLED): one published figure per crisis, with its coverage class — ACLED / ACCORD quarterly updates (ACLED dataset 1 Aug 2025); ACLED Conflict Watchlist / Conflict Index Dec 2025; darkwater-research.com casualty tracker (secondary aggregation of ACLED's public Africa file) — each figure's source is named in the comparison table, and the full sources are in <i>acled-deaths-source.json</i>, verified against <i>acled-provenance.md</i>" — the leading 2025 | Deaths year (ACLED dimension) | U |
+| 8.16 | one *(word)* | Same sentence ("one published figure per crisis") | `acled-deaths-source.json` | U |
+| 8.17 | 1 | Same sentence ("ACLED dataset 1 Aug 2025") | ACCORD dataset vintage | U |
+| 8.18 | 2025 | Same sentence ("1 Aug 2025") | Same | U |
+| 8.19 | 2025 | Same sentence ("Conflict Index Dec 2025") | ACLED Conflict Index vintage | U |
 
-Note on 7.13: the literal text is "Supersedes the 8 December v7 chart." — the version
-digit 7 is displayed but not weighted, matching the verifier's supersedes check (n=1).
-Sources-paragraph total is **13 numbers**
-(7.1–7.12 + 7.14). The H1 years in §1 are counted once each (the `<title>` repeats them,
+Note on 8.13: the literal text is "Supersedes the 8 December v8 chart." — the version
+digit 8 is displayed but not weighted, matching the verifier's supersedes check (n=1).
+Sources-paragraph total is **18 numbers**
+(8.1–8.12 + 8.14 + 8.15–8.19). The H1 years in §1 are counted once each (the `<title>` repeats them,
 but the title is not displayed on the page).
 
 The `<script>` block's `SOURCES_TEXT` and export legend repeat these numbers verbatim
@@ -738,20 +979,29 @@ PNG export footer. They are duplicates of on-page numbers, not separately displa
 are **not counted**. Non-data numbers in the script (PNG scale 2, pad 12, 880×600,
 1808×2018 export, 385-unit legend band) are layout constants, not displayed data.
 
-## 8. Methodology references on the page
+## 9. Methodology references on the page
 
-- The page links **`methodology-v8.md`** in footnote 1 (v8 part) and the IPC method
+- The page links **`methodology-v9.md`** in footnote 1 (v9 part) and the comparison
+  method note, **`methodology-v8.md`** in footnote 1 (v8 part) and the IPC method
   note, **`methodology-v7.md`** in footnote 1 (v7 part), **`methodology-v5.md`** in the
   IPC method note, and **`methodology-v4.md`** once, in footnote 1 (v4 part): "the low
   and high were retrieved from UCDP's own country-year file; see methodology-v4.md". Numbers in methodology-v4.md that also
   appear on the page: Afghanistan 180/332/870, weighted 22.05–22.24M around 22.09M,
   totals under 0.1%, Venezuela the only point left (superseded at v7).
+- Numbers in methodology-v9.md that also appear on the page: the ACLED dimension
+  (§5) — the eleven plotted figures, the two secondaries (Myanmar ~15,100, Sudan
+  ~19,000), the multipliers and ACLED-weighted medians (Myanmar ≥19.60M, Sudan
+  ≥40.66M), the class key, South Sudan's Q2-only 927 against UCDP P90 823, and the
+  UCDP-centred tail anchors (Sudan P05 18,447, Ukraine P05 78,350, Myanmar P95
+  16,927). The doc's §2-notes paraphrase mixes stated low/best/high with fitted
+  P10/P50/P90 labels in the same way the design doc does (see §5d note on 823);
+  the page itself uses fitted values throughout.
 - Numbers in methodology-v8.md that also appear on the page: the three corrected fits
   (Sudan 30.4/33.7, Yemen 22.3/23.1, Myanmar 16.2/21.9), the ~3% bow (M(0.1) 15.81M,
   M(0.5) 16.68M vs stated 16.2M), the v8 totals (need 186.12M, weighted 236.55M), the
   IPC consequences (Yemen 0.00%, Sudan 0.00%, Myanmar gap P90 8.93M, summed gap
   16.24/19.33/25.25M).
-- Numbers in methodology-v5.md that also appear on the page: the full IPC table (§5b),
+- Numbers in methodology-v5.md that also appear on the page: the full IPC table (§6b),
   summed gap 13.47/18.33/23.10M, 99.99%, trial 1374 / −0.25M, sum of medians 18.09M
   (+0.24M), spans 9.60/27.08M, correlation −0.015 to +0.017, counts 32 / 767 / 1,
   pin_min/max 44.72 / 9.72 / 18.22, midpoints 12.4–13.3 / 5.7–5.94 (±0.45 / ±0.12),
@@ -764,6 +1014,15 @@ are **not counted**. Non-data numbers in the script (PNG scale 2, pad 12, 880×6
   mean −0.002; trial-1374 decomposition (DRC −11.20M + Yemen PiN 12.58M).
 - The sources paragraph names `data-v5.csv`, `mc-spec-v6.json`, `weighted-v6.json`,
   `ipc-gap-v6.json` and `ipc-provenance.md` (see item 5 below).
+- The ACLED dimension is vendored in-repo like the IPC provenance: every figure,
+  class, window and secondary in `acled-deaths-source.json`, transcribed from the
+  dig in `acled-provenance.md` (values, sources and coverage classes, transcribed
+  exactly, not re-derived). `verify_page.py` checks the vendored file's sha256, its
+  denominator (78,350), every per-crisis figure/class against the provenance doc,
+  and the recomputed multipliers and ACLED-weighted medians against design §3 —
+  so the ACLED provenance is now checked in-repo. The dig itself stays in the
+  working directory; at v9 the sources paragraph and the comparison method note
+  cite `acled-deaths-source.json` instead of the dig by name.
 
 ### Numbers whose source could NOT be traced
 
@@ -775,7 +1034,7 @@ are **not counted**. Non-data numbers in the script (PNG scale 2, pad 12, 880×6
    Myanmar rows carry only UCDP 2317/2280/3322; `mc-spec-v4.json` carries 16927 as P95).
 3. **Severity for 9 of 14 crises** — Sudan 9.5, Yemen 9.3, Afghanistan 9.2, Syria 8.9,
    Myanmar 9.5, DR Congo 9.2, Ukraine 9.1, South Sudan 9.5, Haiti 8.9. These exist only as
-   the hand-typed `META` literal in `build_treemap_v8.py`. `data-v5.csv` carries
+   the hand-typed `META` literal in `build_treemap_v9.py`. `data-v5.csv` carries
    severity rows for only 5 crises (Gaza 8.4, Chad 8.4, Venezuela 8.5, Colombia 8.5,
    Burkina Faso 8.4). The Gaza row's note says the other nine "match the project's
    already-verified list exactly" — that list is not a file in this repo. (Affects 9 tile
@@ -796,40 +1055,41 @@ are **not counted**. Non-data numbers in the script (PNG scale 2, pad 12, 880×6
 6. **19.4M** — Myanmar v1 weighted area. Traceable only to a hardcoded literal in
    `build_treemap_v2.py:702`; no v1 data file survives in the repo.
 
-## 9. Coverage summary
+## 10. Coverage summary
 
 Counts below count each displayed occurrence separately (a value shown in both tile and
 table counts twice). The `n/a` markers (12: 6 panel headers + 6 table rows) and the 2
-dagger markers are non-numeric and excluded from the 1,175.
+dagger markers are non-numeric and excluded from the 1,513.
 
 | Section | Numbers | V | P | U |
 |---|---|---|---|---|
 | 1. Title + lede | 9 | 0 | 0 | 9 |
 | 2. Treemap tiles (text 47 + geometry 27) | 74 | 0 | 0 | 74 |
-| 3. Legend (intro/formula/ramp 14 + table 182) | 196 | 0 | 0 | 196 |
-| 4. Coupling | 456 | 141 | 124 | 191 |
-| 5. IPC gap | 159 | 95 | 30 | 34 |
-| 6. Footnotes (12 items) | 147 | 0 | 0 | 147 |
-| 7. Sources paragraph | 13 | 0 | 0 | 13 |
-| 8. One picture (v8) | 121 | 121 | 0 | 0 |
-| **Total** | **1,175** | **357** | **154** | **664** |
+| 3. Legend (intro/formula/ramp 15 + table 205) | 220 | 0 | 0 | 220 |
+| 4. Coupling | 458 | 141 | 124 | 193 |
+| 5. Comparison (v9) | 267 | 267 | 0 | 0 |
+| 6. IPC gap | 159 | 95 | 30 | 34 |
+| 7. Footnotes (16 items) | 166 | 0 | 0 | 166 |
+| 8. Sources paragraph | 18 | 0 | 0 | 18 |
+| 9. One picture (v8; diamonds v9) | 142 | 142 | 0 | 0 |
+| **Total** | **1,513** | **645** | **154** | **714** |
 
-Arithmetic: 9+74+196+456+159+147+13+121 = 1,175; 357+154+664 = 1,175. ✓ Counting rule: every
+Arithmetic: 9+74+220+458+267+159+166+18+142 = 1,513; 645+154+714 = 1,513. ✓ Counting rule: every
 displayed occurrence counts separately (a value in both tile text and legend table counts
 twice; a geometry encoding counts alongside its text twin). The 12 `n/a` markers, 2
 dagger markers and the 7,000 scatter dots are classes, not rows, and are excluded — as
 are the one-picture's 7,000 cloud dots (one class; their coordinates are checked against
 `one-picture-v8.json`).
 
-The verifier's tally is 1,177 — two more than this inventory. The 2-number difference
+The verifier's tally is 1,515 — two more than this inventory. The 2-number difference
 is the verifier's DRC "Only 32 trials" overweight (n=4 for a 3-number string, +1) and
 its Venezuela net overweight (+1: the conditional-table overweight of 2, partly offset
-by the scatter-Venezuela sentence underweight of 1), both left open; see §10 items 6
+by the scatter-Venezuela sentence underweight of 1), both left open; see §11 items 6
 and 9. The footnote-11 mixed vintages (+5) are in both tallies.
 
-Coupling detail (456 = intro 12 + scatter-intro 9 + panels 93 + marker geometry 106 +
+Coupling detail (458 = intro 12 + scatter-intro 9 + panels 93 + marker geometry 106 +
 Spearman prose 6 + Spearman table 10 + conditional intro 6 + conditional table 210 +
-method note 4; V = Spearman table 9 + conditional coupled P50/cut-offs 48 + degenerate
+method note 4 + end paragraph 2; V = Spearman table 9 + conditional coupled P50/cut-offs 48 + degenerate
 flat cells 72 + v7 additions 8 (intro-v7 4, "No crisis" 1, scatter-Venezuela 3) + v8
 additions 4 (intro-v8 8 replacing intro-v7 4);
 P = headers 8 + prose min/max 2 + coupled P10/P90 cells
@@ -844,17 +1104,24 @@ Yemen 8, everywhere-else 10, method note 3); U = 34, including all no-gap number
 midpoint ranges and half-widths, all trial counts (32) as prose, "about 15M",
 the method-note 2026s, and the 6 chart axis ticks.)
 
-Footnotes detail (147 = F1 71 + F2 7 + F3 8 + F4 4 + F5 5 + F6 5 + F7 19 + F8 3 + F9 2 +
-F10 4 + F11 14 + F12 5; all U in the v5-era scheme — `verify_page.py` now checks every
+Comparison detail (267 = intro 7 + chart 77 + table 153 + method note 4 + class-A
+paragraph 5 + class key 21; chart 77 = ticks 6 + bars 42 + markers 11 + tags 14 +
+subhead 4; V = all 267 — every one is an exact displayed-string or geometry check
+in `verify_page.py` against `acled-deaths-source.json` / `weighted-v6.json` /
+design §3).
+
+Footnotes detail (166 = F1 82 + F2 7 + F3 8 + F4 4 + F5 5 + F6 5 + F7 19 + F8 3 + F9 2 +
+F10 4 + F11 14 + F12 1 + F13 3 + F14 1 + F15 3 + F16 5; all U in the v5-era scheme — `verify_page.py` now checks every
 footnote number exactly, 18 of them unanchored against a stated doc or literal).
 
-One-picture detail (121 = H2 "Fourteen" 1 + axis titles 1 + x ticks 7 + y ticks 5 +
+One-picture detail (142 = H2 "Fourteen" 1 + axis titles 1 + x ticks 7 + y ticks 5 +
 median markers 42 (14 × x, y, r) + IPC segments 21 (7 × x, y1, y2) + DR Congo label
 26.5M 1 + crisis labels 28 (14 × x, y) + legend 3 (500, 10,000, 20th) + note 12
 (Venezuela 2 + 7.9 + 18.2, DR Congo 26.5 + 15 + 99.68, 500 + 10,000, "seven" × 2,
-seed 1956, "single" 1);
-V = all 121 — every one is an exact displayed-string or geometry check in
-`verify_page.py` against `one-picture-v8.json` / `ipc-gap-v6.json` / `weighted-v6.json`.
+seed 1956, "single" 1) + ACLED diamonds 21 (11 markers + 8 legend-line numbers +
+2 diamonds-paragraph numbers);
+V = all 142 — every one is an exact displayed-string or geometry check in
+`verify_page.py` against `one-picture-v8.json` / `ipc-gap-v6.json` / `weighted-v6.json` / `acled-deaths-source.json`.
 The 7,000 cloud dots are one class, excluded. Marker positions use the subsample
 medians, so the marker can sit a few percent off the published full-trial P50 — that
 is the subsample, not an error (worst 4.67%, Venezuela need). Myanmar's wide cloud
@@ -868,7 +1135,7 @@ kept as the record of what it was built to cover.**
 
 1. **Treemap verifier (new, ~281 numbers):** recompute `weighted-v4.json` from the SLURP
    with method="lower", then check lede totals, tile text, legend table, tile/core/frame
-   geometry, and severity — except severity for 9 crises has no repo source (§8.3).
+   geometry, and severity — except severity for 9 crises has no repo source (§9.3).
 2. **Coupling verifier gaps (~193 U + 123 P):** check the 8 header Spearman strings, the
    6 degenerate quartile cut-offs and 6 shifts, the 64 coupled P10/P90 cell strings, the
    4 conditional-intro P90 prose values, axis-tick labels, marker pixel positions, and the
@@ -877,13 +1144,13 @@ kept as the record of what it was built to cover.**
    paragraphs, no-gap paragraph, method note), the chart axis ticks, and the trial counts.
 4. **Footnotes + sources (~112 numbers):** check against `data-v4.csv`, `mc-spec-v4.json`,
    `weighted-v4.json`, `methodology-v3.md`/`methodology-v4.md` — except the 6 untraceable
-   items in §8, which no in-repo verifier can establish.
+   items in §9, which no in-repo verifier can establish.
 5. **Method discipline:** the three percentile methods (§0.1) must be kept separate; the
    1dp-table vs 2dp-tile multiplier split (§0.2) must be honoured; IPC PiN cells must be
    checked against nearest-rank SLURP percentiles, never against `weighted-v4.json`;
    footnote-7 need ranges are stated `mc-spec` points, not fitted percentiles.
 
-## 10. Corrections (2026-12-08, folded in during the regenerate-everything step)
+## 11. Corrections (2026-12-08, folded in during the regenerate-everything step)
 
 1. **Footnote 10 does not display 8.3 / 8.1** (see the correction note in the footnote-10
    table above). The live page says only "the Gaza-specific September score could not be
@@ -919,7 +1186,7 @@ kept as the record of what it was built to cover.**
      listed only 13. (b) No-gap +1: the Gaza sentence's "Phase 3+" displays a 3 the
      inventory did not list. (c) Method note +2: the page displays three 2026s (DR
      Congo forecast through December 2026; Sudan February–May 2026; South Sudan
-     April–July 2026); the inventory's §5d prose listed two 2026 entries and its §9
+     April–July 2026); the inventory's §6d prose listed two 2026 entries and its §10
      tally counted one. (d) DRC +1: the verifier's "Only 32 trials in 10,000 above
      the 26.5M IPC count" check carries n=4 for a string displaying exactly three
      numerals (32, 10,000, 26.5) — a verifier overweight of 1; the inventory's 12
@@ -933,7 +1200,7 @@ kept as the record of what it was built to cover.**
    all V, to both tallies equally — verifier 997 → 1,116, inventory 993 → 1,112. The
    +4 gap above is unchanged (1,116 vs 1,112), since the new section's `n=` weights
    were counted the same way in both places. The inventory header's old "970 total"
-   figure is corrected to 1,112 here (it predated the §9 table).
+   figure is corrected to 1,112 here (it predated the §10 table).
 6. **v7 reconciliation (2026-12-08) and the one piece left open.** The v7 additions
    are +30 in the verifier (coupling +10, footnotes +18, one-picture +2) and +30 in
    this inventory: coupling 443 → 453 (intro-v7 4, "No crisis" 1, scatter-Venezuela
@@ -995,3 +1262,54 @@ kept as the record of what it was built to cover.**
    verifier–inventory difference is 2 (was 1), both pieces left open
    deliberately — the weights are the verifier's to change, not this
    inventory's to absorb.
+10. **v9 reconciliation (2026-12-08) — the comparison section, and the counting
+    rule.** The v9 additions are +338 in both tallies: legend +24 (intro "single"
+    1, table ACLED cells 12 + weighted 11), one-picture +21 (11 diamond markers +
+    legend line 8 + diamonds paragraph 2), footnotes +19 (F1 v9 part 11, F12 1,
+    F13 3, F14 1, F15 3), sources +5 (the ACLED sentence), coupling +2 (the
+    no-ACLED-coupling end paragraph), comparison section +267 (intro 7, chart 77,
+    table 153, method note 4, class-A paragraph 5, class key 21). Inventory
+    1,175 → 1,513; verifier 1,177 → 1,515. The remaining 2-number difference is
+    unchanged: the DRC overweight (+1, item 4(d)) and the Venezuela net overweight
+    (+1, item 9), both left open deliberately. Data checks 774 → 827 (the new
+    ACLED DATA section). Unanchored 49 unchanged; no new unanchored item — every
+    v9 number anchors to `acled-deaths-source.json` / `weighted-v6.json` /
+    design §3. Sections renumbered for the new top-level §5 (comparison): IPC
+    §6, footnotes §7, sources §8, methodology §9, coverage §10, corrections §11;
+    the old F12 (coupling drawn) is now F16.
+    - **Counting rule (the verifier author's call, implemented in
+      `verify_page.py:_n_text`):** digit-runs count; spelled-out counts count
+      ("one", "two", "three", "fourteen", "single"); label digits do NOT count
+      (H1/Q1/Q2/Q4, P10/P50/P90/P05/P95, version tokens v6/v7/v8/v9 and
+      filenames); "one-picture" (the section name) and "one-sided" (fixed term)
+      do not count. Geometry counts alongside its text twin: a comparison-chart
+      bar = 3 (P10/P50/P90), a marker/diamond = 1 (the ACLED deaths value; its
+      height duplicates the median-need value already counted at the median
+      circle). The `(H1)` / `(Q2)` label digits in the legend and comparison
+      tags are not counted.
+    - **One counting bug found and fixed in the v9 pass:** `_n_text` counted the
+      "27" inside numeric HTML entities (`&#x27;`, the apostrophe in "ACLED's"
+      and in "'over'/'≥'") as displayed numbers. That inflated the class-key
+      total 21 → 26 (B +1, C +4) and the verifier tally to 1,520. `_n_text` now
+      unescapes entities before counting; the class key is 21 and the verifier
+      tally is 1,515.
+    - **One page number corrected in the v9 pass (not a counting question):**
+      the comparison method note said South Sudan's Q2-only 927 "already exceeds
+      the model's UCDP P90 (825)". 825 is the UCDP *stated high* (`data-v5.csv`),
+      carried from the design doc's §2 table (low/best/high 621/661/825); the
+      fitted P90 is 823 (`weighted-v6.json`, and the comparison table on the same
+      page shows 660 (621–823)). The builder literal is now 823, and
+      `methodology-v9.md`'s matching sentence is corrected the same way. The
+      claim holds under either number (927 exceeds both). The design doc's §2
+      note still says "(825)", and its §2-notes paraphrase in `methodology-v9.md`
+      still mixes stated and fitted labels (Gaza P90 15,244 is the stated high;
+      the fitted P90 is 17,440; Sudan P50 75,174 is the stated best; the fitted
+      P50 is 71,334) — flagged for the design doc, not the page, which uses
+      fitted values throughout.
+    - **The four new footnotes are not the four the v9 plan sketched.** An early
+      v9 note described F12–F15 as Haiti vintage break / South Sudan Q2-only /
+      H1-only / shifted window; the page as built carries four conceptual notes
+      instead (F12 point-not-distribution, F13 windows differ, F14 no coupling,
+      F15 UCDP-centred) and puts the vintage-break / Q2-only / H1-only / shifted
+      detail in the comparison table's window cells and the class key, where the
+      verifier checks them exactly. The inventory documents the page as built.

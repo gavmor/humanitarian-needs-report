@@ -39,7 +39,8 @@ The v3/v4/v5/v7/v8 background is in `methodology-v3.md` /
   manufactured anywhere.
 
 The two measure different things and must never be averaged or merged.
-The divergence itself is the story the new material tells: Syria's ACLED
+How much the count depends on the definition of violence is the story
+the new material tells: Syria's ACLED
 figure (≥7,692) is more than double UCDP's best (3,449); Myanmar's
 (over 13,700) sits at UCDP's P95, far above the fitted P50 (2,327); Sudan's
 (over 17,000) sits at UCDP's P05, ~4× below the fitted P50 (71,334);

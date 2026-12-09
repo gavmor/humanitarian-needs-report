@@ -1399,10 +1399,10 @@ check("coupling v9 end paragraph: no ACLED coupling panel (a point has "
       "and no correlation to compute" in flat
       and "the same reason Venezuela&rsquo;s UCDP panel is a vertical "
       "line with no Spearman" in flat
-      and "Where the two death counts diverge, the divergence is drawn in "
-      "the one-picture scatter above "
-      "(diamonds and triangles) and tabulated in the comparison below, "
-      "not coupled" in flat, n=2)
+      and "Both counts are drawn side by side in the one-picture "
+      "scatter above (diamonds and triangles) and tabulated in the "
+      "comparison below, not coupled; they measure different things, "
+      "so there is nothing to couple" in flat, n=2)
 
 section("PAGE comparison — 'A second count of deaths' (v9)")
 check("comparison section sits between the coupling and IPC sections",

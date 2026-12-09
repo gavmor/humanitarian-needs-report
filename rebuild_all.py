@@ -3,18 +3,23 @@
 
 Single entry point for the humanitarian-needs-report build:
 
-    SLURP v5 (input, NOT regenerated)
-      ├─ compute_weighted_v6.py  ──▶ weighted-v6.json
-      ├─ compute_coupling_v6.py  ──▶ coupling-v6.json
-      ├─ make_ipc_gap_v6.py      ──▶ ipc-gap-v6.json   (recomputed from the
-      │                                                 SLURP v5 trials;
+    SLURP v6 (input, NOT regenerated)
+      ├─ compute_weighted_v7.py  ──▶ weighted-v7.json
+      ├─ compute_coupling_v7.py  ──▶ coupling-v7.json
+      ├─ make_ipc_gap_v7.py      ──▶ ipc-gap-v7.json   (recomputed from the
+      │                                                 SLURP v6 trials;
       │                                                 ipc-gap-source.json
-      │                                                 is a cross-check only)
-      ├─ compute_one_picture_v8.py ──▶ one-picture-v8.json
-      │                              (reads ipc-gap-v6.json + weighted-v6.json)
-      └─ build_treemap_v9.py     ──▶ index.html
-                         (reads acled-deaths-source.json for the v9 ACLED
-                          comparison material; no SLURP/spec change)
+      │                                                 is a cross-check only;
+      │                                                 numbers identical to
+      │                                                 ipc-gap-v6.json —
+      │                                                 need trials bit-identical)
+      ├─ compute_one_picture_v9.py ──▶ one-picture-v9.json
+      │                              (reads ipc-gap-v7.json + weighted-v7.json)
+      └─ build_treemap_v10.py    ──▶ index.html
+                         (reads acled-deaths-source.json for the ACLED
+                          comparison material; the deaths dimension is the
+                          combined UCDP + ACLED distribution, SLURP v6 /
+                          spec v7 — see methodology-v10.md)
 
 Run:  python3 rebuild_all.py [--skip-page] [--report-only]
   --skip-page    regenerate the three JSON data files but not index.html
@@ -28,14 +33,14 @@ script on unchanged inputs reproduces all four outputs byte-for-byte.
 The SLURP itself is an INPUT, not regenerated: its coherence id is freshly
 random on every run by design (CoherenceId::fresh_stored() in rerun-slurp-v4),
 so regenerating it would change the file without changing any trial. See
-build-audit.md §5. To regenerate the SLURP from the spec, use rerun-slurp-v4
+build-audit.md §5. To regenerate the SLURP from the spec, use rerun-slurp-v6
 in the working directory (needs the sipkit checkout); that path is NOT part
 of this build.
 
 Known-stale inputs are surfaced in the build report only — no data value is
-changed here (e.g. mc-spec-v6.json's fits.coefficients_file still points at
-constrained-coeffs-v5.json while SLURP v5 was built from
-constrained-coeffs-v6.json; see verify_page.py WARN/VINTAGE).
+changed here (none are known at v10: mc-spec-v7.json's
+fits.coefficients_file points at constrained-coeffs-v7.json, the file SLURP
+v6 was built from; see verify_page.py WARN/VINTAGE).
 """
 import hashlib
 import json
@@ -45,8 +50,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 
-SLURP = HERE / "humanitarian-needs-v2.5.slurp.json"
-SPEC = HERE / "mc-spec-v6.json"
+SLURP = HERE / "humanitarian-needs-v2.6.slurp.json"
+SPEC = HERE / "mc-spec-v7.json"
 DATA_CSV = HERE / "data-v5.csv"
 IPC_SOURCE = HERE / "ipc-gap-source.json"
 ACLED_SOURCE = HERE / "acled-deaths-source.json"
@@ -67,16 +72,16 @@ ACLED_SOURCE_SHA256 = (
     "47fbf240669019c9bee7331b3c627ae8ab8a01a26e2cbd496402f122c1ec7d14")
 
 GENERATORS = [
-    ("weighted", ["python3", "compute_weighted_v6.py",
-                  "humanitarian-needs-v2.5.slurp.json", "weighted-v6.json"]),
-    ("coupling", ["python3", "compute_coupling_v6.py"]),
-    ("ipc-gap", ["python3", "make_ipc_gap_v6.py"]),
-    ("one-picture", ["python3", "compute_one_picture_v8.py"]),
-    ("page", ["python3", "build_treemap_v9.py"]),
+    ("weighted", ["python3", "compute_weighted_v7.py",
+                  "humanitarian-needs-v2.6.slurp.json", "weighted-v7.json"]),
+    ("coupling", ["python3", "compute_coupling_v7.py"]),
+    ("ipc-gap", ["python3", "make_ipc_gap_v7.py"]),
+    ("one-picture", ["python3", "compute_one_picture_v9.py"]),
+    ("page", ["python3", "build_treemap_v10.py"]),
 ]
 
-OUTPUTS = ["weighted-v6.json", "coupling-v6.json", "ipc-gap-v6.json",
-           "one-picture-v8.json", "index.html"]
+OUTPUTS = ["weighted-v7.json", "coupling-v7.json", "ipc-gap-v7.json",
+           "one-picture-v9.json", "index.html"]
 
 
 def sha256(path):
@@ -142,18 +147,17 @@ def build_report(slurp, spec):
     print()
     print("KNOWN-STALE INPUTS (surfaced, not changed — see verify_page.py "
           "WARN/VINTAGE):")
-    print("  - mc-spec-v6.json's fits.coefficients_file still points at "
-          "constrained-coeffs-v5.json, while SLURP v5 was built from "
-          "constrained-coeffs-v6.json (the three corrected fits match that "
-          "file exactly). The spec is Phase 1's already-pushed input and "
-          "was not edited in v8; verify_page.py warns about it.")
+    print("  - None known at v10: mc-spec-v7.json's fits.coefficients_file "
+          "points at constrained-coeffs-v7.json, the file SLURP v6 was "
+          "built from (slurp-v6-build-note.md).")
     print("  - Footnote-11 funding: the page states the mixed vintages "
           "(four as of about 1 December 2026; Colombia August 2026, "
           "South Sudan 4 September 2026, Haiti 26 July 2026):")
     for crisis, value, asof in funding_vintages():
         print(f"      {crisis}: {value}% (as of {asof})")
-    print("  - The page links methodology-v9.md and methodology-v5.md; "
-          "methodology-v8.md is cited for the three corrected need fits, "
+    print("  - The page links methodology-v10.md and methodology-v5.md; "
+          "methodology-v9.md is cited for the second count of deaths, "
+          "methodology-v8.md for the three corrected need fits, "
           "methodology-v7.md for the Venezuela/Syria change.")
     print("  - IPC points' provenance is vendored in ipc-provenance.md "
           "(transcribed from need-sources-dig.md); the vendored "
@@ -191,9 +195,9 @@ def main(argv):
     for path in (SLURP, SPEC, DATA_CSV, IPC_SOURCE, ACLED_SOURCE):
         if not path.exists():
             raise SystemExit(f"missing input: {path}")
-    for script in ("compute_weighted_v6.py", "compute_coupling_v6.py",
-                   "make_ipc_gap_v6.py", "compute_one_picture_v8.py",
-                   "build_treemap_v9.py"):
+    for script in ("compute_weighted_v7.py", "compute_coupling_v7.py",
+                   "make_ipc_gap_v7.py", "compute_one_picture_v9.py",
+                   "build_treemap_v10.py"):
         if not (HERE / script).exists():
             raise SystemExit(f"missing generator: {script}")
     if sha256(IPC_SOURCE) != IPC_SOURCE_SHA256:

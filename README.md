@@ -1,7 +1,8 @@
 # Humanitarian Needs Report
 
-People needing humanitarian aid in 2026, weighted by 2025 conflict deaths —
-drawn as a treemap of **estimate distributions**, not single averages.
+People needing humanitarian aid in 2026, weighted by 2025 violence deaths
+(UCDP organised violence + ACLED political violence, combined) — drawn as
+a treemap of **estimate distributions**, not single averages.
 
 Live: https://gavmor.github.io/humanitarian-needs-report/
 
@@ -19,7 +20,7 @@ Live: https://gavmor.github.io/humanitarian-needs-report/
 - **Colour** is the ACAPS INFORM Severity Index (September 2026, 0–10), a single
   current numeric scale. All fourteen crises score 8.4–9.5, i.e. Very High.
 - **Totals (medians of the joint totals)**: 186.1M people in need (P10–P90
-  180.0–194.6); 236.6M weighted (215.0–252.7).
+  180.0–194.6); 237.5M weighted (212.5–255.0).
 
 ## Downloading the chart
 
@@ -35,8 +36,8 @@ the WeasyPrint render.
 
 Sources disagree wildly because they use different definitions, not because of
 errors — and averaging them would hide that. Myanmar's 2025 deaths run 2,317
-(UCDP) to 15,468–16,927 (ACLED/IISS); Sudan's run 18,447 (ACLED) to 75,174
-(UCDP). Every crisis's deaths and need are therefore fitted distributions
+(UCDP) to 15,468–16,927 (ACLED/IISS); Sudan's run 17,000 (ACLED) to 90,837
+(UCDP high). Every crisis's deaths and need are therefore fitted distributions
 (Metalogs), sampled 10,000 times, and the chart shows the medians with P10–P90
 frames. See `methodology-v3.md` for the full write-up, the multi-source table,
 and the judgement calls (including the ones that did not verify cleanly).
@@ -47,7 +48,7 @@ published percentiles by under 2% except Myanmar deaths (P10 +8.5%, P50 +7.2%),
 DR Congo deaths P50 (+4.9%) and Haiti deaths (+2.8%/+2.4%/+1.8%). The page also
 shows the coupling itself ("The coupling, shown"): per-crisis deaths-vs-need
 scatters from the stored trials, the sampled Spearman per coupled crisis
-(mean 0.4792), and need conditional on deaths quartile — see
+(mean 0.4788), and need conditional on deaths quartile — see
 `methodology-v3.md` and `coupling-v3.json`.
 v4 (7 December 2026) turns Afghanistan's deaths from a point into a range:
 UCDP v26.1 low/best/high 180/332/870 as P10/P50/P90, retrieved from UCDP's
@@ -98,25 +99,41 @@ is the ACLED-primary one where two exist, so Myanmar's ACLED-weighted
 median uses over 13,700 (≥19.60M) and Sudan's uses over 17,000 (≥40.66M).
 See `methodology-v9.md`; figures and sources are vendored in
 `acled-deaths-source.json` / `acled-provenance.md`.
+v10 (8 December 2026) merges the two counts into one deaths dimension: the
+combined distribution of UCDP organised-violence deaths and ACLED
+political-violence deaths, fitted as a span (S4) — (P10, min(UCDP low,
+ACLED)), (P50, UCDP best), (P90, max(UCDP high, ACLED)) — not an estimate
+of one quantity. The combined distribution is a span across two different
+definitions of violence deaths, and the page labels it that way throughout.
+Sudan's superseded P05 anchor is dropped; South Sudan's Q2-only 927 enters
+as the P90 and is plotted with a multiplier, reversing v9's table-only call;
+Colombia and Haiti stay UCDP-only. The ACLED diamonds leave the one-picture
+scatter (they would duplicate the main dimension's input); the comparison
+section is kept and reframed as the record of the difference the combination
+spans. Venezuela gains a deaths distribution (sampled P10/P50/P90 2/21/232)
+and a Spearman of 0.4762 — the steepest quartile gradient on the page (need
+median 10.20M → 14.94M). Need is untouched; the weighted totals move to
+212.5M / 237.5M / 255.0M. See `methodology-v10.md` and
+`combined-deaths-distribution-design.md` (working directory).
 
 ## Files
 
 - `index.html` — the report itself (self-contained, inline SVG).
-- `build_treemap_v9.py` — rebuilds `index.html` from `weighted-v6.json`
+- `build_treemap_v10.py` — rebuilds `index.html` from `weighted-v7.json`
   and `acled-deaths-source.json`.
 - `rebuild_all.py` — the single rebuild entry point: regenerates
-  `weighted-v6.json`, `coupling-v6.json`, `ipc-gap-v6.json`,
-  `one-picture-v8.json` and `index.html` in one pass, byte-deterministically.
-- `compute_weighted_v6.py` — computes `weighted-v6.json` from the SLURP
+  `weighted-v7.json`, `coupling-v7.json`, `ipc-gap-v7.json`,
+  `one-picture-v9.json` and `index.html` in one pass, byte-deterministically.
+- `compute_weighted_v7.py` — computes `weighted-v7.json` from the SLURP
   trials (percentile method "lower").
-- `compute_coupling_v6.py` — computes `coupling-v6.json` from the SLURP.
-- `make_ipc_gap_v6.py` — recomputes `ipc-gap-v6.json` from the SLURP
+- `compute_coupling_v7.py` — computes `coupling-v7.json` from the SLURP.
+- `make_ipc_gap_v7.py` — recomputes `ipc-gap-v7.json` from the SLURP
   trials (the four crises whose need trials did not move are cross-checked
   against the vendored `ipc-gap-source.json`).
-- `compute_one_picture_v8.py` — computes `one-picture-v8.json` from the
-  SLURP, `coupling-v6.json` and `ipc-gap-v6.json`.
-- `weighted-v6.json`, `coupling-v6.json`, `ipc-gap-v6.json`,
-  `one-picture-v8.json` — the v8 data files behind the page.
+- `compute_one_picture_v9.py` — computes `one-picture-v9.json` from the
+  SLURP, `coupling-v7.json` and `ipc-gap-v7.json`.
+- `weighted-v7.json`, `coupling-v7.json`, `ipc-gap-v7.json`,
+  `one-picture-v9.json` — the v10 data files behind the page.
 - `acled-deaths-source.json` — the vendored ACLED political-violence
   deaths figures the v9 comparison material is built from (plotted figure,
   secondaries, windows, coverage classes A–G, sources);
@@ -128,16 +145,16 @@ See `methodology-v9.md`; figures and sources are vendored in
 - `data-v5.csv` — every figure with its source and what it actually counts
   (85 data rows + header; the six sourced need rows for Sudan, Yemen and
   Myanmar added — `data-v4.csv` had none for those three crises).
-- `mc-spec-v6.json`, `mc-spec-notes.md`, `constrained-coeffs-v6.json` — the
+- `mc-spec-v7.json`, `mc-spec-notes.md`, `constrained-coeffs-v7.json` — the
   Monte Carlo spec, notes and constrained fit coefficients.
-- `methodology-v9.md` — the v9 delta: the second count of deaths, the
-  coverage classes, the lower-bound principle, and the Myanmar/Sudan
-  recomputations. (`methodology-v8.md`, `methodology-v7.md`,
+- `methodology-v10.md` — the v10 delta: the combined deaths distribution,
+  the span labelling, the South Sudan promotion, and the downstream moves.
+  (`methodology-v9.md`, `methodology-v8.md`, `methodology-v7.md`,
   `methodology-v5.md`, `methodology-v3.md`, `methodology-v2.md` cover the
   earlier deltas.)
-- `humanitarian-needs-v2.5.slurp.json` — the SLURP storing the v8 run
-  (version 5 of the `humanitarian-needs-v2` model; 10,000 trials, seed 1956).
-- `verify_page.py` — the whole-page verifier: checks all 1,515 displayed
+- `humanitarian-needs-v2.6.slurp.json` — the SLURP storing the v10 run
+  (version 6 of the `humanitarian-needs-v2` model; 10,000 trials, seed 1956).
+- `verify_page.py` — the whole-page verifier: checks all 1,564 displayed
   numbers on the page exactly against the data files (exit 0 on a clean run).
 - `number-inventory.md` — the inventory of every displayed number, with
   source and verification status. `build-audit.md` — the build audit.
@@ -152,7 +169,7 @@ pass; run it twice and the outputs are byte-identical. The SLURP is an input,
 not regenerated — the Monte Carlo step lives in
 [gavmor/sipkit](https://github.com/gavmor/sipkit) (PR #11, branch
 `metalog-fit`) and in `rerun-slurp-v4` (working directory): it regenerates the
-SLURP from `mc-spec-v6.json` and `constrained-coeffs-v6.json`. The HTML rebuild
+SLURP from `mc-spec-v7.json` and `constrained-coeffs-v7.json`. The HTML rebuild
 needs only Python 3 and the committed JSON — no sipkit checkout required.
 `python3 verify_page.py` then rechecks every displayed number on the page.
 
@@ -161,7 +178,7 @@ horizontally inside their own containers instead of forcing the whole page
 sideways, and each figure keeps a legible minimum width below 640px
 (treemap 700px, one-picture scatter 1000px, gap chart 760px, coupling
 panels 440px). The layout change moves no displayed number — the verifier
-still checks all 1,515 — and the print rendering (WeasyPrint) is unchanged.
+still checks all 1,564 — and the print rendering (WeasyPrint) is unchanged.
 
 ## Sources
 

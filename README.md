@@ -115,11 +115,21 @@ and a Spearman of 0.4762 — the steepest quartile gradient on the page (need
 median 10.20M → 14.94M). Need is untouched; the weighted totals move to
 212.5M / 237.5M / 255.0M. See `methodology-v10.md` and
 `combined-deaths-distribution-design.md` (working directory).
+v11 (10 December 2026) is prose + section order only, incorporating Gavin's
+voice-note critique of 2026-12-09: the legend gains a span-framing sentence
+(the two definitions together cover the full spectrum of violence that
+disrupts aid delivery — not a claim the two counts estimate one death toll)
+and a "Using the spread" paragraph stating what a planner should do with the
+tails (Myanmar's fitted P90 under its ACLED bound, Sudan's wide span, the
+Venezuela flat multiplier); the IPC gap section moves up to directly after
+the one-picture section, ahead of the coupling, with a hook sentence (DR
+Congo: IPC exceeds PiN in 99.68% of trials). No model change, no number
+moves. See `methodology-v11.md`.
 
 ## Files
 
 - `index.html` — the report itself (self-contained, inline SVG).
-- `build_treemap_v10.py` — rebuilds `index.html` from `weighted-v7.json`
+- `build_treemap_v11.py` — rebuilds `index.html` from `weighted-v7.json`
   and `acled-deaths-source.json`.
 - `rebuild_all.py` — the single rebuild entry point: regenerates
   `weighted-v7.json`, `coupling-v7.json`, `ipc-gap-v7.json`,
@@ -147,6 +157,9 @@ median 10.20M → 14.94M). Need is untouched; the weighted totals move to
   Myanmar added — `data-v4.csv` had none for those three crises).
 - `mc-spec-v7.json`, `mc-spec-notes.md`, `constrained-coeffs-v7.json` — the
   Monte Carlo spec, notes and constrained fit coefficients.
+- `methodology-v11.md` — the v11 delta: the critique incorporation (span
+  framing, "Using the spread", IPC section moved up), prose + section order
+  only, no model change.
 - `methodology-v10.md` — the v10 delta: the combined deaths distribution,
   the span labelling, the South Sudan promotion, and the downstream moves.
   (`methodology-v9.md`, `methodology-v8.md`, `methodology-v7.md`,
@@ -154,7 +167,7 @@ median 10.20M → 14.94M). Need is untouched; the weighted totals move to
   earlier deltas.)
 - `humanitarian-needs-v2.6.slurp.json` — the SLURP storing the v10 run
   (version 6 of the `humanitarian-needs-v2` model; 10,000 trials, seed 1956).
-- `verify_page.py` — the whole-page verifier: checks all 1,564 displayed
+- `verify_page.py` — the whole-page verifier: checks all 1,578 displayed
   numbers on the page exactly against the data files (exit 0 on a clean run).
 - `number-inventory.md` — the inventory of every displayed number, with
   source and verification status. `build-audit.md` — the build audit.

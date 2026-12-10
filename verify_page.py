@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Whole-page verifier for the humanitarian-needs-report (page v10).
+"""Whole-page verifier for the humanitarian-needs-report (page v11).
 
 Recomputes every displayed number from the inputs and fails (non-zero exit,
 listing each mismatch) on any page-vs-data disagreement.
@@ -38,12 +38,12 @@ Result classes:
   JUDGEMENT   a stated judgement, computed nowhere ("sampling noise is about
               ±0.01"). Recorded, not a computed value.
   WARN / VINTAGE  data-vs-world staleness. Never fails the build. None
-              fires at v10: mc-spec-v7.json's fits.coefficients_file points
+              fires at v11: mc-spec-v7.json's fits.coefficients_file points
               at constrained-coeffs-v7.json, the file SLURP v6 was built
               from. The v7 warnings are gone: the three footnote-11
               funding-vintage warns (the page states the mixed vintages,
               checked per crisis against data-v5.csv), the README warning
-              (README describes v10), and the IPC-provenance VINTAGE
+              (README describes v11), and the IPC-provenance VINTAGE
               warning (provenance vendored in ipc-provenance.md, checked
               exactly against ipc-gap-v7.json). The v6 Syria/Venezuela
               VINTAGE warns are gone: both figures moved in v7
@@ -90,6 +90,13 @@ method note +1, one-picture note −2, F16 −1, coupling end paragraph
 −1) and dynamic table-row counts (South Sudan's comparison row and
 legend row now carry its multiplier and ACLED-weighted median). The
 inventory reconciliation is in number-inventory.md §11 item 11.
+v11 adds +14 over v10: 1564 → 1578 here. The moves are the new prose
+numbers only — the legend span-framing sentence (+3: "two" × 2, "one"),
+the "Using the spread" paragraph (+7: 10,727, 13,700, 17,000, 90,837,
+72,255, 1.00, 6,884), the IPC intro hook sentence (+3: 99.68, "two" × 2)
+and the footnote-1 v11 note (+1: "two"). No number moves and no section
+gains or loses a number otherwise; the section reorder moves no tally.
+The inventory reconciliation is in number-inventory.md §11 item 12.
 Counting rule for the v9 material (item 10): digit-runs count and
 spelled-out counts count ("two", "fourteen", "single"); label digits
 do not — H1/Q1/Q2/Q4, P10/P50/P90/P05/P95, version tokens (v6/v7/v8/v9,
@@ -100,7 +107,9 @@ marker is 1 (the ACLED deaths value; its height duplicates the
 median-need value already counted at the median circle). v10 adds no new
 counting rule; the diamonds are gone, so the one-picture diamond counts
 (11 + legend 8 + note 2) drop out and the comparison-chart markers stay
-(12 plotted markers, South Sudan included).
+(12 plotted markers, South Sudan included). v11 adds no new counting
+rule either; its new prose numbers are digit-runs and spelled-out counts
+under the v9 rule.
 
 Run:  python3 verify_page.py [html-path]     (default: index.html next to this script)
 Reads only; never writes.
@@ -126,7 +135,7 @@ FAILS = []
 WARNS = []
 UNANCHORED = []
 JUDGEMENTS = []
-NUMBERS = 0        # displayed numbers checked (verifier tally 1515 at v9; see docstring note)
+NUMBERS = 0        # displayed numbers checked (verifier tally 1578 at v11; see docstring note)
 UNANCH_NUM = 0     # of NUMBERS, unanchored
 JUDGE_NUM = 0      # of NUMBERS, judgements
 DATA_CHECKS = 0    # JSON-vs-SLURP checks (not displayed numbers)
@@ -292,9 +301,9 @@ with open(HERE / "data-v5.csv", newline="") as f:
 print(f"  data-v5.csv: {len(csv_rows)} rows")
 
 # Builder literals, read from source (AST — no import side effects).
-_b10 = ast.parse((HERE / "build_treemap_v10.py").read_text())
+_b11 = ast.parse((HERE / "build_treemap_v11.py").read_text())
 META, BUILT_DATE, OP_COLORS, _SHORT_SOURCE = None, None, None, None
-for node in _b10.body:
+for node in _b11.body:
     if isinstance(node, ast.Assign) and len(node.targets) == 1 \
             and isinstance(node.targets[0], ast.Name):
         if node.targets[0].id == "META":
@@ -307,8 +316,8 @@ for node in _b10.body:
             _SHORT_SOURCE = ast.literal_eval(node.value)
 assert META and BUILT_DATE and OP_COLORS and _SHORT_SOURCE, \
     "META / BUILT_DATE / OP_COLORS / _SHORT_SOURCE not found in " \
-    "build_treemap_v10.py"
-_b10_src = (HERE / "build_treemap_v10.py").read_text()
+    "build_treemap_v11.py"
+_b11_src = (HERE / "build_treemap_v11.py").read_text()
 _b2_src = (HERE / "build_treemap_v2.py").read_text()
 _m2 = (HERE / "methodology-v2.md").read_text()
 _m3 = (HERE / "methodology-v3.md").read_text()
@@ -322,6 +331,8 @@ _m9 = (HERE / "methodology-v9.md").read_text()
 _m9f = re.sub(r"\s+", " ", _m9)  # flattened: prose phrases can span lines
 _m10 = (HERE / "methodology-v10.md").read_text()
 _m10f = re.sub(r"\s+", " ", _m10)  # flattened: prose phrases can span lines
+_m11 = (HERE / "methodology-v11.md").read_text()
+_m11f = re.sub(r"\s+", " ", _m11)  # flattened: prose phrases can span lines
 _prov_acled = (HERE / "acled-provenance.md").read_text()
 _readme = (HERE / "README.md").read_text()
 # IPC_META / NO_GAP literals from make_ipc_gap_v7.py.
@@ -342,16 +353,21 @@ fig = html[html.index('<figure class="map chart"'):html.index("</figure>") + 9]
 legend = html[html.index('<aside class="legend">'):html.index("</aside>") + 8]
 legendf = re.sub(r"\s+", " ", legend)
 op_start = html.index('<section class="one-picture">')
+ipc_start = html.index('<section class="coupling ipc-gap">')
 cpl_start = html.index('<section class="coupling">')
 comp_start = html.index('<section class="coupling acled-comp">')
-ipc_start = html.index('<section class="coupling ipc-gap">')
-op_sec = html[op_start:cpl_start]
+notes_start = html.index('<div class="notes">')
+# v11 order: one-picture, IPC gap, coupling, comparison, notes. The
+# slices below are order-dependent: op_sec ends where the IPC section
+# starts, and comp_sec ends at its own </section> (it no longer ends
+# where the IPC section starts).
+op_sec = html[op_start:ipc_start]
 opf = re.sub(r"\s+", " ", op_sec)
-cpl = html[cpl_start:comp_start]
-comp_sec = html[comp_start:ipc_start]
-compf = re.sub(r"\s+", " ", comp_sec)
 ipc_sec = html[ipc_start:html.index("</section>", ipc_start) + 10]
 ipcf = re.sub(r"\s+", " ", ipc_sec)
+cpl = html[cpl_start:comp_start]
+comp_sec = html[comp_start:html.index("</section>", comp_start) + 10]
+compf = re.sub(r"\s+", " ", comp_sec)
 notes = html[html.index('<div class="notes">'):]
 notes_ol = notes[notes.index("<ol>"):notes.index("</ol>") + 5]
 lis = notes_ol.split("<li>")[1:]
@@ -759,7 +775,7 @@ for _name, _row in acled_src["per_crisis"].items():
 # v10: South Sudan's Q2-only 927 is a fit input (the combined P90), so it
 # is plotted and given a multiplier on the same rules as the other fitted
 # crises — reversing v9's table-only call. Mirror the builder's promotion
-# (build_treemap_v10.py): the source JSON stays table-only; the page's
+# (build_treemap_v11.py): the source JSON stays table-only; the page's
 # ACLED dict promotes it here.
 _ss = ACLED["South Sudan"]
 assert _ss["value"] is None and _ss["table_only"] == 927
@@ -1085,7 +1101,7 @@ check("legend formula denominator 78,350 (both occurrences)",
       and "Ukraine&rsquo;s 2025 toll" in legend, n=3)
 check("legend v1 scale 1.00–2.00 (historical, hand-carried literal)",
       "no longer a 1.00&ndash;2.00 scale" in legend
-      and "1.00&ndash;2.00" in _b10_src,
+      and "1.00&ndash;2.00" in _b11_src,
       "v1 scale bounds; no data file states them",
       n=2, unanchored=2)
 check("legend Ukraine multiplier 2.17",
@@ -1100,6 +1116,39 @@ check("legend v10 intro: ACLED deaths column is a single published figure, "
       and "Deaths are the combined violence-deaths distribution (UCDP "
       "organised violence + ACLED political violence, combined) except "
       "where a column says otherwise" in legendf, n=1)
+check("legend v11 span framing: two definitions cover the full spectrum "
+      "of violence disrupting delivery; not one death toll",
+      "Spanning the two definitions is deliberate: UCDP&rsquo;s strict "
+      "organised violence and ACLED&rsquo;s broader political unrest "
+      "together cover the full spectrum of violence that disrupts aid "
+      "delivery" in legendf
+      and "a riot can stop a food convoy as surely as a battle" in legendf
+      and "so the combined spread measures that volatility" in legendf
+      and "It is not a claim that the two counts estimate one death toll"
+      in legendf, n=3)
+check("legend v11 Using the spread: Myanmar P90 10,727 under the 13,700 "
+      "bound; Sudan 17,000–90,837, median 72,255; Venezuela multiplier "
+      "~1.00, criminal homicide ~6,884",
+      "A P90 that sits under a published lower bound is a floor, not a "
+      "worst case" in legendf
+      and "Myanmar&rsquo;s fitted P90 is 10,727 deaths; the published "
+      "ACLED figure is at least 13,700" in legendf
+      and by_name["Myanmar"]["deaths"]["p90"] == 10727
+      and ACLED["Myanmar"]["value"] == 13700
+      and "Sudan&rsquo;s deaths run from at least 17,000 to 90,837, and "
+      "the fitted median (72,255) is the middle of that fog, not a "
+      "forecast" in legendf
+      and ACLED["Sudan"]["value"] == 17000
+      and csv_val("Sudan", "deaths organised violence high estimate")
+      == ["90837"]
+      and by_name["Sudan"]["deaths"]["p50"] == 72255
+      and "Venezuela&rsquo;s combined multiplier is ~1.00" in legendf
+      and by_name["Venezuela"]["multiplier"]["p50"] == 1.0
+      and "criminal homicide runs ~6,884 a year and is not in the fit "
+      "at all" in legendf
+      and csv_val("Venezuela",
+                  "intentional homicides (comparability anchor)")
+      == ["6884"], n=7)
 check("legend v10 formula: ACLED-weighted is a counterfactual weighting, "
       "same denominator and formula, rescales need without changing shape",
       "The ACLED-weighted column uses the same denominator and the same "
@@ -1494,8 +1543,9 @@ check("coupling v10 end paragraph: Venezuela has a coupling row like any "
       "counts the combination spans" in flat, n=1)
 
 section("PAGE comparison — 'A second count of deaths' (v10 reframe)")
-check("comparison section sits between the coupling and IPC sections",
-      html.index("</section>", cpl_start) < comp_start < ipc_start
+check("comparison section sits between the coupling section and the notes "
+      "(v11: IPC gap moved ahead of the coupling)",
+      html.index("</section>", cpl_start) < comp_start < notes_start
       and comp_sec.startswith('<section class="coupling acled-comp">')
       and "<h2>A second count of deaths</h2>" in comp_sec)
 check("comparison intro: two source figures against the combined fit; "
@@ -1732,6 +1782,16 @@ check("IPC intro: three crises moved in v8 (Sudan, Yemen, Myanmar); "
       and "The other four crises&rsquo; trials are bit-identical to v7"
       in flat
       and "see methodology-v8.md" in flat, n=3)
+check("IPC intro v11 hook: DR Congo IPC exceeds PiN in 99.68% of trials; "
+      "two measurement systems, not nested (wired to the drc variable)",
+      "The finding that justifies the method sits in this section: in DR "
+      "Congo the IPC food-insecurity count exceeds the people-in-need "
+      "count" in ipcf
+      and f"in {100 * ipc['per_crisis']['DR Congo']['p_ipc_gt_pin']:.2f}% "
+      f"of trials" in ipcf
+      and "two measurement systems that are not nested, a fact a "
+      "comparison of two medians would hide" in ipcf
+      and ipc["per_crisis"]["DR Congo"]["p_ipc_gt_pin"] == 0.9968, n=3)
 # IPC provenance is vendored in-repo (ipc-provenance.md, transcribed from
 # need-sources-dig.md) — the 7 IPC points, midpoint flags and no-gap figures
 # must match ipc-gap-v7.json exactly. This retires the VINTAGE warning that
@@ -1989,17 +2049,20 @@ def OP_Y(v):
         math.log10(45.0) - math.log10(3.0)) * OP_PH
 
 
-check("one-picture section sits between the legend aside and the coupling",
-      html.index("</aside>") < op_start < cpl_start
+check("one-picture section sits between the legend aside and the IPC gap "
+      "section (v11: IPC gap moved ahead of the coupling)",
+      html.index("</aside>") < op_start < ipc_start
       and op_sec.startswith('<section class="one-picture">'))
 check("one-picture H2 'Fourteen crises, one picture' (word = count)",
       "<h2>Fourteen crises, one picture</h2>" in op_sec
       and len(op_per) == 14, n=1)
-check("one-picture intro: deaths against need, coupling follows",
+check("one-picture intro: deaths against need, IPC gap next, coupling "
+      "after that",
       "Deaths against people in need, with the food-insecurity gap drawn in."
       in opf
-      and "The section after this one breaks the same picture down crisis by "
-      "crisis." in opf)
+      and "The next section takes the food-insecurity gap the segments "
+      "show and works it trial by trial; the coupling section after that "
+      "breaks the same picture down crisis by crisis." in opf)
 check("one-picture axis titles (2025 combined deaths, OCHA need)",
       "Deaths in 2025, violence (UCDP + ACLED, combined) — log scale"
       in op_sec
@@ -2460,6 +2523,16 @@ check("F1 v10 combined deaths distribution; need untouched, weighted "
       and abs(coupling["per_crisis"]["Venezuela"]["spearman"] - 0.4762)
       < 0.00005
       and "combined deaths" in _m10f, n=27)
+# --- footnote 1, v11: IPC gap moves up; "Using the spread"; span framing ---
+check("F1 v11 IPC gap moves up ahead of the coupling; Using the spread; "
+      "legend states why the two death counts are spanned",
+      "The IPC gap section moves up ahead of the coupling" in ff1
+      and "a &ldquo;Using the spread&rdquo; paragraph in the legend states "
+      "what a planner should do with the tails" in ff1
+      and "the legend states why the two death counts are spanned" in ff1
+      and "see methodology-v11.md" in ff1
+      and "prose + section-order change only" in _m11f
+      and "No reserve percentage" in _m11f, n=1)
 check("F1 v8 methodology-v8.md cited; data-v5.csv closes the provenance gap",
       "see methodology-v8.md" in ff1
       and "Three need fits are corrected to their sources" in ff1
@@ -2583,7 +2656,7 @@ check("F5 criminal homicide ~6,884 a year (OSAC, 2024 data)",
 # --- footnote 6: the 1–2 weighting ---
 check("F6 1–2 weighting is a display choice (v1 scale, hand-carried)",
       "The 1&ndash;2 weighting is a display choice" in ff6
-      and "1&ndash;2 weighting" in _b10_src,
+      and "1&ndash;2 weighting" in _b11_src,
       "v1 scale bounds; no data file states them",
       n=2, unanchored=2)
 check("F6 denominator 78,350; Ukraine multiplier 2.17, P90 2.65",
@@ -2776,14 +2849,14 @@ for label, frag, n in (
     elif label == "ACAPS Sep 2026":
         extra = "ACAPS INFORM Severity Index September 2026" in _src_csv
     check(f"sources {label}", frag in sources_f and extra, n=n)
-check("sources Built 8 December 2026 (builder literal)",
-      f"Built {BUILT_DATE}." in sources_f and BUILT_DATE == "8 December 2026",
-      "build date is a hand-carried literal in build_treemap_v10.py",
+check("sources Built 10 December 2026 (builder literal)",
+      f"Built {BUILT_DATE}." in sources_f and BUILT_DATE == "10 December 2026",
+      "build date is a hand-carried literal in build_treemap_v11.py",
       n=2, unanchored=2)
-check("sources supersedes the 8 December v9 chart (builder literal)",
-      "Supersedes the 8 December v9 chart" in sources_f
-      and "Supersedes the 8 December v9 chart" in _b10_src,
-      "hand-carried literal in build_treemap_v10.py", n=1, unanchored=1)
+check("sources supersedes the 8 December v10 chart (builder literal)",
+      "Supersedes the 8 December v10 chart" in sources_f
+      and "Supersedes the 8 December v10 chart" in _b11_src,
+      "hand-carried literal in build_treemap_v11.py", n=1, unanchored=1)
 for fname in ("data-v5.csv", "mc-spec-v7.json", "weighted-v7.json",
               "ipc-gap-v7.json", "ipc-provenance.md",
               "acled-deaths-source.json"):
@@ -2792,7 +2865,7 @@ check("PNG-export duplicate carries the same citation",
       # the duplicate re-wraps the sources paragraph into SVG text lines,
       # so "Built 8 December 2026" is split across two lines in v9
       "ipc-provenance.md. Built" in script
-      and "8 December 2026. Supersedes the 8 December v9 chart." in script
+      and "10 December 2026. Supersedes the 8 December v10 chart." in script
       and "gap-v7.json, verified against ipc-provenance.md" in script
       and "weighted-v7.json" in script
       and "acled-deaths-source.json" in script)
@@ -2801,25 +2874,29 @@ check("PNG-export duplicate carries the same citation",
 # following words instead of the whole filename.
 
 section("DOC-LEVEL warnings (never fail the build)")
-if "build_treemap_v10.py" not in _readme:
-    warn("README still describes v9 as current",
-         "never mentions build_treemap_v10.py, compute_one_picture_v9.py, "
+if "build_treemap_v11.py" not in _readme:
+    warn("README still describes v10 as current",
+         "never mentions build_treemap_v11.py, compute_one_picture_v9.py, "
          "make_ipc_gap_v7.py or ipc-gap-v7.json")
 if spec["fits"].get("coefficients_file") != "constrained-coeffs-v7.json":
     warn("mc-spec-v7.json coefficients_file does not point at the v7 file",
          f"fits.coefficients_file is "
-         f"'{spec['fits'].get('coefficients_file')}'; the v10 run used "
+         f"'{spec['fits'].get('coefficients_file')}'; the v10/v11 run used "
          "constrained-coeffs-v7.json (methodology-v10.md)")
 if "methodology-v10.md" not in html:
     warn("page does not link methodology-v10.md",
          "the v10 combined-deaths methodology doc is unlinked from "
          "the page")
+if "methodology-v11.md" not in html:
+    warn("page does not link methodology-v11.md",
+         "the v11 critique-incorporation methodology doc is unlinked "
+         "from the page")
 # Retired 2026-12-08: the VINTAGE warning that IPC provenance lived only in
 # need-sources-dig.md (working directory). The provenance is now vendored in
 # ipc-provenance.md and checked exactly against ipc-gap-v7.json above.
 print("\n== summary ==")
 print(f"displayed numbers checked: {NUMBERS} "
-      f"(inventory lists 1563; the 1-number difference is the DRC "
+      f"(inventory lists 1577; the 1-number difference is the DRC "
       f"overweight, left open — see docstring note; "
       f"unanchored {UNANCH_NUM} numbers ({len(UNANCHORED)} entries; "
       f"the 4 extra entries are the zero-number legend driver rows), "

@@ -1,14 +1,14 @@
-# Displayed-number inventory — humanitarian-needs-report v10 (page v10, verifier tally 1564)
+# Displayed-number inventory — humanitarian-needs-report v11 (page v11, verifier tally 1578)
 
 Spec for a whole-page verifier. Every number visible on the page, mapped to its
 source. Status: **V** = an existing verifier check directly establishes the displayed
 string; **P** = the value is established (JSON vs SLURP, or the same value in another
 rendering) but the exact displayed string is not checked; **U** = no existing verifier
-covers it. Verifiers in repo: `verify_page.py` (whole page, v10 — every section), plus the
+covers it. Verifiers in repo: `verify_page.py` (whole page, v11 — every section), plus the
 older `verify_coupling_v4.py` (coupling) and `verify_ipc_v5.py` (IPC).
 
-Counts (see §10 for the tally): **1,563 displayed numbers** in total — **637 V, 154 P, 772 U**.
-The verifier checks 1,564: the 1-number difference is the known overweight in its
+Counts (see §10 for the tally): **1,577 displayed numbers** in total — **637 V, 154 P, 786 U**.
+The verifier checks 1,578: the 1-number difference is the known overweight in its
 DRC "Only 32 trials" check (n=4 for a 3-number string, +1), left open — see §11 items 6
 and 11. The Venezuela net overweight from item 9 is gone (see item 11).
 Geometry-encoded values (tile areas, quartile-marker coordinates, gap bars, one-picture
@@ -44,7 +44,7 @@ A whole-page verifier must NOT use one percentile method for all three sections.
 Recompute-then-compare goes SLURP → JSON (with the section's method) → HTML string
 (with the section's formatting).
 
-### 0.2 Formatting (all Python `format` specs, from `build_treemap_v10.py`)
+### 0.2 Formatting (all Python `format` specs, from `build_treemap_v11.py`)
 
 | Number class | Display format | Tolerance rule for the verifier |
 |---|---|---|
@@ -142,7 +142,7 @@ move: 236.6→237.5, 215.0→212.5, 252.7→255.0.
 Tile text: need `:.1f`M, severity `:.1f` (only where it fits — the 5 tiles whose
 width takes the joined line), multiplier `:.2f`, deaths integer. Source for every
 cell: `weighted-v7.json` crises[] (need/deaths/multiplier p50) + severity from the
-`META` literal in `build_treemap_v10.py` (see §9: 9 of 14 severities exist nowhere
+`META` literal in `build_treemap_v11.py` (see §9: 9 of 14 severities exist nowhere
 else in the repo). Tile order below is the display order (weighted P50 descending).
 All U — no verifier covers any tile value.
 
@@ -213,6 +213,24 @@ second model" (no numeral). The v10 intro adds "Deaths are the combined
 violence-deaths distribution (UCDP organised violence + ACLED political violence,
 combined) except where a column says otherwise" (no numeral). Legend prose total
 stays 15.
+
+The v11 legend adds **+10**: the span-framing sentence (+3) and the "Using the
+spread" paragraph (+7).
+
+| # | Displayed | Location | Source | Status |
+|---|---|---|---|---|
+| 3.16 | two *(word)* | v11 span framing: "Spanning the two definitions is deliberate" | — | U |
+| 3.17 | two *(word)* | v11 span framing: "It is not a claim that the two counts estimate one death toll" | — | U |
+| 3.18 | one *(word)* | Same sentence ("estimate one death toll") | — | U |
+| 3.19 | 10,727 | v11 "Using the spread": "Myanmar's fitted P90 is 10,727 deaths" | `weighted-v7.json` Myanmar deaths.p90 = 10727 | U |
+| 3.20 | 13,700 | Same paragraph: "the published ACLED figure is at least 13,700" | `acled-deaths-source.json` Myanmar plotted_value = 13700 | U |
+| 3.21 | 17,000 | Same paragraph: "Sudan's deaths run from at least 17,000 to 90,837" | `acled-deaths-source.json` Sudan plotted_value = 17000 | U |
+| 3.22 | 90,837 | Same sentence ("to 90,837") | `data-v5.csv` Sudan deaths organised violence high estimate = 90837 | U |
+| 3.23 | 72,255 | Same paragraph: "the fitted median (72,255)" | `weighted-v7.json` Sudan deaths.p50 = 72255 | U |
+| 3.24 | 1.00 | Same paragraph: "Venezuela's combined multiplier is ~1.00" | `weighted-v7.json` Venezuela multiplier.p50 = 1.0 | U |
+| 3.25 | 6,884 | Same paragraph: "criminal homicide runs ~6,884 a year" | `data-v5.csv` Venezuela intentional homicides (comparability anchor) = 6884 | U |
+
+Legend prose total at v11: **25** (15 + 10); legend section total 221 → **231**.
 
 ### 3b. Legend table — one row per crisis: need P50 (P10–P90), deaths P50 (P10–P90),
 multiplier P50 (P10–P90) at **1dp**, weighted P50 (P10–P90), severity. All from
@@ -605,8 +623,11 @@ key 21 = **280**.
 | 5a.1 | three *(word)* | "Three crises in this section moved in v8" | — | U |
 | 5a.2 | 2025 | "Sudan's low anchor is corrected to the exact 2025 figure" | `data-v5.csv` Sudan need rows; `mc-spec-v6.json` | U |
 | 5a.3 | 2026 | "Yemen's unsourced low point is replaced by the 2026 HNRP revision" | `data-v5.csv` Yemen need rows; `mc-spec-v6.json` | U |
+| 5a.4 | 99.68 | v11 hook: "in DR Congo the IPC food-insecurity count exceeds the people-in-need count in 99.68% of trials" | `ipc-gap-v7.json` DR Congo p_ipc_gt_pin = 0.9968 | U |
+| 5a.5 | two *(word)* | v11 hook: "two measurement systems that are not nested" | — | U |
+| 5a.6 | two *(word)* | v11 hook: "a fact a comparison of two medians would hide" | — | U |
 
-Intro total: **3** (was 2 at v7: "Syria stays 16.5M", "Venezuela 7.9M" — both gone in v8).
+Intro total: **6** (was 3 at v10; the v11 hook sentence adds 99.68 and "two" × 2).
 
 ### 5b. Gap table — PiN P10/P50/P90, IPC point, gap P10/P50/P90, P(IPC>PiN)
 All cells V (verifier check 2: PiN cell, gap cell, IPC point, P% strings in HTML;
@@ -846,6 +867,17 @@ distribution" (see `methodology-v10.md`), **+27**:
 
 Footnote 1 total at v10: **109** (82 + 27). The "v10" in the part's heading and the
 "P05/P95" labels are not counted.
+
+v11 adds a sixth part to footnote 1 — **+1**:
+
+| Displayed | Location / wording | Source |
+|---|---|---|
+| two *(word)* | "the legend states why the two death counts are spanned" | — |
+
+Footnote 1 total at v11: **110** (109 + 1). The v11 note's other clauses
+("The IPC gap section moves up ahead of the coupling", "a 'Using the spread'
+paragraph in the legend states what a planner should do with the tails")
+display no numeral.
 
 ### Footnote 2 — Myanmar's toll
 
@@ -1186,23 +1218,23 @@ dagger markers are non-numeric and excluded from the 1,563.
 |---|---|---|---|---|
 | 1. Title + lede | 9 | 0 | 0 | 9 |
 | 2. Treemap tiles (text 47 + geometry 29) | 76 | 0 | 0 | 76 |
-| 3. Legend (intro/formula/ramp 15 + table 206) | 221 | 0 | 0 | 221 |
+| 3. Legend (intro/formula/ramp 25 + table 206) | 231 | 0 | 0 | 231 |
 | 4. Coupling | 472 | 143 | 124 | 205 |
 | 5. Comparison (v10) | 280 | 280 | 0 | 0 |
-| 6. IPC gap | 159 | 95 | 30 | 34 |
-| 7. Footnotes (16 items) | 209 | 0 | 0 | 209 |
+| 6. IPC gap | 162 | 95 | 30 | 37 |
+| 7. Footnotes (16 items) | 210 | 0 | 0 | 210 |
 | 8. Sources paragraph | 18 | 0 | 0 | 18 |
 | 9. One picture (v9; diamonds removed v10) | 119 | 119 | 0 | 0 |
-| **Total** | **1,563** | **637** | **154** | **772** |
+| **Total** | **1,577** | **637** | **154** | **786** |
 
-Arithmetic: 9+76+221+472+280+159+209+18+119 = 1,563; 637+154+772 = 1,563. ✓ Counting rule: every
+Arithmetic: 9+76+231+472+280+162+210+18+119 = 1,577; 637+154+786 = 1,577. ✓ Counting rule: every
 displayed occurrence counts separately (a value in both tile text and legend table counts
 twice; a geometry encoding counts alongside its text twin). The 10 `n/a` markers, 2
 dagger markers and the 7,000 scatter dots are classes, not rows, and are excluded — as
 are the one-picture's 7,000 cloud dots (one class; their coordinates are checked against
 `one-picture-v9.json`).
 
-The verifier's tally is 1,564 — one more than this inventory. The 1-number difference
+The verifier's tally is 1,578 — one more than this inventory. The 1-number difference
 is the verifier's DRC "Only 32 trials" overweight (n=4 for a 3-number string, +1),
 left open; see §11 item 6. The Venezuela net overweight is gone at v10: the
 conditional-table overweight of 2 is exactly offset by the scatter-sentence underweight
@@ -1220,10 +1252,10 @@ U = 205, the rest, including all axis ticks, all prose, all degenerate cut-offs/
 degenerate marker geometry, and all SVG scatter-point coordinates). Panels 98 = headers 23 +
 x-ticks 33 + y-ticks 42 (Afghanistan has 3 x-ticks; Venezuela has 6 in v10).
 
-IPC detail (159 = intro 3 + table 56 + chart 34 + summed-gap prose 13 + DRC 12 + Yemen 8 +
+IPC detail (162 = intro 6 + table 56 + chart 34 + summed-gap prose 13 + DRC 12 + Yemen 8 +
 everywhere-else 10 + no-gap 9 + method note 14; V = table 56 + chart bars/dots/labels 28 +
 summed-gap strings 11; P = 30 (prose repeats of table/JSON values: 18.77, DRC 8,
-Yemen 8, everywhere-else 10, method note 3); U = 34, including all no-gap numbers, all
+Yemen 8, everywhere-else 10, method note 3); U = 37, including all no-gap numbers, all
 midpoint ranges and half-widths, all trial counts (32) as prose, "about 15M",
 the method-note 2026s, and the 6 chart axis ticks.)
 
@@ -1233,7 +1265,7 @@ subhead 4; V = all 280 — every one is an exact displayed-string or geometry ch
 in `verify_page.py` against `acled-deaths-source.json` / `weighted-v7.json` /
 design §3).
 
-Footnotes detail (209 = F1 109 + F2 12 + F3 11 + F4 4 + F5 9 + F6 5 + F7 19 + F8 3 + F9 2 +
+Footnotes detail (210 = F1 110 + F2 12 + F3 11 + F4 4 + F5 9 + F6 5 + F7 19 + F8 3 + F9 2 +
 F10 4 + F11 14 + F12 4 + F13 3 + F14 3 + F15 3 + F16 4; all U in the v5-era scheme — `verify_page.py` now checks every
 footnote number exactly, 18 of them unanchored against a stated doc or literal).
 
@@ -1455,3 +1487,19 @@ kept as the record of what it was built to cover.**
     displayed numbers checked 1,564; UNANCHORED 53 entries (49 numbers + 4 zero-number
     legend driver rows — the verifier's summary line now says so explicitly);
     JUDGEMENT 1.
+
+12. **v11 reconciliation (2026-12-10):** inventory 1,563 → 1,577 (+14), verifier
+    1,564 → 1,578 (+14). Prose + section order only — no number moves, no data
+    file changes, SLURP v6 / spec v7 throughout. Per-section deltas: legend +10
+    (span-framing sentence +3, "Using the spread" paragraph +7), IPC +3 (intro
+    hook sentence: 99.68, "two" × 2), footnotes +1 (F1 v11 note: "two"); tiles,
+    coupling, comparison, sources and one-picture 0. The section reorder (IPC
+    gap ahead of the coupling) moves no tally: the moved section's numbers are
+    counted where they are displayed, and the one broken cross-reference (the
+    one-picture intro sentence) displays no numeral. The verifier–inventory
+    difference stays the DRC +1 only (item 6); the new checks' `n=` weights
+    equal the numbers their strings display (span 3, spread 7, hook 3, F1 v11
+    1). Data checks 825 unchanged; displayed numbers checked 1,578;
+    UNANCHORED unchanged from v10 — the new checks anchor every number
+    they weigh (the sources Built/supersedes checks still weigh 2 + 1
+    unanchored, as at v10).

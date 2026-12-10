@@ -15,11 +15,13 @@ Single entry point for the humanitarian-needs-report build:
       │                                                 need trials bit-identical)
       ├─ compute_one_picture_v9.py ──▶ one-picture-v9.json
       │                              (reads ipc-gap-v7.json + weighted-v7.json)
-      └─ build_treemap_v10.py    ──▶ index.html
+      └─ build_treemap_v11.py    ──▶ index.html
                          (reads acled-deaths-source.json for the ACLED
                           comparison material; the deaths dimension is the
                           combined UCDP + ACLED distribution, SLURP v6 /
-                          spec v7 — see methodology-v10.md)
+                          spec v7 — see methodology-v10.md; the v11
+                          changes are prose + section order only, per
+                          methodology-v11.md)
 
 Run:  python3 rebuild_all.py [--skip-page] [--report-only]
   --skip-page    regenerate the three JSON data files but not index.html
@@ -38,7 +40,7 @@ in the working directory (needs the sipkit checkout); that path is NOT part
 of this build.
 
 Known-stale inputs are surfaced in the build report only — no data value is
-changed here (none are known at v10: mc-spec-v7.json's
+changed here (none are known at v11: mc-spec-v7.json's
 fits.coefficients_file points at constrained-coeffs-v7.json, the file SLURP
 v6 was built from; see verify_page.py WARN/VINTAGE).
 """
@@ -77,7 +79,7 @@ GENERATORS = [
     ("coupling", ["python3", "compute_coupling_v7.py"]),
     ("ipc-gap", ["python3", "make_ipc_gap_v7.py"]),
     ("one-picture", ["python3", "compute_one_picture_v9.py"]),
-    ("page", ["python3", "build_treemap_v10.py"]),
+    ("page", ["python3", "build_treemap_v11.py"]),
 ]
 
 OUTPUTS = ["weighted-v7.json", "coupling-v7.json", "ipc-gap-v7.json",
@@ -147,7 +149,7 @@ def build_report(slurp, spec):
     print()
     print("KNOWN-STALE INPUTS (surfaced, not changed — see verify_page.py "
           "WARN/VINTAGE):")
-    print("  - None known at v10: mc-spec-v7.json's fits.coefficients_file "
+    print("  - None known at v11: mc-spec-v7.json's fits.coefficients_file "
           "points at constrained-coeffs-v7.json, the file SLURP v6 was "
           "built from (slurp-v6-build-note.md).")
     print("  - Footnote-11 funding: the page states the mixed vintages "
@@ -155,8 +157,9 @@ def build_report(slurp, spec):
           "South Sudan 4 September 2026, Haiti 26 July 2026):")
     for crisis, value, asof in funding_vintages():
         print(f"      {crisis}: {value}% (as of {asof})")
-    print("  - The page links methodology-v10.md and methodology-v5.md; "
-          "methodology-v9.md is cited for the second count of deaths, "
+    print("  - The page links methodology-v11.md and methodology-v10.md "
+          "and methodology-v5.md; methodology-v9.md is cited for the "
+          "second count of deaths, "
           "methodology-v8.md for the three corrected need fits, "
           "methodology-v7.md for the Venezuela/Syria change.")
     print("  - IPC points' provenance is vendored in ipc-provenance.md "
@@ -197,7 +200,7 @@ def main(argv):
             raise SystemExit(f"missing input: {path}")
     for script in ("compute_weighted_v7.py", "compute_coupling_v7.py",
                    "make_ipc_gap_v7.py", "compute_one_picture_v9.py",
-                   "build_treemap_v10.py"):
+                   "build_treemap_v11.py"):
         if not (HERE / script).exists():
             raise SystemExit(f"missing generator: {script}")
     if sha256(IPC_SOURCE) != IPC_SOURCE_SHA256:

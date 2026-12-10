@@ -172,7 +172,12 @@
     the comparison section below), and the ACLED-weighted column, which is a median
     only: a point has no P10/P90, so none is shown. Deaths are the combined
     violence-deaths distribution (UCDP organised violence + ACLED political
-    violence, combined) except where a column says otherwise.</p>
+    violence, combined) except where a column says otherwise. Spanning the
+    two definitions is deliberate: UCDP&rsquo;s strict organised violence and
+    ACLED&rsquo;s broader political unrest together cover the full spectrum
+    of violence that disrupts aid delivery &mdash; a riot can stop a food
+    convoy as surely as a battle &mdash; so the combined spread measures that
+    volatility. It is not a claim that the two counts estimate one death toll.</p>
     <p class="formula">Weighted area = need &times; (1 + deaths &divide; 78,350)<br>
     78,350 is Ukraine&rsquo;s 2025 toll as counted by ACLED &mdash; the normaliser from v1,
     kept so the multipliers stay comparable. It is also Ukraine&rsquo;s P05 anchor
@@ -182,6 +187,17 @@
     the ACLED point alone in place of the combined distribution &mdash; a counterfactual
     weighting, not a second model &mdash; so it rescales the need
     figure without changing its shape.</p>
+    <p><b>Using the spread.</b> A P90 that sits under a published lower bound is a
+    floor, not a worst case. Myanmar&rsquo;s fitted P90 is 10,727 deaths; the
+    published ACLED figure is at least 13,700. A plan built to the fitted P90 is
+    built below a number already on the record. The wide spans read the same way:
+    Sudan&rsquo;s deaths run from at least 17,000 to 90,837, and the fitted median
+    (72,255) is the middle of that fog, not a forecast &mdash; resourcing to the
+    median leaves the upper end uncovered. And a flat multiplier is not a safe
+    delivery route: Venezuela&rsquo;s combined multiplier is ~1.00 because the model
+    counts organised and political violence only, while criminal homicide runs
+    ~6,884 a year and is not in the fit at all. A convoy&rsquo;s risk there is set
+    by violence the weight does not see.</p>
     <div class="ramp"><span>8.0</span><span class="bar"></span><span>10.0</span>
     <span>&larr; INFORM Severity (all fourteen crises score 8.4&ndash;9.5, i.e. Very High)</span></div>
     <div class="table-scroll"><table>
@@ -199,8 +215,9 @@
     The treemap shows the two distributions side by side; this is the same
     two distributions on one plot, so the shape of each crisis &mdash; and
     where the crises sit against each other &mdash; is visible at a glance.
-    The section after this one breaks the same picture down crisis by
-    crisis.</p>
+    The next section takes the food-insecurity gap the segments show and works
+    it trial by trial; the coupling section after that breaks the same picture
+    down crisis by crisis.</p>
     <figure>
     <div class="fig-scroll">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1340 880" font-family="Georgia, serif" role="img" aria-label="Scatter of deaths against need for all fourteen crises">
@@ -7340,6 +7357,128 @@ subsample, medians and marker sizes are in
 
 
   
+  <section class="coupling ipc-gap">
+    <h2>Food insecurity against need: the IPC gap, trial by trial</h2>
+    <p>A second measurement system counts food insecurity, not need: the IPC&rsquo;s
+    Phase 3+ counts (crisis or worse). This section carries those counts as
+    <b>point SIPs</b> alongside the PiN trials and subtracts them trial by
+    trial &mdash; PiN minus IPC &mdash; so the gap is itself a distribution, with
+    a P10, a median, a P90, and a share of trials where IPC is the larger
+    number. Nothing is collapsed to a single number: the gap is never a
+    difference of two medians, and P(IPC&nbsp;&gt;&nbsp;PiN) is read off the
+    trials. That is what avoids the Flaw of Averages &mdash; the same rule the
+    treemap follows for need and deaths. The finding that justifies the method
+    sits in this section: in DR Congo the IPC food-insecurity count exceeds the
+    people-in-need count in 99.68% of trials &mdash;
+    two measurement systems that are not nested, a fact a comparison of two
+    medians would hide. Three crises in this section moved
+    in v8: Sudan&rsquo;s low anchor is corrected to the exact 2025 figure,
+    Yemen&rsquo;s unsourced low point is replaced by the 2026 HNRP revision,
+    and Myanmar&rsquo;s tail is the revised post-earthquake figure (see
+    methodology-v8.md). The other four crises&rsquo; trials are bit-identical
+    to v7.</p>
+
+    <h3>The gap per crisis, in millions</h3>
+    <div class="table-scroll"><table><tr><th>Crisis</th><th class="num">People in need (PiN)</th><th class="num">IPC Phase 3+</th><th class="num">Gap, PiN &minus; IPC</th><th class="num">P(IPC &gt; PiN)</th></tr><tr><td><span class="sw" style="background:#6b1111"></span>Sudan</td><td class="num">33.41 <span class="rg">(30.55–33.98)</span>M</td><td class="num">19.50M</td><td class="num">13.91 <span class="rg">(11.05–14.48)</span></td><td class="num">0.00%</td></tr><tr><td><span class="sw" style="background:#7a1414"></span>Yemen</td><td class="num">23.02 <span class="rg">(22.31–23.17)</span>M</td><td class="num">18.10M</td><td class="num">4.92 <span class="rg">(4.21–5.07)</span></td><td class="num">0.00%</td></tr><tr><td><span class="sw" style="background:#811515"></span>Afghanistan</td><td class="num">22.00 <span class="rg">(22.00–22.00)</span>M</td><td class="num">17.40M</td><td class="num">4.60 <span class="rg">(4.60–4.60)</span></td><td class="num">0.00%</td></tr><tr><td><span class="sw" style="background:#6b1111"></span>Myanmar</td><td class="num">16.68 <span class="rg">(15.81–21.78)</span>M</td><td class="num">12.85M &dagger;</td><td class="num">3.83 <span class="rg">(2.96–8.93)</span></td><td class="num">0.00%</td></tr><tr><td><span class="sw" style="background:#6b1111"></span>South Sudan</td><td class="num">10.02 <span class="rg">(9.89–10.68)</span>M</td><td class="num">7.80M</td><td class="num">2.22 <span class="rg">(2.09–2.88)</span></td><td class="num">0.00%</td></tr><tr><td><span class="sw" style="background:#981919"></span>Haiti</td><td class="num">6.40 <span class="rg">(6.40–6.40)</span>M</td><td class="num">5.82M &dagger;</td><td class="num">0.58 <span class="rg">(0.58–0.58)</span></td><td class="num">0.00%</td></tr><tr><td><span class="sw" style="background:#811515"></span>DR Congo</td><td class="num">15.22 <span class="rg">(14.64–18.50)</span>M</td><td class="num">26.50M</td><td class="num">&minus;11.28 <span class="rg">(&minus;11.86–&minus;8.00)</span></td><td class="num">99.68%</td></tr></table></div>
+    <p class="method-note">&dagger; IPC point is the midpoint of two published
+    counts (see method note). Every cell is in millions; PiN and gap cells show
+    the median with P10&ndash;P90 in grey. P(IPC&nbsp;&gt;&nbsp;PiN) is the share
+    of the 10,000 trials in which the IPC count exceeds that trial&rsquo;s PiN.</p>
+
+    <h3>The gap ranges, drawn</h3>
+    <p>Bars run P10 to P90 of the gap; the dot is the median. Left of the zero
+    line, IPC exceeds PiN. Only DR Congo sits there.</p>
+    <div class="gap-chart"><svg width="880" height="302" viewBox="0 0 880 302" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Per-crisis gap ranges, PiN minus IPC, in millions"><line x1="218.3" y1="20" x2="218.3" y2="276" stroke="#a8a29e" stroke-width="1"/><text x="218.3" y="16.0" font-size="10.5" fill="#78716c" text-anchor="middle">-10</text><line x1="332.1" y1="20" x2="332.1" y2="276" stroke="#a8a29e" stroke-width="1"/><text x="332.1" y="16.0" font-size="10.5" fill="#78716c" text-anchor="middle">-5</text><line x1="445.9" y1="20" x2="445.9" y2="276" stroke="#a8a29e" stroke-width="1" stroke-dasharray="4 3"/><text x="445.9" y="16.0" font-size="10.5" fill="#78716c" text-anchor="middle">0</text><line x1="559.7" y1="20" x2="559.7" y2="276" stroke="#a8a29e" stroke-width="1"/><text x="559.7" y="16.0" font-size="10.5" fill="#78716c" text-anchor="middle">5</text><line x1="673.4" y1="20" x2="673.4" y2="276" stroke="#a8a29e" stroke-width="1"/><text x="673.4" y="16.0" font-size="10.5" fill="#78716c" text-anchor="middle">10</text><line x1="787.2" y1="20" x2="787.2" y2="276" stroke="#a8a29e" stroke-width="1"/><text x="787.2" y="16.0" font-size="10.5" fill="#78716c" text-anchor="middle">15</text><text x="140.0" y="47.5" font-size="12.5" fill="#1c1917" text-anchor="end">Sudan</text><rect x="697.3" y="39.0" width="78.1" height="10" fill="#a8a29e"/><circle cx="762.5" cy="44.0" r="3.5" fill="#1c1917" stroke="#ffffff" stroke-width="1"/><text x="783.4" y="47.5" font-size="11.5" fill="#44403c">+13.91M</text><text x="140.0" y="83.5" font-size="12.5" fill="#1c1917" text-anchor="end">Yemen</text><rect x="541.7" y="75.0" width="19.4" height="10" fill="#a8a29e"/><circle cx="557.9" cy="80.0" r="3.5" fill="#1c1917" stroke="#ffffff" stroke-width="1"/><text x="569.2" y="83.5" font-size="11.5" fill="#44403c">+4.92M</text><text x="140.0" y="119.5" font-size="12.5" fill="#1c1917" text-anchor="end">Afghanistan</text><rect x="550.6" y="111.0" width="0.0" height="10" fill="#a8a29e"/><circle cx="550.6" cy="116.0" r="3.5" fill="#1c1917" stroke="#ffffff" stroke-width="1"/><text x="558.6" y="119.5" font-size="11.5" fill="#44403c">+4.60M</text><text x="140.0" y="155.5" font-size="12.5" fill="#1c1917" text-anchor="end">Myanmar</text><rect x="513.3" y="147.0" width="135.8" height="10" fill="#a8a29e"/><circle cx="533.0" cy="152.0" r="3.5" fill="#1c1917" stroke="#ffffff" stroke-width="1"/><text x="657.0" y="155.5" font-size="11.5" fill="#44403c">+3.83M</text><text x="140.0" y="191.5" font-size="12.5" fill="#1c1917" text-anchor="end">South Sudan</text><rect x="493.3" y="183.0" width="18.2" height="10" fill="#a8a29e"/><circle cx="496.3" cy="188.0" r="3.5" fill="#1c1917" stroke="#ffffff" stroke-width="1"/><text x="519.5" y="191.5" font-size="11.5" fill="#44403c">+2.22M</text><text x="140.0" y="227.5" font-size="12.5" fill="#1c1917" text-anchor="end">Haiti</text><rect x="459.1" y="219.0" width="0.0" height="10" fill="#a8a29e"/><circle cx="459.1" cy="224.0" r="3.5" fill="#1c1917" stroke="#ffffff" stroke-width="1"/><text x="467.1" y="227.5" font-size="11.5" fill="#44403c">+0.58M</text><text x="140.0" y="263.5" font-size="12.5" fill="#1c1917" text-anchor="end">DR Congo</text><rect x="176.0" y="255.0" width="87.7" height="10" fill="#b91c1c"/><circle cx="189.0" cy="260.0" r="3.5" fill="#1c1917" stroke="#ffffff" stroke-width="1"/><text x="271.7" y="263.5" font-size="11.5" fill="#44403c">&minus;11.28M</text><text x="480.0" y="296.0" font-size="10.5" fill="#78716c" text-anchor="middle">gap in millions (PiN − IPC) — left of zero, IPC exceeds PiN</text></svg></div>
+
+    <h3>The total, and what it hides</h3>
+    <p>Across the seven crises with matching geographies, PiN exceeds IPC by
+    <b>16.24&ndash;25.25M (P10&ndash;P90), median 19.33M</b>,
+    and the total gap is positive in
+    <b>100.00% of trials</b> &mdash; no trial in 10,000 goes the other way.
+    Two cautions against
+    reading the total as the picture. First, the median of the sum
+    (19.33M) is 0.56M above the sum
+    of the medians (18.77M): the median of a sum is not the
+    sum of the medians when the components are skewed, and that is expected,
+    not an error. Second, the sum&rsquo;s own P10&ndash;P90 span
+    (16.24&ndash;25.25M) is narrower than the sum of the
+    per-crisis spans (13.63&ndash;28.54M):
+    the crises&rsquo; PiN trials are near-independent across crises
+    (cross-crisis correlation -0.015 to 0.018), so
+    extremes partly cancel in the total. The total hides the DR Congo crossing
+    below; the per-crisis table is the picture, the total is a summary.</p>
+
+    <h3>DR Congo: IPC exceeds PiN in 99.68% of trials</h3>
+    <p>Only 32 trials in 10,000 have PiN above the 26.5M
+    IPC count, and the gap is negative throughout: P10 &minus;11.86M,
+    median &minus;11.28M, P90 &minus;8.00M. The two
+    quantities are not nested: IPC counts 26.5M food-insecure
+    people in a country where OCHA&rsquo;s severity-based PiN is about
+    15M. Treating food insecurity as a component of need, or
+    adding the two, would be incoherent here &mdash; the overlap structure is
+    unknown and the counts cross. The crossing is a fact about the two
+    measurement systems, not a fact about need: IPC classifies food insecurity
+    across the whole population; OCHA&rsquo;s PiN is a severity-based humanitarian
+    caseload. Neither contains the other. (The DRC need fit&rsquo;s upper tail runs
+    to 44.72M, far above its stated P90 of 18.50M;
+    that tail is where the 32 trials live.)</p>
+
+    <h3>Yemen: no longer a crossing</h3>
+    <p>The gap median is +4.92M (P10 +4.21M,
+    P90 +5.07M), and P(IPC&nbsp;&gt;&nbsp;PiN) is
+    0.00%: no trial in 10,000 has PiN below the
+    18.1M IPC point. The v7 crossing is gone because the need
+    fit changed, not because IPC moved: the unsourced 18.6M low point is
+    replaced by the 2026 HNRP revision 22.3M, so the sampled need range is now
+    20.06&ndash;23.32M, entirely above the IPC point.
+    The lower tail that used to run to 9.72M is gone.</p>
+
+    <h3>Everywhere else, PiN is comfortably above IPC</h3>
+    <p>Sudan +13.91M at the median, Afghanistan
+    +4.60M (both points, so the gap has no
+    spread), Myanmar +3.83M, South Sudan
+    +2.22M, Haiti
+    +0.58M. Sudan&rsquo;s crossing is gone too, but
+    only just: its sampled need minimum is 19.54M against the
+    19.5M IPC point &mdash; a 0.04M margin &mdash; so the single
+    trial that crossed in v7 does not recur. Myanmar&rsquo;s gap widens at the
+    top with its scope tail: P90 +8.93M, up from
+    7.09M in v7.</p>
+
+    <h3>Two crises have no gap, by design</h3>
+    <p>Gaza&rsquo;s IPC count is 1.4M
+    Phase 3+ in Gaza, July&ndash;December 2026 &mdash; Gaza-only &mdash; while the
+    model&rsquo;s PiN is OPT-wide at 3.6M, with no Gaza-only PiN SIP; a
+    3.6&nbsp;&minus;&nbsp;1.4&nbsp;=&nbsp;2.2M &ldquo;gap&rdquo; would mix geographies,
+    so Gaza is reported, not computed. Venezuela has no IPC figure at all: the
+    3.0&ndash;3.49M figure in the dig is food assistance after the earthquake,
+    not IPC Phase 3+, and was not used. Syria, Ukraine, Chad, Colombia and
+    Burkina Faso have no IPC figures in the dig.</p>
+    <p class="method-note">Method note. IPC publishes point counts, so no IPC
+    uncertainty is carried: the gap&rsquo;s spread comes entirely from PiN, and
+    the true gap distribution is wider than shown, by however much IPC itself
+    is uncertain &mdash; that width is unmeasured here. No dependence between
+    IPC and PiN is modelled, and none is needed: a point SIP has no trials to
+    correlate, so the gap&rsquo;s distribution is the PiN distribution shifted by
+    a constant; if IPC were ever carried as a distribution, the within-crisis
+    IPC&ndash;PiN dependence would need a stated assumption, as the
+    deaths&ndash;need rho&nbsp;0.5 is. Myanmar&rsquo;s and Haiti&rsquo;s IPC points are
+    midpoints of two published counts (12.4&ndash;13.3M and 5.7&ndash;5.94M),
+    flagged &dagger; in the table; the ranges are narrow against the gaps
+    (Myanmar &plusmn;0.45M on a
+    +3.83M median gap; Haiti
+    &plusmn;0.12M on a +0.58M gap)
+    and neither midpoint choice changes any conclusion. Geographies and
+    vintages are as the dig states them: Sudan&rsquo;s IPC is February&ndash;May
+    2026, South Sudan&rsquo;s April&ndash;July 2026, Yemen&rsquo;s &ldquo;~18.1M&rdquo; is
+    approximate, and DR Congo&rsquo;s 28.8M forecast through December 2026 was
+    not used. IPC figures verified against <i>ipc-provenance.md</i>; exact
+    numbers, including the IPC sources per crisis, are in
+    <i>ipc-gap-v7.json</i>; the method is <i>methodology-v5.md</i>.</p>
+  </section>
+
+
+  
   <section class="coupling">
     <h2>The coupling, shown</h2>
     <p>The treemap shows the two distributions side by side; this section shows
@@ -7476,124 +7615,6 @@ subsample, medians and marker sizes are in
   </section>
 
 
-  
-  <section class="coupling ipc-gap">
-    <h2>Food insecurity against need: the IPC gap, trial by trial</h2>
-    <p>A second measurement system counts food insecurity, not need: the IPC&rsquo;s
-    Phase 3+ counts (crisis or worse). This section carries those counts as
-    <b>point SIPs</b> alongside the PiN trials and subtracts them trial by
-    trial &mdash; PiN minus IPC &mdash; so the gap is itself a distribution, with
-    a P10, a median, a P90, and a share of trials where IPC is the larger
-    number. Nothing is collapsed to a single number: the gap is never a
-    difference of two medians, and P(IPC&nbsp;&gt;&nbsp;PiN) is read off the
-    trials. That is what avoids the Flaw of Averages &mdash; the same rule the
-    treemap follows for need and deaths. Three crises in this section moved
-    in v8: Sudan&rsquo;s low anchor is corrected to the exact 2025 figure,
-    Yemen&rsquo;s unsourced low point is replaced by the 2026 HNRP revision,
-    and Myanmar&rsquo;s tail is the revised post-earthquake figure (see
-    methodology-v8.md). The other four crises&rsquo; trials are bit-identical
-    to v7.</p>
-
-    <h3>The gap per crisis, in millions</h3>
-    <div class="table-scroll"><table><tr><th>Crisis</th><th class="num">People in need (PiN)</th><th class="num">IPC Phase 3+</th><th class="num">Gap, PiN &minus; IPC</th><th class="num">P(IPC &gt; PiN)</th></tr><tr><td><span class="sw" style="background:#6b1111"></span>Sudan</td><td class="num">33.41 <span class="rg">(30.55–33.98)</span>M</td><td class="num">19.50M</td><td class="num">13.91 <span class="rg">(11.05–14.48)</span></td><td class="num">0.00%</td></tr><tr><td><span class="sw" style="background:#7a1414"></span>Yemen</td><td class="num">23.02 <span class="rg">(22.31–23.17)</span>M</td><td class="num">18.10M</td><td class="num">4.92 <span class="rg">(4.21–5.07)</span></td><td class="num">0.00%</td></tr><tr><td><span class="sw" style="background:#811515"></span>Afghanistan</td><td class="num">22.00 <span class="rg">(22.00–22.00)</span>M</td><td class="num">17.40M</td><td class="num">4.60 <span class="rg">(4.60–4.60)</span></td><td class="num">0.00%</td></tr><tr><td><span class="sw" style="background:#6b1111"></span>Myanmar</td><td class="num">16.68 <span class="rg">(15.81–21.78)</span>M</td><td class="num">12.85M &dagger;</td><td class="num">3.83 <span class="rg">(2.96–8.93)</span></td><td class="num">0.00%</td></tr><tr><td><span class="sw" style="background:#6b1111"></span>South Sudan</td><td class="num">10.02 <span class="rg">(9.89–10.68)</span>M</td><td class="num">7.80M</td><td class="num">2.22 <span class="rg">(2.09–2.88)</span></td><td class="num">0.00%</td></tr><tr><td><span class="sw" style="background:#981919"></span>Haiti</td><td class="num">6.40 <span class="rg">(6.40–6.40)</span>M</td><td class="num">5.82M &dagger;</td><td class="num">0.58 <span class="rg">(0.58–0.58)</span></td><td class="num">0.00%</td></tr><tr><td><span class="sw" style="background:#811515"></span>DR Congo</td><td class="num">15.22 <span class="rg">(14.64–18.50)</span>M</td><td class="num">26.50M</td><td class="num">&minus;11.28 <span class="rg">(&minus;11.86–&minus;8.00)</span></td><td class="num">99.68%</td></tr></table></div>
-    <p class="method-note">&dagger; IPC point is the midpoint of two published
-    counts (see method note). Every cell is in millions; PiN and gap cells show
-    the median with P10&ndash;P90 in grey. P(IPC&nbsp;&gt;&nbsp;PiN) is the share
-    of the 10,000 trials in which the IPC count exceeds that trial&rsquo;s PiN.</p>
-
-    <h3>The gap ranges, drawn</h3>
-    <p>Bars run P10 to P90 of the gap; the dot is the median. Left of the zero
-    line, IPC exceeds PiN. Only DR Congo sits there.</p>
-    <div class="gap-chart"><svg width="880" height="302" viewBox="0 0 880 302" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Per-crisis gap ranges, PiN minus IPC, in millions"><line x1="218.3" y1="20" x2="218.3" y2="276" stroke="#a8a29e" stroke-width="1"/><text x="218.3" y="16.0" font-size="10.5" fill="#78716c" text-anchor="middle">-10</text><line x1="332.1" y1="20" x2="332.1" y2="276" stroke="#a8a29e" stroke-width="1"/><text x="332.1" y="16.0" font-size="10.5" fill="#78716c" text-anchor="middle">-5</text><line x1="445.9" y1="20" x2="445.9" y2="276" stroke="#a8a29e" stroke-width="1" stroke-dasharray="4 3"/><text x="445.9" y="16.0" font-size="10.5" fill="#78716c" text-anchor="middle">0</text><line x1="559.7" y1="20" x2="559.7" y2="276" stroke="#a8a29e" stroke-width="1"/><text x="559.7" y="16.0" font-size="10.5" fill="#78716c" text-anchor="middle">5</text><line x1="673.4" y1="20" x2="673.4" y2="276" stroke="#a8a29e" stroke-width="1"/><text x="673.4" y="16.0" font-size="10.5" fill="#78716c" text-anchor="middle">10</text><line x1="787.2" y1="20" x2="787.2" y2="276" stroke="#a8a29e" stroke-width="1"/><text x="787.2" y="16.0" font-size="10.5" fill="#78716c" text-anchor="middle">15</text><text x="140.0" y="47.5" font-size="12.5" fill="#1c1917" text-anchor="end">Sudan</text><rect x="697.3" y="39.0" width="78.1" height="10" fill="#a8a29e"/><circle cx="762.5" cy="44.0" r="3.5" fill="#1c1917" stroke="#ffffff" stroke-width="1"/><text x="783.4" y="47.5" font-size="11.5" fill="#44403c">+13.91M</text><text x="140.0" y="83.5" font-size="12.5" fill="#1c1917" text-anchor="end">Yemen</text><rect x="541.7" y="75.0" width="19.4" height="10" fill="#a8a29e"/><circle cx="557.9" cy="80.0" r="3.5" fill="#1c1917" stroke="#ffffff" stroke-width="1"/><text x="569.2" y="83.5" font-size="11.5" fill="#44403c">+4.92M</text><text x="140.0" y="119.5" font-size="12.5" fill="#1c1917" text-anchor="end">Afghanistan</text><rect x="550.6" y="111.0" width="0.0" height="10" fill="#a8a29e"/><circle cx="550.6" cy="116.0" r="3.5" fill="#1c1917" stroke="#ffffff" stroke-width="1"/><text x="558.6" y="119.5" font-size="11.5" fill="#44403c">+4.60M</text><text x="140.0" y="155.5" font-size="12.5" fill="#1c1917" text-anchor="end">Myanmar</text><rect x="513.3" y="147.0" width="135.8" height="10" fill="#a8a29e"/><circle cx="533.0" cy="152.0" r="3.5" fill="#1c1917" stroke="#ffffff" stroke-width="1"/><text x="657.0" y="155.5" font-size="11.5" fill="#44403c">+3.83M</text><text x="140.0" y="191.5" font-size="12.5" fill="#1c1917" text-anchor="end">South Sudan</text><rect x="493.3" y="183.0" width="18.2" height="10" fill="#a8a29e"/><circle cx="496.3" cy="188.0" r="3.5" fill="#1c1917" stroke="#ffffff" stroke-width="1"/><text x="519.5" y="191.5" font-size="11.5" fill="#44403c">+2.22M</text><text x="140.0" y="227.5" font-size="12.5" fill="#1c1917" text-anchor="end">Haiti</text><rect x="459.1" y="219.0" width="0.0" height="10" fill="#a8a29e"/><circle cx="459.1" cy="224.0" r="3.5" fill="#1c1917" stroke="#ffffff" stroke-width="1"/><text x="467.1" y="227.5" font-size="11.5" fill="#44403c">+0.58M</text><text x="140.0" y="263.5" font-size="12.5" fill="#1c1917" text-anchor="end">DR Congo</text><rect x="176.0" y="255.0" width="87.7" height="10" fill="#b91c1c"/><circle cx="189.0" cy="260.0" r="3.5" fill="#1c1917" stroke="#ffffff" stroke-width="1"/><text x="271.7" y="263.5" font-size="11.5" fill="#44403c">&minus;11.28M</text><text x="480.0" y="296.0" font-size="10.5" fill="#78716c" text-anchor="middle">gap in millions (PiN − IPC) — left of zero, IPC exceeds PiN</text></svg></div>
-
-    <h3>The total, and what it hides</h3>
-    <p>Across the seven crises with matching geographies, PiN exceeds IPC by
-    <b>16.24&ndash;25.25M (P10&ndash;P90), median 19.33M</b>,
-    and the total gap is positive in
-    <b>100.00% of trials</b> &mdash; no trial in 10,000 goes the other way.
-    Two cautions against
-    reading the total as the picture. First, the median of the sum
-    (19.33M) is 0.56M above the sum
-    of the medians (18.77M): the median of a sum is not the
-    sum of the medians when the components are skewed, and that is expected,
-    not an error. Second, the sum&rsquo;s own P10&ndash;P90 span
-    (16.24&ndash;25.25M) is narrower than the sum of the
-    per-crisis spans (13.63&ndash;28.54M):
-    the crises&rsquo; PiN trials are near-independent across crises
-    (cross-crisis correlation -0.015 to 0.018), so
-    extremes partly cancel in the total. The total hides the DR Congo crossing
-    below; the per-crisis table is the picture, the total is a summary.</p>
-
-    <h3>DR Congo: IPC exceeds PiN in 99.68% of trials</h3>
-    <p>Only 32 trials in 10,000 have PiN above the 26.5M
-    IPC count, and the gap is negative throughout: P10 &minus;11.86M,
-    median &minus;11.28M, P90 &minus;8.00M. The two
-    quantities are not nested: IPC counts 26.5M food-insecure
-    people in a country where OCHA&rsquo;s severity-based PiN is about
-    15M. Treating food insecurity as a component of need, or
-    adding the two, would be incoherent here &mdash; the overlap structure is
-    unknown and the counts cross. The crossing is a fact about the two
-    measurement systems, not a fact about need: IPC classifies food insecurity
-    across the whole population; OCHA&rsquo;s PiN is a severity-based humanitarian
-    caseload. Neither contains the other. (The DRC need fit&rsquo;s upper tail runs
-    to 44.72M, far above its stated P90 of 18.50M;
-    that tail is where the 32 trials live.)</p>
-
-    <h3>Yemen: no longer a crossing</h3>
-    <p>The gap median is +4.92M (P10 +4.21M,
-    P90 +5.07M), and P(IPC&nbsp;&gt;&nbsp;PiN) is
-    0.00%: no trial in 10,000 has PiN below the
-    18.1M IPC point. The v7 crossing is gone because the need
-    fit changed, not because IPC moved: the unsourced 18.6M low point is
-    replaced by the 2026 HNRP revision 22.3M, so the sampled need range is now
-    20.06&ndash;23.32M, entirely above the IPC point.
-    The lower tail that used to run to 9.72M is gone.</p>
-
-    <h3>Everywhere else, PiN is comfortably above IPC</h3>
-    <p>Sudan +13.91M at the median, Afghanistan
-    +4.60M (both points, so the gap has no
-    spread), Myanmar +3.83M, South Sudan
-    +2.22M, Haiti
-    +0.58M. Sudan&rsquo;s crossing is gone too, but
-    only just: its sampled need minimum is 19.54M against the
-    19.5M IPC point &mdash; a 0.04M margin &mdash; so the single
-    trial that crossed in v7 does not recur. Myanmar&rsquo;s gap widens at the
-    top with its scope tail: P90 +8.93M, up from
-    7.09M in v7.</p>
-
-    <h3>Two crises have no gap, by design</h3>
-    <p>Gaza&rsquo;s IPC count is 1.4M
-    Phase 3+ in Gaza, July&ndash;December 2026 &mdash; Gaza-only &mdash; while the
-    model&rsquo;s PiN is OPT-wide at 3.6M, with no Gaza-only PiN SIP; a
-    3.6&nbsp;&minus;&nbsp;1.4&nbsp;=&nbsp;2.2M &ldquo;gap&rdquo; would mix geographies,
-    so Gaza is reported, not computed. Venezuela has no IPC figure at all: the
-    3.0&ndash;3.49M figure in the dig is food assistance after the earthquake,
-    not IPC Phase 3+, and was not used. Syria, Ukraine, Chad, Colombia and
-    Burkina Faso have no IPC figures in the dig.</p>
-    <p class="method-note">Method note. IPC publishes point counts, so no IPC
-    uncertainty is carried: the gap&rsquo;s spread comes entirely from PiN, and
-    the true gap distribution is wider than shown, by however much IPC itself
-    is uncertain &mdash; that width is unmeasured here. No dependence between
-    IPC and PiN is modelled, and none is needed: a point SIP has no trials to
-    correlate, so the gap&rsquo;s distribution is the PiN distribution shifted by
-    a constant; if IPC were ever carried as a distribution, the within-crisis
-    IPC&ndash;PiN dependence would need a stated assumption, as the
-    deaths&ndash;need rho&nbsp;0.5 is. Myanmar&rsquo;s and Haiti&rsquo;s IPC points are
-    midpoints of two published counts (12.4&ndash;13.3M and 5.7&ndash;5.94M),
-    flagged &dagger; in the table; the ranges are narrow against the gaps
-    (Myanmar &plusmn;0.45M on a
-    +3.83M median gap; Haiti
-    &plusmn;0.12M on a +0.58M gap)
-    and neither midpoint choice changes any conclusion. Geographies and
-    vintages are as the dig states them: Sudan&rsquo;s IPC is February&ndash;May
-    2026, South Sudan&rsquo;s April&ndash;July 2026, Yemen&rsquo;s &ldquo;~18.1M&rdquo; is
-    approximate, and DR Congo&rsquo;s 28.8M forecast through December 2026 was
-    not used. IPC figures verified against <i>ipc-provenance.md</i>; exact
-    numbers, including the IPC sources per crisis, are in
-    <i>ipc-gap-v7.json</i>; the method is <i>methodology-v5.md</i>.</p>
-  </section>
-
-
   <div class="notes">
     <h2>What this chart does not show</h2>
     <ol>
@@ -7684,7 +7705,11 @@ subsample, medians and marker sizes are in
       top). Its fitted median is an interpolation of the 2-point fit and its
       sampled P95 (517) an extrapolation past the ACLED figure. Myanmar&rsquo;s
       fitted P90 understates its ACLED lower bound (11,044 analytically
-      against at least 13,700, 19%).</li>
+      against at least 13,700, 19%).
+      <b>v11.</b> The IPC gap section moves up ahead of the coupling; a
+      &ldquo;Using the spread&rdquo; paragraph in the legend states what a planner
+      should do with the tails; and the legend states why the two death counts
+      are spanned (see methodology-v11.md).</li>
       <li><b>Myanmar&rsquo;s toll is the widest spread on the chart: 2,317 to 16,927 deaths.</b>
       UCDP counts 2,317; ACLED counts 15,468 and IISS 16,927. The combined fit&rsquo;s
       median is 2,726 deaths and its P90 is 10,727 &mdash; below the ACLED lower bound
@@ -7784,7 +7809,7 @@ subsample, medians and marker sizes are in
     <i>data-v5.csv</i>, <i>mc-spec-v7.json</i> and <i>weighted-v7.json</i>. IPC
     Phase 3+ counts in the section above, with their sources, are in
     <i>ipc-gap-v7.json</i>, verified against <i>ipc-provenance.md</i>.
-    Built 8 December 2026. Supersedes the 8 December v9 chart.</p>
+    Built 10 December 2026. Supersedes the 8 December v10 chart.</p>
   </div>
 </div>
 <script>
@@ -7795,7 +7820,7 @@ subsample, medians and marker sizes are in
   var BG = '#faf7f2';
   var SVGNS = 'http://www.w3.org/2000/svg';
   var LEGEND_H = 505;
-  var LEGEND_MARKUP = "<defs><linearGradient id=\"exportRamp\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#dc2626\"/><stop offset=\"0.25\" stop-color=\"#b61f1f\"/><stop offset=\"0.5\" stop-color=\"#901818\"/><stop offset=\"0.75\" stop-color=\"#6b1111\"/><stop offset=\"1\" stop-color=\"#450a0a\"/></linearGradient></defs><g font-family=\"Georgia, 'Times New Roman', serif\"><line x1=\"0\" y1=\"618\" x2=\"880\" y2=\"618\" stroke=\"#d6d3d1\" stroke-width=\"1\"/><text x=\"0\" y=\"644\" font-size=\"15\" fill=\"#1c1917\" font-weight=\"700\" letter-spacing=\"0.6\">HOW TO READ IT</text><rect x=\"0\" y=\"658\" width=\"64\" height=\"40\" fill=\"#891717\" stroke=\"#ffffff\" stroke-width=\"2\"/><text x=\"0\" y=\"716\" font-size=\"12.5\" fill=\"#44403c\"><tspan font-weight=\"700\" fill=\"#1c1917\">Area</tspan> \u2014 median weighted area</text><rect x=\"250\" y=\"658\" width=\"64\" height=\"40\" fill=\"#891717\" stroke=\"#ffffff\" stroke-width=\"2\"/><rect x=\"262\" y=\"665.5\" width=\"40\" height=\"25\" fill=\"#550e0e\" opacity=\"0.85\"/><text x=\"250\" y=\"716\" font-size=\"12.5\" fill=\"#44403c\"><tspan font-weight=\"700\" fill=\"#1c1917\">Inner core</tspan> \u2014 P10 area</text><rect x=\"500\" y=\"653\" width=\"80\" height=\"50\" fill=\"none\" stroke=\"#a8a29e\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><rect x=\"508\" y=\"658\" width=\"64\" height=\"40\" fill=\"#891717\" stroke=\"#ffffff\" stroke-width=\"2\"/><text x=\"500\" y=\"716\" font-size=\"12.5\" fill=\"#44403c\"><tspan font-weight=\"700\" fill=\"#1c1917\">Dashed frame</tspan> \u2014 P90 area</text><text x=\"0\" y=\"748\" font-size=\"13\" fill=\"#44403c\">8.0</text><rect x=\"28\" y=\"738\" width=\"150\" height=\"12\" rx=\"2\" fill=\"url(#exportRamp)\"/><text x=\"186\" y=\"748\" font-size=\"13\" fill=\"#44403c\">10.0</text><text x=\"228\" y=\"748\" font-size=\"13\" fill=\"#44403c\"><tspan font-weight=\"700\" fill=\"#1c1917\">Colour</tspan> \u2014 INFORM Severity Index (ACAPS, September 2026); all fourteen crises score 8.4\u20139.5 (Very High)</text><text x=\"0\" y=\"780\" font-size=\"13\" fill=\"#44403c\">Weighted area = need \u00d7 (1 + deaths \u00f7 78,350) \u2014 78,350 is Ukraine\u2019s 2025 toll as counted by ACLED,</text><text x=\"0\" y=\"799\" font-size=\"13\" fill=\"#44403c\">the normaliser from v1, kept so the multipliers stay comparable. Ukraine\u2019s median multiplier is 2.19.</text><line x1=\"0\" y1=\"819\" x2=\"880\" y2=\"819\" stroke=\"#d6d3d1\" stroke-width=\"1\"/><text x=\"0\" y=\"841\" font-size=\"12.5\" fill=\"#1c1917\" font-weight=\"700\">People needing humanitarian aid in 2026, weighted by 2025 violence deaths (UCDP + ACLED, combined)</text><text x=\"0\" y=\"859\" font-size=\"12\" fill=\"#57534e\">https://www.gavmor.com/humanitarian-needs-report/ \u00b7 2026</text><text x=\"0\" y=\"881\" font-size=\"11.5\" fill=\"#57534e\">Sources. People in need: OCHA Global Humanitarian Overview 2026 and country Humanitarian Needs and Response Plans /</text><text x=\"0\" y=\"896\" font-size=\"11.5\" fill=\"#57534e\">Humanitarian Programme Cycle data, via Concern Worldwide\u2019s 2026 ranking. 2025 deaths, violence (UCDP organised</text><text x=\"0\" y=\"911\" font-size=\"11.5\" fill=\"#57534e\">violence + ACLED political violence, combined): each crisis fitted to (P10, min(UCDP low, ACLED)), (P50, UCDP best),</text><text x=\"0\" y=\"926\" font-size=\"11.5\" fill=\"#57534e\">(P90, max(UCDP high, ACLED)), keeping the P05/P95 anchors except Sudan\u2019s superseded P05 (dropped); Colombia and Haiti</text><text x=\"0\" y=\"941\" font-size=\"11.5\" fill=\"#57534e\">UCDP-only. The combined distribution is a span across two different definitions of violence deaths, not an estimate of</text><text x=\"0\" y=\"956\" font-size=\"11.5\" fill=\"#57534e\">one quantity. Sources: UCDP Country-Year Dataset on Organized Violence v26.1 (low/best/high per country), ACLED</text><text x=\"0\" y=\"971\" font-size=\"11.5\" fill=\"#57534e\">political-violence figures (see the comparison section), IISS Armed Conflict Survey 2025 and UN-verified counts</text><text x=\"0\" y=\"986\" font-size=\"11.5\" fill=\"#57534e\">including BINUH for Haiti as tail anchors. 2025 deaths, political violence (ACLED): one published figure per crisis,</text><text x=\"0\" y=\"1001\" font-size=\"11.5\" fill=\"#57534e\">with its coverage class \u2014 ACLED / ACCORD quarterly updates (ACLED dataset 1 Aug 2025), ACLED Conflict Watchlist /</text><text x=\"0\" y=\"1016\" font-size=\"11.5\" fill=\"#57534e\">Conflict Index Dec 2025, darkwater-research.com casualty tracker (secondary aggregation of ACLED\u2019s public Africa file)</text><text x=\"0\" y=\"1031\" font-size=\"11.5\" fill=\"#57534e\">\u2014 in acled-deaths-source.json, verified against acled-provenance.md. Severity: ACAPS INFORM Severity Index, September</text><text x=\"0\" y=\"1046\" font-size=\"11.5\" fill=\"#57534e\">2026. Method: per-crisis metalog distributions fitted from the source spread and sampled 10,000 times with the sipkit</text><text x=\"0\" y=\"1061\" font-size=\"11.5\" fill=\"#57534e\">kernel (branch metalog-fit, HDR PRNG seed 1956, Gaussian copula rho 0.5); full data and fitted numbers in data-v5.csv,</text><text x=\"0\" y=\"1076\" font-size=\"11.5\" fill=\"#57534e\">mc-spec-v7.json and weighted-v7.json. IPC Phase 3+ counts in the section above, with their sources, are in ipc-</text><text x=\"0\" y=\"1091\" font-size=\"11.5\" fill=\"#57534e\">gap-v7.json, verified against ipc-provenance.md. Built 8 December 2026. Supersedes the 8 December v9 chart.</text></g>";
+  var LEGEND_MARKUP = "<defs><linearGradient id=\"exportRamp\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#dc2626\"/><stop offset=\"0.25\" stop-color=\"#b61f1f\"/><stop offset=\"0.5\" stop-color=\"#901818\"/><stop offset=\"0.75\" stop-color=\"#6b1111\"/><stop offset=\"1\" stop-color=\"#450a0a\"/></linearGradient></defs><g font-family=\"Georgia, 'Times New Roman', serif\"><line x1=\"0\" y1=\"618\" x2=\"880\" y2=\"618\" stroke=\"#d6d3d1\" stroke-width=\"1\"/><text x=\"0\" y=\"644\" font-size=\"15\" fill=\"#1c1917\" font-weight=\"700\" letter-spacing=\"0.6\">HOW TO READ IT</text><rect x=\"0\" y=\"658\" width=\"64\" height=\"40\" fill=\"#891717\" stroke=\"#ffffff\" stroke-width=\"2\"/><text x=\"0\" y=\"716\" font-size=\"12.5\" fill=\"#44403c\"><tspan font-weight=\"700\" fill=\"#1c1917\">Area</tspan> \u2014 median weighted area</text><rect x=\"250\" y=\"658\" width=\"64\" height=\"40\" fill=\"#891717\" stroke=\"#ffffff\" stroke-width=\"2\"/><rect x=\"262\" y=\"665.5\" width=\"40\" height=\"25\" fill=\"#550e0e\" opacity=\"0.85\"/><text x=\"250\" y=\"716\" font-size=\"12.5\" fill=\"#44403c\"><tspan font-weight=\"700\" fill=\"#1c1917\">Inner core</tspan> \u2014 P10 area</text><rect x=\"500\" y=\"653\" width=\"80\" height=\"50\" fill=\"none\" stroke=\"#a8a29e\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><rect x=\"508\" y=\"658\" width=\"64\" height=\"40\" fill=\"#891717\" stroke=\"#ffffff\" stroke-width=\"2\"/><text x=\"500\" y=\"716\" font-size=\"12.5\" fill=\"#44403c\"><tspan font-weight=\"700\" fill=\"#1c1917\">Dashed frame</tspan> \u2014 P90 area</text><text x=\"0\" y=\"748\" font-size=\"13\" fill=\"#44403c\">8.0</text><rect x=\"28\" y=\"738\" width=\"150\" height=\"12\" rx=\"2\" fill=\"url(#exportRamp)\"/><text x=\"186\" y=\"748\" font-size=\"13\" fill=\"#44403c\">10.0</text><text x=\"228\" y=\"748\" font-size=\"13\" fill=\"#44403c\"><tspan font-weight=\"700\" fill=\"#1c1917\">Colour</tspan> \u2014 INFORM Severity Index (ACAPS, September 2026); all fourteen crises score 8.4\u20139.5 (Very High)</text><text x=\"0\" y=\"780\" font-size=\"13\" fill=\"#44403c\">Weighted area = need \u00d7 (1 + deaths \u00f7 78,350) \u2014 78,350 is Ukraine\u2019s 2025 toll as counted by ACLED,</text><text x=\"0\" y=\"799\" font-size=\"13\" fill=\"#44403c\">the normaliser from v1, kept so the multipliers stay comparable. Ukraine\u2019s median multiplier is 2.19.</text><line x1=\"0\" y1=\"819\" x2=\"880\" y2=\"819\" stroke=\"#d6d3d1\" stroke-width=\"1\"/><text x=\"0\" y=\"841\" font-size=\"12.5\" fill=\"#1c1917\" font-weight=\"700\">People needing humanitarian aid in 2026, weighted by 2025 violence deaths (UCDP + ACLED, combined)</text><text x=\"0\" y=\"859\" font-size=\"12\" fill=\"#57534e\">https://www.gavmor.com/humanitarian-needs-report/ \u00b7 2026</text><text x=\"0\" y=\"881\" font-size=\"11.5\" fill=\"#57534e\">Sources. People in need: OCHA Global Humanitarian Overview 2026 and country Humanitarian Needs and Response Plans /</text><text x=\"0\" y=\"896\" font-size=\"11.5\" fill=\"#57534e\">Humanitarian Programme Cycle data, via Concern Worldwide\u2019s 2026 ranking. 2025 deaths, violence (UCDP organised</text><text x=\"0\" y=\"911\" font-size=\"11.5\" fill=\"#57534e\">violence + ACLED political violence, combined): each crisis fitted to (P10, min(UCDP low, ACLED)), (P50, UCDP best),</text><text x=\"0\" y=\"926\" font-size=\"11.5\" fill=\"#57534e\">(P90, max(UCDP high, ACLED)), keeping the P05/P95 anchors except Sudan\u2019s superseded P05 (dropped); Colombia and Haiti</text><text x=\"0\" y=\"941\" font-size=\"11.5\" fill=\"#57534e\">UCDP-only. The combined distribution is a span across two different definitions of violence deaths, not an estimate of</text><text x=\"0\" y=\"956\" font-size=\"11.5\" fill=\"#57534e\">one quantity. Sources: UCDP Country-Year Dataset on Organized Violence v26.1 (low/best/high per country), ACLED</text><text x=\"0\" y=\"971\" font-size=\"11.5\" fill=\"#57534e\">political-violence figures (see the comparison section), IISS Armed Conflict Survey 2025 and UN-verified counts</text><text x=\"0\" y=\"986\" font-size=\"11.5\" fill=\"#57534e\">including BINUH for Haiti as tail anchors. 2025 deaths, political violence (ACLED): one published figure per crisis,</text><text x=\"0\" y=\"1001\" font-size=\"11.5\" fill=\"#57534e\">with its coverage class \u2014 ACLED / ACCORD quarterly updates (ACLED dataset 1 Aug 2025), ACLED Conflict Watchlist /</text><text x=\"0\" y=\"1016\" font-size=\"11.5\" fill=\"#57534e\">Conflict Index Dec 2025, darkwater-research.com casualty tracker (secondary aggregation of ACLED\u2019s public Africa file)</text><text x=\"0\" y=\"1031\" font-size=\"11.5\" fill=\"#57534e\">\u2014 in acled-deaths-source.json, verified against acled-provenance.md. Severity: ACAPS INFORM Severity Index, September</text><text x=\"0\" y=\"1046\" font-size=\"11.5\" fill=\"#57534e\">2026. Method: per-crisis metalog distributions fitted from the source spread and sampled 10,000 times with the sipkit</text><text x=\"0\" y=\"1061\" font-size=\"11.5\" fill=\"#57534e\">kernel (branch metalog-fit, HDR PRNG seed 1956, Gaussian copula rho 0.5); full data and fitted numbers in data-v5.csv,</text><text x=\"0\" y=\"1076\" font-size=\"11.5\" fill=\"#57534e\">mc-spec-v7.json and weighted-v7.json. IPC Phase 3+ counts in the section above, with their sources, are in ipc-</text><text x=\"0\" y=\"1091\" font-size=\"11.5\" fill=\"#57534e\">gap-v7.json, verified against ipc-provenance.md. Built 10 December 2026. Supersedes the 8 December v10 chart.</text></g>";
   var figures = document.querySelectorAll('figure.chart');
   if (!figures.length) { return; }
   var probe = document.createElement('canvas');

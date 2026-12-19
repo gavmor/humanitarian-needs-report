@@ -1,0 +1,411 @@
+{
+  "crises": [
+    {
+      "deaths_quantiles": [
+        [
+          0.1,
+          17000
+        ],
+        [
+          0.5,
+          75174
+        ],
+        [
+          0.9,
+          90837
+        ]
+      ],
+      "name": "Sudan",
+      "need_quantiles": [
+        [
+          0.1,
+          30.4
+        ],
+        [
+          0.5,
+          33.7
+        ],
+        [
+          0.9,
+          33.7
+        ]
+      ]
+    },
+    {
+      "deaths_quantiles": [
+        [
+          0.1,
+          1048
+        ],
+        [
+          0.5,
+          1718
+        ],
+        [
+          0.9,
+          2056
+        ]
+      ],
+      "name": "Yemen",
+      "need_quantiles": [
+        [
+          0.1,
+          22.3
+        ],
+        [
+          0.5,
+          23.1
+        ],
+        [
+          0.9,
+          23.1
+        ]
+      ]
+    },
+    {
+      "deaths_quantiles": [
+        [
+          0.1,
+          180
+        ],
+        [
+          0.5,
+          332
+        ],
+        [
+          0.9,
+          870
+        ]
+      ],
+      "name": "Afghanistan",
+      "need_point": 22.0
+    },
+    {
+      "deaths_quantiles": [
+        [
+          0.1,
+          3141
+        ],
+        [
+          0.5,
+          3449
+        ],
+        [
+          0.9,
+          7692
+        ]
+      ],
+      "name": "Syria",
+      "need_quantiles": [
+        [
+          0.1,
+          15.6
+        ],
+        [
+          0.5,
+          16.5
+        ],
+        [
+          0.9,
+          16.5
+        ]
+      ]
+    },
+    {
+      "deaths_quantiles": [
+        [
+          0.1,
+          2280
+        ],
+        [
+          0.5,
+          2317
+        ],
+        [
+          0.9,
+          13700
+        ],
+        [
+          0.95,
+          16927
+        ]
+      ],
+      "name": "Myanmar",
+      "need_quantiles": [
+        [
+          0.1,
+          16.2
+        ],
+        [
+          0.5,
+          16.2
+        ],
+        [
+          0.9,
+          21.9
+        ]
+      ]
+    },
+    {
+      "deaths_quantiles": [
+        [
+          0.1,
+          6969
+        ],
+        [
+          0.5,
+          9172
+        ],
+        [
+          0.9,
+          29659
+        ]
+      ],
+      "name": "DR Congo",
+      "need_quantiles": [
+        [
+          0.1,
+          14.9
+        ],
+        [
+          0.5,
+          14.9
+        ],
+        [
+          0.9,
+          18.5
+        ]
+      ]
+    },
+    {
+      "deaths_quantiles": [
+        [
+          0.05,
+          78350
+        ],
+        [
+          0.1,
+          78000
+        ],
+        [
+          0.5,
+          90345
+        ],
+        [
+          0.9,
+          137336
+        ],
+        [
+          0.95,
+          140889
+        ]
+      ],
+      "name": "Ukraine",
+      "need_point": 10.8
+    },
+    {
+      "deaths_quantiles": [
+        [
+          0.1,
+          621
+        ],
+        [
+          0.5,
+          661
+        ],
+        [
+          0.9,
+          927
+        ]
+      ],
+      "name": "South Sudan",
+      "need_quantiles": [
+        [
+          0.1,
+          9.9
+        ],
+        [
+          0.5,
+          10.0
+        ],
+        [
+          0.9,
+          10.7
+        ]
+      ]
+    },
+    {
+      "deaths_quantiles": [
+        [
+          0.1,
+          2311
+        ],
+        [
+          0.5,
+          2448
+        ],
+        [
+          0.9,
+          2587
+        ],
+        [
+          0.95,
+          5915
+        ]
+      ],
+      "name": "Haiti",
+      "need_point": 6.4
+    },
+    {
+      "deaths_quantiles": [
+        [
+          0.1,
+          13947
+        ],
+        [
+          0.5,
+          14563
+        ],
+        [
+          0.9,
+          18350
+        ],
+        [
+          0.95,
+          20990
+        ]
+      ],
+      "name": "Gaza & OPT",
+      "need_point": 3.6
+    },
+    {
+      "deaths_quantiles": [
+        [
+          0.1,
+          150
+        ],
+        [
+          0.5,
+          174
+        ],
+        [
+          0.9,
+          247
+        ]
+      ],
+      "name": "Chad",
+      "need_quantiles": [
+        [
+          0.1,
+          4.0
+        ],
+        [
+          0.5,
+          4.0
+        ],
+        [
+          0.9,
+          4.5
+        ]
+      ]
+    },
+    {
+      "deaths_quantiles": [
+        [
+          0.1,
+          2
+        ],
+        [
+          0.9,
+          239
+        ]
+      ],
+      "name": "Venezuela",
+      "need_quantiles": [
+        [
+          0.1,
+          7.9
+        ],
+        [
+          0.5,
+          12.4
+        ],
+        [
+          0.9,
+          18.2
+        ]
+      ]
+    },
+    {
+      "deaths_quantiles": [
+        [
+          0.1,
+          817
+        ],
+        [
+          0.5,
+          986
+        ],
+        [
+          0.9,
+          1193
+        ]
+      ],
+      "name": "Colombia",
+      "need_quantiles": [
+        [
+          0.1,
+          6.9
+        ],
+        [
+          0.5,
+          6.9
+        ],
+        [
+          0.9,
+          8.1
+        ]
+      ]
+    },
+    {
+      "deaths_quantiles": [
+        [
+          0.1,
+          4370
+        ],
+        [
+          0.5,
+          4441
+        ],
+        [
+          0.9,
+          6319
+        ]
+      ],
+      "name": "Burkina Faso",
+      "need_quantiles": [
+        [
+          0.1,
+          4.4
+        ],
+        [
+          0.5,
+          4.4
+        ],
+        [
+          0.9,
+          4.5
+        ]
+      ]
+    }
+  ],
+  "fits": {
+    "coefficients_file": "constrained-coeffs-v8.json",
+    "method": "3-term Lower(0) Metalog, least squares on ln(x) subject to M'(y) >= 0 on a 0.001 grid (SLSQP)",
+    "note": "Same seed (1956), trials (10000), rho (0.5), max_deaths/denominator (78350), all deaths fits and all need fits except Syria as mc-spec-v7.json. Only Syria's need changes: from the point 15.6 to need_quantiles (0.1, 15.6), (0.5, 16.5), (0.9, 16.5) \u2014 a deliberate cross-vintage pilot, approved by Gavin 2026-12-18 after the provenance check failed. 15.6M is OCHA's HNRP 2026 estimate (2 Apr 2026), the first actual 2026-vintage figure; 16.5M is the 2025 planning figure carried into GHO 2026 as a placeholder while HNRP 2026 was unfinished (OCHA: 'currently using 2025 planning figures'; UNICEF 2026 HAC: 'figures are sourced from HNRP 2025'). Fitting the pair relaxes the same-vintage rule for Syria only, so the spread reads partly as change over time / methodology break, not pure uncertainty about 2026 need, and the fitted median (~16.4M) sits on the older, higher figure, above OCHA's current 2026 estimate. The other four need-points (Ukraine, Haiti, Gaza & OPT, Afghanistan) stay points. Deaths dimension unchanged: the combined UCDP + ACLED span of mc-spec-v7 (see its note and methodology-v10.md), including the lower-bound floors and Venezuela's interpolation/extrapolation labelling."
+  },
+  "max_deaths": 78350,
+  "rho": 0.5,
+  "seed": 1956,
+  "trials": 10000
+}

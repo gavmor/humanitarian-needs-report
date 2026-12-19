@@ -161,11 +161,22 @@ read it" is reworked to lead with why a distribution at all — nobody counted
 everyone — in plain language before the mechanics. Everything except the
 three crises and the totals is bit-identical to v12. See
 `methodology-v13.md`.
+v14 (18 December 2026) restructures the page into reading order, prose and
+order only — no model change, no number moves. Nine sections: The picture
+(minimal key), Why a spread not a single number (definitions in plain
+language), What the picture says (bold-lead findings), The fourteen crises
+in numbers (the table, out of the legend), Food insecurity against need,
+Two counts of deaths, How need and deaths move together (one-picture
+scatter folded in), How this was built (formula, cross-vintage, Ukraine,
+changelog), Limits. Caveats are stated in full once with short labels and
+pointers, except load-bearing qualifiers ("at least" floors, Haiti's
+tail-only caveat, the UCDP/ACLED span framing), which stay attached.
+Visible words 9,236 → 7,489. See `methodology-v14.md`.
 
 ## Files
 
 - `index.html` — the report itself (self-contained, inline SVG).
-- `build_treemap_v13.py` — rebuilds `index.html` from `weighted-v9.json`
+- `build_treemap_v14.py` — rebuilds `index.html` from `weighted-v9.json`
   and `acled-deaths-source.json`.
 - `rebuild_all.py` — the single rebuild entry point: regenerates
   `weighted-v9.json`, `coupling-v9.json`, `ipc-gap-v9.json`,
@@ -179,7 +190,7 @@ three crises and the totals is bit-identical to v12. See
 - `compute_one_picture_v11.py` — computes `one-picture-v11.json` from the
   SLURP, `coupling-v9.json` and `ipc-gap-v9.json`.
 - `weighted-v9.json`, `coupling-v9.json`, `ipc-gap-v9.json`,
-  `one-picture-v11.json` — the v13 data files behind the page.
+  `one-picture-v11.json` — the v14 data files (unchanged from v13) behind the page.
 - `acled-deaths-source.json` — the vendored ACLED political-violence
   deaths figures the v9 comparison material is built from (plotted figure,
   secondaries, windows, coverage classes A–G, sources);
@@ -193,6 +204,8 @@ three crises and the totals is bit-identical to v12. See
   Myanmar added — `data-v4.csv` had none for those three crises).
 - `mc-spec-v9.json`, `mc-spec-notes.md`, `constrained-coeffs-v9.json` — the
   Monte Carlo spec, notes and constrained fit coefficients.
+- `methodology-v14.md` — the v14 delta: reading-order restructure,
+  definitions, caveat policy, numeric-multiset diff.
 - `methodology-v13.md` — the v13 delta: Haiti, Gaza & OPT and Afghanistan
   need fitted cross-vintage joining Syria (four in all, Gaza saturation
   caveat, Ukraine sole need-point and why), the explainer rework, the
@@ -209,9 +222,9 @@ three crises and the totals is bit-identical to v12. See
   (`methodology-v9.md`, `methodology-v8.md`, `methodology-v7.md`,
   `methodology-v5.md`, `methodology-v3.md`, `methodology-v2.md` cover the
   earlier deltas.)
-- `humanitarian-needs-v2.8.slurp.json` — the SLURP storing the v13 run
+- `humanitarian-needs-v2.8.slurp.json` — the SLURP storing the v14 run (unchanged from v13)
   (version 8 of the `humanitarian-needs-v2` model; 10,000 trials, seed 1956).
-- `verify_page.py` — the whole-page verifier: checks all 1,878 displayed
+- `verify_page.py` — the whole-page verifier: checks all 1,632 displayed
   numbers on the page exactly against the data files (exit 0 on a clean run).
 - `number-inventory.md` — the inventory of every displayed number, with
   source and verification status. `build-audit.md` — the build audit.
@@ -235,7 +248,7 @@ horizontally inside their own containers instead of forcing the whole page
 sideways, and each figure keeps a legible minimum width below 640px
 (treemap 700px, one-picture scatter 1000px, gap chart 760px, coupling
 panels 440px). The layout change moves no displayed number — the verifier
-still checks all 1,878 — and the print rendering (WeasyPrint) is unchanged.
+checked all 1,878 at the time — and the print rendering (WeasyPrint) is unchanged.
 
 ## Sources
 

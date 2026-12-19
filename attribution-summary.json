@@ -1,0 +1,7060 @@
+{
+ "estimand": "share of attribution claims in defined corpus (source list x 2025 x languages per crisis); not blame, responsibility, causation, or truth probability",
+ "source_csv": "attribution-corpus-v3.csv",
+ "bootstrap": {
+  "unit": "publication",
+  "reps": 2000,
+  "interval": "95% percentile",
+  "seed": 20261219
+ },
+ "crises": {
+  "Afghanistan": {
+   "n_publications": 32,
+   "n_claims": 91,
+   "languages": {
+    "English": 91
+   },
+   "publications_by_language": {
+    "English": 32
+   },
+   "claims_by_source_type": {
+    "party-government": 4,
+    "UN": 31,
+    "news": 14,
+    "NGO": 28,
+    "IPC-FEWS": 14
+   },
+   "claims_by_condition": {
+    "need": 36,
+    "hunger": 28,
+    "displacement": 16,
+    "deaths": 11
+   },
+   "mechanism_shares": {
+    "aid-obstruction": {
+     "share": 0.0659,
+     "ci95": [
+      0.0215,
+      0.1183
+     ],
+     "claims": 6
+    },
+    "climate": {
+     "share": 0.1209,
+     "ci95": [
+      0.0714,
+      0.163
+     ],
+     "claims": 11
+    },
+    "direct-violence": {
+     "share": 0.0659,
+     "ci95": [
+      0.0,
+      0.16
+     ],
+     "claims": 6
+    },
+    "economic-policy": {
+     "share": 0.2747,
+     "ci95": [
+      0.2169,
+      0.3294
+     ],
+     "claims": 25
+    },
+    "governance-failure": {
+     "share": 0.3297,
+     "ci95": [
+      0.2475,
+      0.42
+     ],
+     "claims": 30
+    },
+    "other": {
+     "share": 0.1429,
+     "ci95": [
+      0.086,
+      0.2048
+     ],
+     "claims": 13
+    }
+   },
+   "mechanism_by_condition": {
+    "need": {
+     "n_claims": 36,
+     "n_publications": 23,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.1667,
+       "ci95": [
+        0.0606,
+        0.2857
+       ],
+       "claims": 6
+      },
+      "climate": {
+       "share": 0.0833,
+       "ci95": [
+        0.0,
+        0.1714
+       ],
+       "claims": 3
+      },
+      "direct-violence": {
+       "share": 0.0278,
+       "ci95": [
+        0.0,
+        0.0789
+       ],
+       "claims": 1
+      },
+      "economic-policy": {
+       "share": 0.3611,
+       "ci95": [
+        0.2308,
+        0.4828
+       ],
+       "claims": 13
+      },
+      "governance-failure": {
+       "share": 0.1944,
+       "ci95": [
+        0.0811,
+        0.3333
+       ],
+       "claims": 7
+      },
+      "other": {
+       "share": 0.1667,
+       "ci95": [
+        0.0571,
+        0.2903
+       ],
+       "claims": 6
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 28,
+     "n_publications": 12,
+     "mechanisms": {
+      "climate": {
+       "share": 0.25,
+       "ci95": [
+        0.1379,
+        0.3636
+       ],
+       "claims": 7
+      },
+      "economic-policy": {
+       "share": 0.4286,
+       "ci95": [
+        0.3226,
+        0.5357
+       ],
+       "claims": 12
+      },
+      "governance-failure": {
+       "share": 0.3214,
+       "ci95": [
+        0.2,
+        0.4167
+       ],
+       "claims": 9
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 11,
+     "n_publications": 8,
+     "mechanisms": {
+      "direct-violence": {
+       "share": 0.4545,
+       "ci95": [
+        0.0,
+        0.7857
+       ],
+       "claims": 5
+      },
+      "other": {
+       "share": 0.5455,
+       "ci95": [
+        0.2143,
+        1.0
+       ],
+       "claims": 6
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 16,
+     "n_publications": 15,
+     "mechanisms": {
+      "climate": {
+       "share": 0.0625,
+       "ci95": [
+        0.0,
+        0.2
+       ],
+       "claims": 1
+      },
+      "governance-failure": {
+       "share": 0.875,
+       "ci95": [
+        0.6875,
+        1.0
+       ],
+       "claims": 14
+      },
+      "other": {
+       "share": 0.0625,
+       "ci95": [
+        0.0,
+        0.2
+       ],
+       "claims": 1
+      }
+     }
+    }
+   },
+   "overall": {
+    "ISIL-K": {
+     "share": 0.011,
+     "ci95": [
+      0.0,
+      0.0349
+     ],
+     "claims": 1
+    },
+    "Iran": {
+     "share": 0.011,
+     "ci95": [
+      0.0,
+      0.0366
+     ],
+     "claims": 1
+    },
+    "Iran and Pakistan jointly": {
+     "share": 0.1978,
+     "ci95": [
+      0.141,
+      0.25
+     ],
+     "claims": 18
+    },
+    "Iran, Pakistan and Tajikistan jointly": {
+     "share": 0.011,
+     "ci95": [
+      0.0,
+      0.0361
+     ],
+     "claims": 1
+    },
+    "Pakistani military forces": {
+     "share": 0.033,
+     "ci95": [
+      0.0,
+      0.0737
+     ],
+     "claims": 3
+    },
+    "Taliban/de facto authorities": {
+     "share": 0.1648,
+     "ci95": [
+      0.1042,
+      0.2262
+     ],
+     "claims": 15
+    },
+    "Taliban/de facto authorities and international donors jointly": {
+     "share": 0.011,
+     "ci95": [
+      0.0,
+      0.0375
+     ],
+     "claims": 1
+    },
+    "Turkey, Tajikistan, Germany and Austria jointly": {
+     "share": 0.011,
+     "ci95": [
+      0.0,
+      0.0341
+     ],
+     "claims": 1
+    },
+    "United States": {
+     "share": 0.022,
+     "ci95": [
+      0.0,
+      0.0556
+     ],
+     "claims": 2
+    },
+    "United States and Western governments jointly": {
+     "share": 0.011,
+     "ci95": [
+      0.0,
+      0.037
+     ],
+     "claims": 1
+    },
+    "climate/drought and natural hazards jointly": {
+     "share": 0.011,
+     "ci95": [
+      0.0,
+      0.0333
+     ],
+     "claims": 1
+    },
+    "climate/weather hazards": {
+     "share": 0.1099,
+     "ci95": [
+      0.0588,
+      0.1585
+     ],
+     "claims": 10
+    },
+    "conflict legacy": {
+     "share": 0.011,
+     "ci95": [
+      0.0,
+      0.0333
+     ],
+     "claims": 1
+    },
+    "earthquake/natural hazards": {
+     "share": 0.1429,
+     "ci95": [
+      0.0874,
+      0.2045
+     ],
+     "claims": 13
+    },
+    "economy/markets": {
+     "share": 0.0549,
+     "ci95": [
+      0.0128,
+      0.0957
+     ],
+     "claims": 5
+    },
+    "international donors": {
+     "share": 0.1758,
+     "ci95": [
+      0.117,
+      0.2391
+     ],
+     "claims": 16
+    },
+    "sanctions and reduced international engagement jointly": {
+     "share": 0.011,
+     "ci95": [
+      0.0,
+      0.0333
+     ],
+     "claims": 1
+    }
+   },
+   "by_condition": {
+    "need": {
+     "n_claims": 36,
+     "n_publications": 23,
+     "parties": {
+      "Iran and Pakistan jointly": {
+       "share": 0.0556,
+       "ci95": [
+        0.0,
+        0.1316
+       ],
+       "claims": 2
+      },
+      "Taliban/de facto authorities": {
+       "share": 0.2778,
+       "ci95": [
+        0.1463,
+        0.4167
+       ],
+       "claims": 10
+      },
+      "Taliban/de facto authorities and international donors jointly": {
+       "share": 0.0278,
+       "ci95": [
+        0.0,
+        0.1
+       ],
+       "claims": 1
+      },
+      "United States": {
+       "share": 0.0278,
+       "ci95": [
+        0.0,
+        0.0968
+       ],
+       "claims": 1
+      },
+      "United States and Western governments jointly": {
+       "share": 0.0278,
+       "ci95": [
+        0.0,
+        0.0968
+       ],
+       "claims": 1
+      },
+      "climate/weather hazards": {
+       "share": 0.0833,
+       "ci95": [
+        0.0,
+        0.1667
+       ],
+       "claims": 3
+      },
+      "conflict legacy": {
+       "share": 0.0278,
+       "ci95": [
+        0.0,
+        0.0769
+       ],
+       "claims": 1
+      },
+      "earthquake/natural hazards": {
+       "share": 0.1667,
+       "ci95": [
+        0.0588,
+        0.2941
+       ],
+       "claims": 6
+      },
+      "economy/markets": {
+       "share": 0.0278,
+       "ci95": [
+        0.0,
+        0.0769
+       ],
+       "claims": 1
+      },
+      "international donors": {
+       "share": 0.25,
+       "ci95": [
+        0.1282,
+        0.3824
+       ],
+       "claims": 9
+      },
+      "sanctions and reduced international engagement jointly": {
+       "share": 0.0278,
+       "ci95": [
+        0.0,
+        0.0769
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 28,
+     "n_publications": 12,
+     "parties": {
+      "Iran and Pakistan jointly": {
+       "share": 0.2143,
+       "ci95": [
+        0.1071,
+        0.3214
+       ],
+       "claims": 6
+      },
+      "Taliban/de facto authorities": {
+       "share": 0.1071,
+       "ci95": [
+        0.0,
+        0.2143
+       ],
+       "claims": 3
+      },
+      "United States": {
+       "share": 0.0357,
+       "ci95": [
+        0.0,
+        0.1111
+       ],
+       "claims": 1
+      },
+      "climate/weather hazards": {
+       "share": 0.25,
+       "ci95": [
+        0.1429,
+        0.3636
+       ],
+       "claims": 7
+      },
+      "economy/markets": {
+       "share": 0.1429,
+       "ci95": [
+        0.04,
+        0.2353
+       ],
+       "claims": 4
+      },
+      "international donors": {
+       "share": 0.25,
+       "ci95": [
+        0.125,
+        0.3913
+       ],
+       "claims": 7
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 11,
+     "n_publications": 8,
+     "parties": {
+      "ISIL-K": {
+       "share": 0.0909,
+       "ci95": [
+        0.0,
+        0.2143
+       ],
+       "claims": 1
+      },
+      "Pakistani military forces": {
+       "share": 0.1818,
+       "ci95": [
+        0.0,
+        0.3125
+       ],
+       "claims": 2
+      },
+      "Taliban/de facto authorities": {
+       "share": 0.1818,
+       "ci95": [
+        0.0,
+        0.3125
+       ],
+       "claims": 2
+      },
+      "earthquake/natural hazards": {
+       "share": 0.5455,
+       "ci95": [
+        0.2143,
+        1.0
+       ],
+       "claims": 6
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 16,
+     "n_publications": 15,
+     "parties": {
+      "Iran": {
+       "share": 0.0625,
+       "ci95": [
+        0.0,
+        0.2
+       ],
+       "claims": 1
+      },
+      "Iran and Pakistan jointly": {
+       "share": 0.625,
+       "ci95": [
+        0.4,
+        0.8235
+       ],
+       "claims": 10
+      },
+      "Iran, Pakistan and Tajikistan jointly": {
+       "share": 0.0625,
+       "ci95": [
+        0.0,
+        0.2
+       ],
+       "claims": 1
+      },
+      "Pakistani military forces": {
+       "share": 0.0625,
+       "ci95": [
+        0.0,
+        0.2
+       ],
+       "claims": 1
+      },
+      "Turkey, Tajikistan, Germany and Austria jointly": {
+       "share": 0.0625,
+       "ci95": [
+        0.0,
+        0.1667
+       ],
+       "claims": 1
+      },
+      "climate/drought and natural hazards jointly": {
+       "share": 0.0625,
+       "ci95": [
+        0.0,
+        0.2
+       ],
+       "claims": 1
+      },
+      "earthquake/natural hazards": {
+       "share": 0.0625,
+       "ci95": [
+        0.0,
+        0.2
+       ],
+       "claims": 1
+      }
+     }
+    }
+   },
+   "by_language": {
+    "English": {
+     "n_claims": 91,
+     "parties": {
+      "United States and Western governments jointly": 0.011,
+      "Taliban/de facto authorities": 0.1648,
+      "international donors": 0.1758,
+      "Iran and Pakistan jointly": 0.1978,
+      "climate/weather hazards": 0.1099,
+      "ISIL-K": 0.011,
+      "Pakistani military forces": 0.033,
+      "Taliban/de facto authorities and international donors jointly": 0.011,
+      "Iran, Pakistan and Tajikistan jointly": 0.011,
+      "economy/markets": 0.0549,
+      "earthquake/natural hazards": 0.1429,
+      "Iran": 0.011,
+      "United States": 0.022,
+      "Turkey, Tajikistan, Germany and Austria jointly": 0.011,
+      "climate/drought and natural hazards jointly": 0.011,
+      "conflict legacy": 0.011,
+      "sanctions and reduced international engagement jointly": 0.011
+     }
+    }
+   }
+  },
+  "Burkina Faso": {
+   "n_publications": 24,
+   "n_claims": 52,
+   "languages": {
+    "English": 34,
+    "French": 18
+   },
+   "publications_by_language": {
+    "English": 16,
+    "French": 8
+   },
+   "claims_by_source_type": {
+    "UN": 24,
+    "IPC-FEWS": 5,
+    "NGO": 15,
+    "news": 3,
+    "regional-local": 2,
+    "party-government": 1,
+    "academic": 2
+   },
+   "claims_by_condition": {
+    "displacement": 17,
+    "need": 14,
+    "hunger": 9,
+    "deaths": 12
+   },
+   "mechanism_shares": {
+    "aid-obstruction": {
+     "share": 0.1538,
+     "ci95": [
+      0.0652,
+      0.2364
+     ],
+     "claims": 8
+    },
+    "climate": {
+     "share": 0.0385,
+     "ci95": [
+      0.0,
+      0.0926
+     ],
+     "claims": 2
+    },
+    "direct-violence": {
+     "share": 0.7115,
+     "ci95": [
+      0.6066,
+      0.8298
+     ],
+     "claims": 37
+    },
+    "siege-blockade": {
+     "share": 0.0962,
+     "ci95": [
+      0.0238,
+      0.1636
+     ],
+     "claims": 5
+    }
+   },
+   "mechanism_by_condition": {
+    "need": {
+     "n_claims": 14,
+     "n_publications": 12,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.5,
+       "ci95": [
+        0.2308,
+        0.75
+       ],
+       "claims": 7
+      },
+      "climate": {
+       "share": 0.0714,
+       "ci95": [
+        0.0,
+        0.25
+       ],
+       "claims": 1
+      },
+      "direct-violence": {
+       "share": 0.3571,
+       "ci95": [
+        0.1429,
+        0.6154
+       ],
+       "claims": 5
+      },
+      "siege-blockade": {
+       "share": 0.0714,
+       "ci95": [
+        0.0,
+        0.2308
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 9,
+     "n_publications": 7,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.1111,
+       "ci95": [
+        0.0,
+        0.3
+       ],
+       "claims": 1
+      },
+      "climate": {
+       "share": 0.1111,
+       "ci95": [
+        0.0,
+        0.375
+       ],
+       "claims": 1
+      },
+      "direct-violence": {
+       "share": 0.3333,
+       "ci95": [
+        0.0909,
+        0.625
+       ],
+       "claims": 3
+      },
+      "siege-blockade": {
+       "share": 0.4444,
+       "ci95": [
+        0.2222,
+        0.7
+       ],
+       "claims": 4
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 12,
+     "n_publications": 8,
+     "mechanisms": {
+      "direct-violence": {
+       "share": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ],
+       "claims": 12
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 17,
+     "n_publications": 17,
+     "mechanisms": {
+      "direct-violence": {
+       "share": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ],
+       "claims": 17
+      }
+     }
+    }
+   },
+   "overall": {
+    "Burkinabe government/junta": {
+     "share": 0.0192,
+     "ci95": [
+      0.0,
+      0.0556
+     ],
+     "claims": 1
+    },
+    "Burkinabe military/VDP": {
+     "share": 0.0962,
+     "ci95": [
+      0.0185,
+      0.1967
+     ],
+     "claims": 5
+    },
+    "IS-Sahel": {
+     "share": 0.0385,
+     "ci95": [
+      0.0,
+      0.1176
+     ],
+     "claims": 2
+    },
+    "JNIM/GSIM": {
+     "share": 0.0962,
+     "ci95": [
+      0.0244,
+      0.1837
+     ],
+     "claims": 5
+    },
+    "al-Qaeda/IS-affiliated groups": {
+     "share": 0.0192,
+     "ci95": [
+      0.0,
+      0.0682
+     ],
+     "claims": 1
+    },
+    "armed conflict/insecurity": {
+     "share": 0.1923,
+     "ci95": [
+      0.08,
+      0.3208
+     ],
+     "claims": 10
+    },
+    "climate/weather hazards": {
+     "share": 0.0385,
+     "ci95": [
+      0.0,
+      0.0926
+     ],
+     "claims": 2
+    },
+    "international donors": {
+     "share": 0.0962,
+     "ci95": [
+      0.0217,
+      0.1842
+     ],
+     "claims": 5
+    },
+    "non-state armed groups": {
+     "share": 0.3846,
+     "ci95": [
+      0.2264,
+      0.5385
+     ],
+     "claims": 20
+    },
+    "state forces + non-state armed groups jointly": {
+     "share": 0.0192,
+     "ci95": [
+      0.0,
+      0.0556
+     ],
+     "claims": 1
+    }
+   },
+   "by_condition": {
+    "need": {
+     "n_claims": 14,
+     "n_publications": 12,
+     "parties": {
+      "Burkinabe government/junta": {
+       "share": 0.0714,
+       "ci95": [
+        0.0,
+        0.2
+       ],
+       "claims": 1
+      },
+      "IS-Sahel": {
+       "share": 0.0714,
+       "ci95": [
+        0.0,
+        0.2308
+       ],
+       "claims": 1
+      },
+      "al-Qaeda/IS-affiliated groups": {
+       "share": 0.0714,
+       "ci95": [
+        0.0,
+        0.2308
+       ],
+       "claims": 1
+      },
+      "armed conflict/insecurity": {
+       "share": 0.0714,
+       "ci95": [
+        0.0,
+        0.2308
+       ],
+       "claims": 1
+      },
+      "climate/weather hazards": {
+       "share": 0.0714,
+       "ci95": [
+        0.0,
+        0.2308
+       ],
+       "claims": 1
+      },
+      "international donors": {
+       "share": 0.2857,
+       "ci95": [
+        0.0714,
+        0.5333
+       ],
+       "claims": 4
+      },
+      "non-state armed groups": {
+       "share": 0.2857,
+       "ci95": [
+        0.0714,
+        0.5385
+       ],
+       "claims": 4
+      },
+      "state forces + non-state armed groups jointly": {
+       "share": 0.0714,
+       "ci95": [
+        0.0,
+        0.2
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 9,
+     "n_publications": 7,
+     "parties": {
+      "armed conflict/insecurity": {
+       "share": 0.3333,
+       "ci95": [
+        0.0909,
+        0.6667
+       ],
+       "claims": 3
+      },
+      "climate/weather hazards": {
+       "share": 0.1111,
+       "ci95": [
+        0.0,
+        0.4286
+       ],
+       "claims": 1
+      },
+      "international donors": {
+       "share": 0.1111,
+       "ci95": [
+        0.0,
+        0.3
+       ],
+       "claims": 1
+      },
+      "non-state armed groups": {
+       "share": 0.4444,
+       "ci95": [
+        0.1429,
+        0.6667
+       ],
+       "claims": 4
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 12,
+     "n_publications": 8,
+     "parties": {
+      "Burkinabe military/VDP": {
+       "share": 0.3333,
+       "ci95": [
+        0.1,
+        0.5385
+       ],
+       "claims": 4
+      },
+      "IS-Sahel": {
+       "share": 0.0833,
+       "ci95": [
+        0.0,
+        0.25
+       ],
+       "claims": 1
+      },
+      "JNIM/GSIM": {
+       "share": 0.3333,
+       "ci95": [
+        0.1,
+        0.5385
+       ],
+       "claims": 4
+      },
+      "non-state armed groups": {
+       "share": 0.25,
+       "ci95": [
+        0.0625,
+        0.5
+       ],
+       "claims": 3
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 17,
+     "n_publications": 17,
+     "parties": {
+      "Burkinabe military/VDP": {
+       "share": 0.0588,
+       "ci95": [
+        0.0,
+        0.1765
+       ],
+       "claims": 1
+      },
+      "JNIM/GSIM": {
+       "share": 0.0588,
+       "ci95": [
+        0.0,
+        0.1765
+       ],
+       "claims": 1
+      },
+      "armed conflict/insecurity": {
+       "share": 0.3529,
+       "ci95": [
+        0.1176,
+        0.5882
+       ],
+       "claims": 6
+      },
+      "non-state armed groups": {
+       "share": 0.5294,
+       "ci95": [
+        0.2941,
+        0.7647
+       ],
+       "claims": 9
+      }
+     }
+    }
+   },
+   "by_language": {
+    "English": {
+     "n_claims": 34,
+     "parties": {
+      "non-state armed groups": 0.4118,
+      "international donors": 0.0882,
+      "armed conflict/insecurity": 0.2353,
+      "climate/weather hazards": 0.0294,
+      "Burkinabe military/VDP": 0.0882,
+      "Burkinabe government/junta": 0.0294,
+      "state forces + non-state armed groups jointly": 0.0294,
+      "JNIM/GSIM": 0.0882
+     }
+    },
+    "French": {
+     "n_claims": 18,
+     "parties": {
+      "non-state armed groups": 0.3333,
+      "international donors": 0.1111,
+      "armed conflict/insecurity": 0.1111,
+      "climate/weather hazards": 0.0556,
+      "IS-Sahel": 0.1111,
+      "JNIM/GSIM": 0.1111,
+      "Burkinabe military/VDP": 0.1111,
+      "al-Qaeda/IS-affiliated groups": 0.0556
+     }
+    }
+   }
+  },
+  "Chad": {
+   "n_publications": 27,
+   "n_claims": 74,
+   "languages": {
+    "French": 29,
+    "English": 45
+   },
+   "publications_by_language": {
+    "French": 11,
+    "English": 16
+   },
+   "claims_by_source_type": {
+    "regional-local": 2,
+    "NGO": 14,
+    "UN": 43,
+    "party-government": 9,
+    "news": 1,
+    "IPC-FEWS": 5
+   },
+   "claims_by_condition": {
+    "displacement": 28,
+    "need": 22,
+    "deaths": 11,
+    "hunger": 13
+   },
+   "mechanism_shares": {
+    "aid-obstruction": {
+     "share": 0.1892,
+     "ci95": [
+      0.1067,
+      0.2794
+     ],
+     "claims": 14
+    },
+    "climate": {
+     "share": 0.0811,
+     "ci95": [
+      0.0294,
+      0.1266
+     ],
+     "claims": 6
+    },
+    "direct-violence": {
+     "share": 0.527,
+     "ci95": [
+      0.4533,
+      0.6184
+     ],
+     "claims": 39
+    },
+    "economic-policy": {
+     "share": 0.027,
+     "ci95": [
+      0.0,
+      0.0633
+     ],
+     "claims": 2
+    },
+    "governance-failure": {
+     "share": 0.0946,
+     "ci95": [
+      0.0395,
+      0.1579
+     ],
+     "claims": 7
+    },
+    "other": {
+     "share": 0.0541,
+     "ci95": [
+      0.0128,
+      0.1081
+     ],
+     "claims": 4
+    },
+    "siege-blockade": {
+     "share": 0.027,
+     "ci95": [
+      0.0,
+      0.0704
+     ],
+     "claims": 2
+    }
+   },
+   "mechanism_by_condition": {
+    "need": {
+     "n_claims": 22,
+     "n_publications": 19,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.5,
+       "ci95": [
+        0.3,
+        0.6957
+       ],
+       "claims": 11
+      },
+      "climate": {
+       "share": 0.0909,
+       "ci95": [
+        0.0,
+        0.2174
+       ],
+       "claims": 2
+      },
+      "direct-violence": {
+       "share": 0.1364,
+       "ci95": [
+        0.0,
+        0.2727
+       ],
+       "claims": 3
+      },
+      "governance-failure": {
+       "share": 0.2727,
+       "ci95": [
+        0.0909,
+        0.5
+       ],
+       "claims": 6
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 13,
+     "n_publications": 9,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.2308,
+       "ci95": [
+        0.0,
+        0.4444
+       ],
+       "claims": 3
+      },
+      "climate": {
+       "share": 0.2308,
+       "ci95": [
+        0.0,
+        0.4167
+       ],
+       "claims": 3
+      },
+      "direct-violence": {
+       "share": 0.1538,
+       "ci95": [
+        0.0,
+        0.3333
+       ],
+       "claims": 2
+      },
+      "economic-policy": {
+       "share": 0.1538,
+       "ci95": [
+        0.0,
+        0.2667
+       ],
+       "claims": 2
+      },
+      "governance-failure": {
+       "share": 0.0769,
+       "ci95": [
+        0.0,
+        0.3
+       ],
+       "claims": 1
+      },
+      "siege-blockade": {
+       "share": 0.1538,
+       "ci95": [
+        0.0,
+        0.4444
+       ],
+       "claims": 2
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 11,
+     "n_publications": 11,
+     "mechanisms": {
+      "direct-violence": {
+       "share": 0.6364,
+       "ci95": [
+        0.3636,
+        0.9091
+       ],
+       "claims": 7
+      },
+      "other": {
+       "share": 0.3636,
+       "ci95": [
+        0.0909,
+        0.6364
+       ],
+       "claims": 4
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 28,
+     "n_publications": 25,
+     "mechanisms": {
+      "climate": {
+       "share": 0.0357,
+       "ci95": [
+        0.0,
+        0.1034
+       ],
+       "claims": 1
+      },
+      "direct-violence": {
+       "share": 0.9643,
+       "ci95": [
+        0.8966,
+        1.0
+       ],
+       "claims": 27
+      }
+     }
+    }
+   },
+   "overall": {
+    "Chadian state": {
+     "share": 0.1216,
+     "ci95": [
+      0.0519,
+      0.2
+     ],
+     "claims": 9
+    },
+    "RSF": {
+     "share": 0.0541,
+     "ci95": [
+      0.0125,
+      0.1067
+     ],
+     "claims": 4
+    },
+    "SAF+RSF jointly": {
+     "share": 0.2162,
+     "ci95": [
+      0.125,
+      0.3188
+     ],
+     "claims": 16
+    },
+    "armed groups (North Darfur)": {
+     "share": 0.1486,
+     "ci95": [
+      0.0519,
+      0.2727
+     ],
+     "claims": 11
+    },
+    "climate/weather hazards": {
+     "share": 0.0811,
+     "ci95": [
+      0.0294,
+      0.131
+     ],
+     "claims": 6
+    },
+    "disease/WASH conditions": {
+     "share": 0.0405,
+     "ci95": [
+      0.0,
+      0.0864
+     ],
+     "claims": 3
+    },
+    "economy/markets": {
+     "share": 0.0135,
+     "ci95": [
+      0.0,
+      0.0411
+     ],
+     "claims": 1
+    },
+    "herder-farmer communities": {
+     "share": 0.0405,
+     "ci95": [
+      0.0,
+      0.1053
+     ],
+     "claims": 3
+    },
+    "intercommunal communities": {
+     "share": 0.0405,
+     "ci95": [
+      0.0,
+      0.087
+     ],
+     "claims": 3
+    },
+    "international donors": {
+     "share": 0.1757,
+     "ci95": [
+      0.1039,
+      0.2581
+     ],
+     "claims": 13
+    },
+    "non-state armed groups": {
+     "share": 0.0135,
+     "ci95": [
+      0.0,
+      0.0417
+     ],
+     "claims": 1
+    },
+    "non-state armed groups (Lac)": {
+     "share": 0.0541,
+     "ci95": [
+      0.0,
+      0.1184
+     ],
+     "claims": 4
+    }
+   },
+   "by_condition": {
+    "need": {
+     "n_claims": 22,
+     "n_publications": 19,
+     "parties": {
+      "Chadian state": {
+       "share": 0.2727,
+       "ci95": [
+        0.0909,
+        0.5
+       ],
+       "claims": 6
+      },
+      "SAF+RSF jointly": {
+       "share": 0.0909,
+       "ci95": [
+        0.0,
+        0.2174
+       ],
+       "claims": 2
+      },
+      "armed groups (North Darfur)": {
+       "share": 0.0909,
+       "ci95": [
+        0.0,
+        0.2083
+       ],
+       "claims": 2
+      },
+      "climate/weather hazards": {
+       "share": 0.0909,
+       "ci95": [
+        0.0,
+        0.2174
+       ],
+       "claims": 2
+      },
+      "international donors": {
+       "share": 0.4545,
+       "ci95": [
+        0.2727,
+        0.64
+       ],
+       "claims": 10
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 13,
+     "n_publications": 9,
+     "parties": {
+      "Chadian state": {
+       "share": 0.1538,
+       "ci95": [
+        0.0,
+        0.4
+       ],
+       "claims": 2
+      },
+      "SAF+RSF jointly": {
+       "share": 0.1538,
+       "ci95": [
+        0.0,
+        0.3333
+       ],
+       "claims": 2
+      },
+      "armed groups (North Darfur)": {
+       "share": 0.0769,
+       "ci95": [
+        0.0,
+        0.3
+       ],
+       "claims": 1
+      },
+      "climate/weather hazards": {
+       "share": 0.2308,
+       "ci95": [
+        0.0,
+        0.4167
+       ],
+       "claims": 3
+      },
+      "economy/markets": {
+       "share": 0.0769,
+       "ci95": [
+        0.0,
+        0.1667
+       ],
+       "claims": 1
+      },
+      "intercommunal communities": {
+       "share": 0.0769,
+       "ci95": [
+        0.0,
+        0.3
+       ],
+       "claims": 1
+      },
+      "international donors": {
+       "share": 0.2308,
+       "ci95": [
+        0.0625,
+        0.4615
+       ],
+       "claims": 3
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 11,
+     "n_publications": 11,
+     "parties": {
+      "Chadian state": {
+       "share": 0.0909,
+       "ci95": [
+        0.0,
+        0.2727
+       ],
+       "claims": 1
+      },
+      "SAF+RSF jointly": {
+       "share": 0.0909,
+       "ci95": [
+        0.0,
+        0.2727
+       ],
+       "claims": 1
+      },
+      "armed groups (North Darfur)": {
+       "share": 0.0909,
+       "ci95": [
+        0.0,
+        0.2727
+       ],
+       "claims": 1
+      },
+      "disease/WASH conditions": {
+       "share": 0.2727,
+       "ci95": [
+        0.0,
+        0.5455
+       ],
+       "claims": 3
+      },
+      "herder-farmer communities": {
+       "share": 0.1818,
+       "ci95": [
+        0.0,
+        0.4545
+       ],
+       "claims": 2
+      },
+      "intercommunal communities": {
+       "share": 0.1818,
+       "ci95": [
+        0.0,
+        0.4545
+       ],
+       "claims": 2
+      },
+      "non-state armed groups (Lac)": {
+       "share": 0.0909,
+       "ci95": [
+        0.0,
+        0.2727
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 28,
+     "n_publications": 25,
+     "parties": {
+      "RSF": {
+       "share": 0.1429,
+       "ci95": [
+        0.0333,
+        0.2963
+       ],
+       "claims": 4
+      },
+      "SAF+RSF jointly": {
+       "share": 0.3929,
+       "ci95": [
+        0.2222,
+        0.5667
+       ],
+       "claims": 11
+      },
+      "armed groups (North Darfur)": {
+       "share": 0.25,
+       "ci95": [
+        0.1,
+        0.4286
+       ],
+       "claims": 7
+      },
+      "climate/weather hazards": {
+       "share": 0.0357,
+       "ci95": [
+        0.0,
+        0.1034
+       ],
+       "claims": 1
+      },
+      "herder-farmer communities": {
+       "share": 0.0357,
+       "ci95": [
+        0.0,
+        0.1111
+       ],
+       "claims": 1
+      },
+      "non-state armed groups": {
+       "share": 0.0357,
+       "ci95": [
+        0.0,
+        0.1111
+       ],
+       "claims": 1
+      },
+      "non-state armed groups (Lac)": {
+       "share": 0.1071,
+       "ci95": [
+        0.0,
+        0.1935
+       ],
+       "claims": 3
+      }
+     }
+    }
+   },
+   "by_language": {
+    "English": {
+     "n_claims": 45,
+     "parties": {
+      "herder-farmer communities": 0.0222,
+      "SAF+RSF jointly": 0.1556,
+      "non-state armed groups (Lac)": 0.0667,
+      "intercommunal communities": 0.0667,
+      "climate/weather hazards": 0.0889,
+      "Chadian state": 0.0667,
+      "armed groups (North Darfur)": 0.1556,
+      "international donors": 0.2444,
+      "RSF": 0.0667,
+      "economy/markets": 0.0222,
+      "disease/WASH conditions": 0.0444
+     }
+    },
+    "French": {
+     "n_claims": 29,
+     "parties": {
+      "SAF+RSF jointly": 0.3103,
+      "Chadian state": 0.2069,
+      "international donors": 0.069,
+      "non-state armed groups (Lac)": 0.0345,
+      "non-state armed groups": 0.0345,
+      "climate/weather hazards": 0.069,
+      "armed groups (North Darfur)": 0.1379,
+      "disease/WASH conditions": 0.0345,
+      "herder-farmer communities": 0.069,
+      "RSF": 0.0345
+     }
+    }
+   }
+  },
+  "Colombia": {
+   "n_publications": 33,
+   "n_claims": 91,
+   "languages": {
+    "Spanish": 57,
+    "English": 34
+   },
+   "publications_by_language": {
+    "Spanish": 21,
+    "English": 12
+   },
+   "claims_by_source_type": {
+    "UN": 19,
+    "party-government": 15,
+    "news": 9,
+    "academic": 17,
+    "NGO": 27,
+    "regional-local": 4
+   },
+   "claims_by_condition": {
+    "displacement": 27,
+    "hunger": 6,
+    "need": 32,
+    "deaths": 26
+   },
+   "mechanism_shares": {
+    "aid-obstruction": {
+     "share": 0.1538,
+     "ci95": [
+      0.0854,
+      0.2174
+     ],
+     "claims": 14
+    },
+    "climate": {
+     "share": 0.022,
+     "ci95": [
+      0.0,
+      0.0562
+     ],
+     "claims": 2
+    },
+    "direct-violence": {
+     "share": 0.7253,
+     "ci95": [
+      0.6265,
+      0.8202
+     ],
+     "claims": 66
+    },
+    "economic-policy": {
+     "share": 0.011,
+     "ci95": [
+      0.0,
+      0.0345
+     ],
+     "claims": 1
+    },
+    "governance-failure": {
+     "share": 0.044,
+     "ci95": [
+      0.0111,
+      0.0833
+     ],
+     "claims": 4
+    },
+    "siege-blockade": {
+     "share": 0.044,
+     "ci95": [
+      0.0108,
+      0.087
+     ],
+     "claims": 4
+    }
+   },
+   "mechanism_by_condition": {
+    "need": {
+     "n_claims": 32,
+     "n_publications": 26,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.3438,
+       "ci95": [
+        0.1935,
+        0.5
+       ],
+       "claims": 11
+      },
+      "climate": {
+       "share": 0.0312,
+       "ci95": [
+        0.0,
+        0.0968
+       ],
+       "claims": 1
+      },
+      "direct-violence": {
+       "share": 0.4062,
+       "ci95": [
+        0.25,
+        0.5714
+       ],
+       "claims": 13
+      },
+      "governance-failure": {
+       "share": 0.125,
+       "ci95": [
+        0.0312,
+        0.2353
+       ],
+       "claims": 4
+      },
+      "siege-blockade": {
+       "share": 0.0938,
+       "ci95": [
+        0.0,
+        0.2059
+       ],
+       "claims": 3
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 6,
+     "n_publications": 5,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.5,
+       "ci95": [
+        0.125,
+        1.0
+       ],
+       "claims": 3
+      },
+      "climate": {
+       "share": 0.1667,
+       "ci95": [
+        0.0,
+        0.375
+       ],
+       "claims": 1
+      },
+      "economic-policy": {
+       "share": 0.1667,
+       "ci95": [
+        0.0,
+        0.375
+       ],
+       "claims": 1
+      },
+      "siege-blockade": {
+       "share": 0.1667,
+       "ci95": [
+        0.0,
+        0.6
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 26,
+     "n_publications": 21,
+     "mechanisms": {
+      "direct-violence": {
+       "share": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ],
+       "claims": 26
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 27,
+     "n_publications": 26,
+     "mechanisms": {
+      "direct-violence": {
+       "share": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ],
+       "claims": 27
+      }
+     }
+    }
+   },
+   "overall": {
+    "Clan del Golfo/EGC": {
+     "share": 0.011,
+     "ci95": [
+      0.0,
+      0.0357
+     ],
+     "claims": 1
+    },
+    "Clan del Golfo/EGC+FARC dissidents+ELN jointly": {
+     "share": 0.011,
+     "ci95": [
+      0.0,
+      0.0357
+     ],
+     "claims": 1
+    },
+    "Colombian state": {
+     "share": 0.0659,
+     "ci95": [
+      0.0227,
+      0.1111
+     ],
+     "claims": 6
+    },
+    "Colombian state+non-state armed groups jointly": {
+     "share": 0.011,
+     "ci95": [
+      0.0,
+      0.0349
+     ],
+     "claims": 1
+    },
+    "ELN": {
+     "share": 0.0769,
+     "ci95": [
+      0.0217,
+      0.1413
+     ],
+     "claims": 7
+    },
+    "ELN+Clan del Golfo/EGC jointly": {
+     "share": 0.022,
+     "ci95": [
+      0.0,
+      0.0543
+     ],
+     "claims": 2
+    },
+    "ELN+FARC dissidents jointly": {
+     "share": 0.1978,
+     "ci95": [
+      0.1075,
+      0.3043
+     ],
+     "claims": 18
+    },
+    "ELN+FARC dissidents+Colombian state jointly": {
+     "share": 0.011,
+     "ci95": [
+      0.0,
+      0.0366
+     ],
+     "claims": 1
+    },
+    "FARC dissidents": {
+     "share": 0.1868,
+     "ci95": [
+      0.1034,
+      0.2887
+     ],
+     "claims": 17
+    },
+    "climate/weather hazards": {
+     "share": 0.022,
+     "ci95": [
+      0.0,
+      0.0543
+     ],
+     "claims": 2
+    },
+    "economy/markets": {
+     "share": 0.011,
+     "ci95": [
+      0.0,
+      0.0337
+     ],
+     "claims": 1
+    },
+    "international donors": {
+     "share": 0.011,
+     "ci95": [
+      0.0,
+      0.0345
+     ],
+     "claims": 1
+    },
+    "non-state armed groups": {
+     "share": 0.3626,
+     "ci95": [
+      0.2386,
+      0.4778
+     ],
+     "claims": 33
+    }
+   },
+   "by_condition": {
+    "need": {
+     "n_claims": 32,
+     "n_publications": 26,
+     "parties": {
+      "Clan del Golfo/EGC": {
+       "share": 0.0312,
+       "ci95": [
+        0.0,
+        0.1
+       ],
+       "claims": 1
+      },
+      "Colombian state": {
+       "share": 0.125,
+       "ci95": [
+        0.0323,
+        0.2353
+       ],
+       "claims": 4
+      },
+      "Colombian state+non-state armed groups jointly": {
+       "share": 0.0312,
+       "ci95": [
+        0.0,
+        0.0938
+       ],
+       "claims": 1
+      },
+      "ELN": {
+       "share": 0.0938,
+       "ci95": [
+        0.0,
+        0.2
+       ],
+       "claims": 3
+      },
+      "ELN+FARC dissidents jointly": {
+       "share": 0.0938,
+       "ci95": [
+        0.0,
+        0.2059
+       ],
+       "claims": 3
+      },
+      "ELN+FARC dissidents+Colombian state jointly": {
+       "share": 0.0312,
+       "ci95": [
+        0.0,
+        0.1034
+       ],
+       "claims": 1
+      },
+      "FARC dissidents": {
+       "share": 0.0938,
+       "ci95": [
+        0.0,
+        0.1944
+       ],
+       "claims": 3
+      },
+      "climate/weather hazards": {
+       "share": 0.0312,
+       "ci95": [
+        0.0,
+        0.0938
+       ],
+       "claims": 1
+      },
+      "international donors": {
+       "share": 0.0312,
+       "ci95": [
+        0.0,
+        0.1
+       ],
+       "claims": 1
+      },
+      "non-state armed groups": {
+       "share": 0.4375,
+       "ci95": [
+        0.3,
+        0.5862
+       ],
+       "claims": 14
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 6,
+     "n_publications": 5,
+     "parties": {
+      "climate/weather hazards": {
+       "share": 0.1667,
+       "ci95": [
+        0.0,
+        0.375
+       ],
+       "claims": 1
+      },
+      "economy/markets": {
+       "share": 0.1667,
+       "ci95": [
+        0.0,
+        0.375
+       ],
+       "claims": 1
+      },
+      "non-state armed groups": {
+       "share": 0.6667,
+       "ci95": [
+        0.25,
+        1.0
+       ],
+       "claims": 4
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 26,
+     "n_publications": 21,
+     "parties": {
+      "Colombian state": {
+       "share": 0.0769,
+       "ci95": [
+        0.0,
+        0.1786
+       ],
+       "claims": 2
+      },
+      "ELN": {
+       "share": 0.1154,
+       "ci95": [
+        0.0,
+        0.25
+       ],
+       "claims": 3
+      },
+      "ELN+FARC dissidents jointly": {
+       "share": 0.1923,
+       "ci95": [
+        0.0417,
+        0.3462
+       ],
+       "claims": 5
+      },
+      "FARC dissidents": {
+       "share": 0.4615,
+       "ci95": [
+        0.3077,
+        0.6154
+       ],
+       "claims": 12
+      },
+      "non-state armed groups": {
+       "share": 0.1538,
+       "ci95": [
+        0.0345,
+        0.32
+       ],
+       "claims": 4
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 27,
+     "n_publications": 26,
+     "parties": {
+      "Clan del Golfo/EGC+FARC dissidents+ELN jointly": {
+       "share": 0.037,
+       "ci95": [
+        0.0,
+        0.1154
+       ],
+       "claims": 1
+      },
+      "ELN": {
+       "share": 0.037,
+       "ci95": [
+        0.0,
+        0.1154
+       ],
+       "claims": 1
+      },
+      "ELN+Clan del Golfo/EGC jointly": {
+       "share": 0.0741,
+       "ci95": [
+        0.0,
+        0.1852
+       ],
+       "claims": 2
+      },
+      "ELN+FARC dissidents jointly": {
+       "share": 0.3704,
+       "ci95": [
+        0.1852,
+        0.5556
+       ],
+       "claims": 10
+      },
+      "FARC dissidents": {
+       "share": 0.0741,
+       "ci95": [
+        0.0,
+        0.1786
+       ],
+       "claims": 2
+      },
+      "non-state armed groups": {
+       "share": 0.4074,
+       "ci95": [
+        0.2308,
+        0.5769
+       ],
+       "claims": 11
+      }
+     }
+    }
+   },
+   "by_language": {
+    "English": {
+     "n_claims": 34,
+     "parties": {
+      "ELN+FARC dissidents jointly": 0.2941,
+      "FARC dissidents": 0.1471,
+      "non-state armed groups": 0.3824,
+      "Colombian state": 0.0882,
+      "ELN": 0.0294,
+      "climate/weather hazards": 0.0294,
+      "economy/markets": 0.0294
+     }
+    },
+    "Spanish": {
+     "n_claims": 57,
+     "parties": {
+      "non-state armed groups": 0.3509,
+      "Colombian state": 0.0526,
+      "ELN": 0.1053,
+      "ELN+FARC dissidents jointly": 0.1404,
+      "FARC dissidents": 0.2105,
+      "Clan del Golfo/EGC+FARC dissidents+ELN jointly": 0.0175,
+      "Clan del Golfo/EGC": 0.0175,
+      "ELN+Clan del Golfo/EGC jointly": 0.0351,
+      "international donors": 0.0175,
+      "climate/weather hazards": 0.0175,
+      "Colombian state+non-state armed groups jointly": 0.0175,
+      "ELN+FARC dissidents+Colombian state jointly": 0.0175
+     }
+    }
+   }
+  },
+  "DR Congo": {
+   "n_publications": 30,
+   "n_claims": 72,
+   "languages": {
+    "English": 57,
+    "French": 15
+   },
+   "publications_by_language": {
+    "English": 23,
+    "French": 7
+   },
+   "claims_by_source_type": {
+    "UN": 25,
+    "IPC-FEWS": 3,
+    "NGO": 32,
+    "news": 6,
+    "party-government": 4,
+    "academic": 2
+   },
+   "claims_by_condition": {
+    "deaths": 17,
+    "displacement": 30,
+    "need": 20,
+    "hunger": 5
+   },
+   "mechanism_shares": {
+    "aid-obstruction": {
+     "share": 0.0972,
+     "ci95": [
+      0.04,
+      0.1571
+     ],
+     "claims": 7
+    },
+    "direct-violence": {
+     "share": 0.75,
+     "ci95": [
+      0.6711,
+      0.8378
+     ],
+     "claims": 54
+    },
+    "economic-policy": {
+     "share": 0.0139,
+     "ci95": [
+      0.0,
+      0.0435
+     ],
+     "claims": 1
+    },
+    "governance-failure": {
+     "share": 0.0417,
+     "ci95": [
+      0.0,
+      0.0933
+     ],
+     "claims": 3
+    },
+    "other": {
+     "share": 0.0833,
+     "ci95": [
+      0.0282,
+      0.1408
+     ],
+     "claims": 6
+    },
+    "siege-blockade": {
+     "share": 0.0139,
+     "ci95": [
+      0.0,
+      0.0429
+     ],
+     "claims": 1
+    }
+   },
+   "mechanism_by_condition": {
+    "need": {
+     "n_claims": 20,
+     "n_publications": 15,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.35,
+       "ci95": [
+        0.1579,
+        0.5417
+       ],
+       "claims": 7
+      },
+      "direct-violence": {
+       "share": 0.45,
+       "ci95": [
+        0.2941,
+        0.6111
+       ],
+       "claims": 9
+      },
+      "governance-failure": {
+       "share": 0.1,
+       "ci95": [
+        0.0,
+        0.25
+       ],
+       "claims": 2
+      },
+      "other": {
+       "share": 0.1,
+       "ci95": [
+        0.0,
+        0.2273
+       ],
+       "claims": 2
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 5,
+     "n_publications": 4,
+     "mechanisms": {
+      "direct-violence": {
+       "share": 0.6,
+       "ci95": [
+        0.25,
+        1.0
+       ],
+       "claims": 3
+      },
+      "economic-policy": {
+       "share": 0.2,
+       "ci95": [
+        0.0,
+        0.4286
+       ],
+       "claims": 1
+      },
+      "siege-blockade": {
+       "share": 0.2,
+       "ci95": [
+        0.0,
+        0.75
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 17,
+     "n_publications": 13,
+     "mechanisms": {
+      "direct-violence": {
+       "share": 0.8824,
+       "ci95": [
+        0.7143,
+        1.0
+       ],
+       "claims": 15
+      },
+      "governance-failure": {
+       "share": 0.0588,
+       "ci95": [
+        0.0,
+        0.1765
+       ],
+       "claims": 1
+      },
+      "other": {
+       "share": 0.0588,
+       "ci95": [
+        0.0,
+        0.2143
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 30,
+     "n_publications": 22,
+     "mechanisms": {
+      "direct-violence": {
+       "share": 0.9,
+       "ci95": [
+        0.8,
+        1.0
+       ],
+       "claims": 27
+      },
+      "other": {
+       "share": 0.1,
+       "ci95": [
+        0.0,
+        0.2
+       ],
+       "claims": 3
+      }
+     }
+    }
+   },
+   "overall": {
+    "ADF": {
+     "share": 0.0278,
+     "ci95": [
+      0.0,
+      0.0704
+     ],
+     "claims": 2
+    },
+    "DRC government": {
+     "share": 0.0139,
+     "ci95": [
+      0.0,
+      0.0448
+     ],
+     "claims": 1
+    },
+    "DRC government/FDLR": {
+     "share": 0.0139,
+     "ci95": [
+      0.0,
+      0.0455
+     ],
+     "claims": 1
+    },
+    "DRC government/MONUSCO": {
+     "share": 0.0139,
+     "ci95": [
+      0.0,
+      0.0448
+     ],
+     "claims": 1
+    },
+    "FARDC (support to FDLR)": {
+     "share": 0.0139,
+     "ci95": [
+      0.0,
+      0.0448
+     ],
+     "claims": 1
+    },
+    "FARDC/Wazalendo": {
+     "share": 0.0556,
+     "ci95": [
+      0.0,
+      0.1304
+     ],
+     "claims": 4
+    },
+    "M23/AFC": {
+     "share": 0.2222,
+     "ci95": [
+      0.1562,
+      0.2877
+     ],
+     "claims": 16
+    },
+    "M23/AFC + FARDC jointly": {
+     "share": 0.0972,
+     "ci95": [
+      0.0303,
+      0.169
+     ],
+     "claims": 7
+    },
+    "M23/AFC + Rwanda jointly": {
+     "share": 0.1389,
+     "ci95": [
+      0.0667,
+      0.2254
+     ],
+     "claims": 10
+    },
+    "Rwanda": {
+     "share": 0.0278,
+     "ci95": [
+      0.0,
+      0.0649
+     ],
+     "claims": 2
+    },
+    "armed conflict (parties jointly)": {
+     "share": 0.1389,
+     "ci95": [
+      0.0658,
+      0.2353
+     ],
+     "claims": 10
+    },
+    "armed conflict + aid cuts jointly": {
+     "share": 0.0139,
+     "ci95": [
+      0.0,
+      0.0429
+     ],
+     "claims": 1
+    },
+    "economy/markets": {
+     "share": 0.0139,
+     "ci95": [
+      0.0,
+      0.0423
+     ],
+     "claims": 1
+    },
+    "international actors/US": {
+     "share": 0.0417,
+     "ci95": [
+      0.0,
+      0.0882
+     ],
+     "claims": 3
+    },
+    "international donors": {
+     "share": 0.0278,
+     "ci95": [
+      0.0,
+      0.0685
+     ],
+     "claims": 2
+    },
+    "non-state armed groups": {
+     "share": 0.0694,
+     "ci95": [
+      0.0149,
+      0.125
+     ],
+     "claims": 5
+    },
+    "other:false claims by opponents": {
+     "share": 0.0278,
+     "ci95": [
+      0.0,
+      0.0694
+     ],
+     "claims": 2
+    },
+    "other:voluntary returns (AFC/M23 denial)": {
+     "share": 0.0417,
+     "ci95": [
+      0.0,
+      0.087
+     ],
+     "claims": 3
+    }
+   },
+   "by_condition": {
+    "need": {
+     "n_claims": 20,
+     "n_publications": 15,
+     "parties": {
+      "DRC government": {
+       "share": 0.05,
+       "ci95": [
+        0.0,
+        0.1667
+       ],
+       "claims": 1
+      },
+      "DRC government/FDLR": {
+       "share": 0.05,
+       "ci95": [
+        0.0,
+        0.15
+       ],
+       "claims": 1
+      },
+      "FARDC (support to FDLR)": {
+       "share": 0.05,
+       "ci95": [
+        0.0,
+        0.1667
+       ],
+       "claims": 1
+      },
+      "FARDC/Wazalendo": {
+       "share": 0.05,
+       "ci95": [
+        0.0,
+        0.1765
+       ],
+       "claims": 1
+      },
+      "M23/AFC": {
+       "share": 0.1,
+       "ci95": [
+        0.0,
+        0.2381
+       ],
+       "claims": 2
+      },
+      "M23/AFC + Rwanda jointly": {
+       "share": 0.05,
+       "ci95": [
+        0.0,
+        0.1667
+       ],
+       "claims": 1
+      },
+      "Rwanda": {
+       "share": 0.1,
+       "ci95": [
+        0.0,
+        0.2273
+       ],
+       "claims": 2
+      },
+      "armed conflict (parties jointly)": {
+       "share": 0.15,
+       "ci95": [
+        0.0,
+        0.3333
+       ],
+       "claims": 3
+      },
+      "international actors/US": {
+       "share": 0.15,
+       "ci95": [
+        0.0,
+        0.3333
+       ],
+       "claims": 3
+      },
+      "international donors": {
+       "share": 0.1,
+       "ci95": [
+        0.0,
+        0.2381
+       ],
+       "claims": 2
+      },
+      "non-state armed groups": {
+       "share": 0.05,
+       "ci95": [
+        0.0,
+        0.15
+       ],
+       "claims": 1
+      },
+      "other:false claims by opponents": {
+       "share": 0.1,
+       "ci95": [
+        0.0,
+        0.2174
+       ],
+       "claims": 2
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 5,
+     "n_publications": 4,
+     "parties": {
+      "M23/AFC": {
+       "share": 0.2,
+       "ci95": [
+        0.0,
+        0.75
+       ],
+       "claims": 1
+      },
+      "armed conflict (parties jointly)": {
+       "share": 0.6,
+       "ci95": [
+        0.25,
+        1.0
+       ],
+       "claims": 3
+      },
+      "economy/markets": {
+       "share": 0.2,
+       "ci95": [
+        0.0,
+        0.4286
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 17,
+     "n_publications": 13,
+     "parties": {
+      "ADF": {
+       "share": 0.1176,
+       "ci95": [
+        0.0,
+        0.25
+       ],
+       "claims": 2
+      },
+      "DRC government/MONUSCO": {
+       "share": 0.0588,
+       "ci95": [
+        0.0,
+        0.1765
+       ],
+       "claims": 1
+      },
+      "FARDC/Wazalendo": {
+       "share": 0.1765,
+       "ci95": [
+        0.0,
+        0.3571
+       ],
+       "claims": 3
+      },
+      "M23/AFC": {
+       "share": 0.1765,
+       "ci95": [
+        0.0,
+        0.3529
+       ],
+       "claims": 3
+      },
+      "M23/AFC + FARDC jointly": {
+       "share": 0.1765,
+       "ci95": [
+        0.0,
+        0.4
+       ],
+       "claims": 3
+      },
+      "M23/AFC + Rwanda jointly": {
+       "share": 0.1765,
+       "ci95": [
+        0.0,
+        0.3571
+       ],
+       "claims": 3
+      },
+      "armed conflict + aid cuts jointly": {
+       "share": 0.0588,
+       "ci95": [
+        0.0,
+        0.2143
+       ],
+       "claims": 1
+      },
+      "non-state armed groups": {
+       "share": 0.0588,
+       "ci95": [
+        0.0,
+        0.1818
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 30,
+     "n_publications": 22,
+     "parties": {
+      "M23/AFC": {
+       "share": 0.3333,
+       "ci95": [
+        0.1818,
+        0.4828
+       ],
+       "claims": 10
+      },
+      "M23/AFC + FARDC jointly": {
+       "share": 0.1333,
+       "ci95": [
+        0.0323,
+        0.2692
+       ],
+       "claims": 4
+      },
+      "M23/AFC + Rwanda jointly": {
+       "share": 0.2,
+       "ci95": [
+        0.0714,
+        0.3448
+       ],
+       "claims": 6
+      },
+      "armed conflict (parties jointly)": {
+       "share": 0.1333,
+       "ci95": [
+        0.0312,
+        0.2593
+       ],
+       "claims": 4
+      },
+      "non-state armed groups": {
+       "share": 0.1,
+       "ci95": [
+        0.0,
+        0.2121
+       ],
+       "claims": 3
+      },
+      "other:voluntary returns (AFC/M23 denial)": {
+       "share": 0.1,
+       "ci95": [
+        0.0,
+        0.2
+       ],
+       "claims": 3
+      }
+     }
+    }
+   },
+   "by_language": {
+    "English": {
+     "n_claims": 57,
+     "parties": {
+      "M23/AFC + FARDC jointly": 0.0877,
+      "M23/AFC": 0.2281,
+      "Rwanda": 0.0351,
+      "non-state armed groups": 0.0526,
+      "M23/AFC + Rwanda jointly": 0.1053,
+      "FARDC (support to FDLR)": 0.0175,
+      "international donors": 0.0351,
+      "armed conflict (parties jointly)": 0.1404,
+      "ADF": 0.0351,
+      "economy/markets": 0.0175,
+      "DRC government/MONUSCO": 0.0175,
+      "FARDC/Wazalendo": 0.0702,
+      "DRC government": 0.0175,
+      "international actors/US": 0.0526,
+      "armed conflict + aid cuts jointly": 0.0175,
+      "other:voluntary returns (AFC/M23 denial)": 0.0175,
+      "other:false claims by opponents": 0.0351,
+      "DRC government/FDLR": 0.0175
+     }
+    },
+    "French": {
+     "n_claims": 15,
+     "parties": {
+      "M23/AFC + FARDC jointly": 0.1333,
+      "armed conflict (parties jointly)": 0.1333,
+      "M23/AFC + Rwanda jointly": 0.2667,
+      "other:voluntary returns (AFC/M23 denial)": 0.1333,
+      "M23/AFC": 0.2,
+      "non-state armed groups": 0.1333
+     }
+    }
+   }
+  },
+  "Gaza & OPT": {
+   "n_publications": 30,
+   "n_claims": 76,
+   "languages": {
+    "English": 58,
+    "Arabic": 10,
+    "Hebrew": 8
+   },
+   "publications_by_language": {
+    "English": 21,
+    "Arabic": 4,
+    "Hebrew": 5
+   },
+   "claims_by_source_type": {
+    "NGO": 24,
+    "party-government": 33,
+    "UN": 11,
+    "news": 5,
+    "regional-local": 3
+   },
+   "claims_by_condition": {
+    "deaths": 20,
+    "displacement": 12,
+    "hunger": 29,
+    "need": 15
+   },
+   "mechanism_shares": {
+    "aid-obstruction": {
+     "share": 0.1974,
+     "ci95": [
+      0.1139,
+      0.2917
+     ],
+     "claims": 15
+    },
+    "direct-violence": {
+     "share": 0.3289,
+     "ci95": [
+      0.2286,
+      0.4247
+     ],
+     "claims": 25
+    },
+    "economic-policy": {
+     "share": 0.0132,
+     "ci95": [
+      0.0,
+      0.0395
+     ],
+     "claims": 1
+    },
+    "governance-failure": {
+     "share": 0.0395,
+     "ci95": [
+      0.0,
+      0.0909
+     ],
+     "claims": 3
+    },
+    "other": {
+     "share": 0.0658,
+     "ci95": [
+      0.0128,
+      0.1286
+     ],
+     "claims": 5
+    },
+    "siege-blockade": {
+     "share": 0.3553,
+     "ci95": [
+      0.2692,
+      0.4444
+     ],
+     "claims": 27
+    }
+   },
+   "mechanism_by_condition": {
+    "need": {
+     "n_claims": 15,
+     "n_publications": 14,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.7333,
+       "ci95": [
+        0.5,
+        0.9333
+       ],
+       "claims": 11
+      },
+      "economic-policy": {
+       "share": 0.0667,
+       "ci95": [
+        0.0,
+        0.2143
+       ],
+       "claims": 1
+      },
+      "governance-failure": {
+       "share": 0.2,
+       "ci95": [
+        0.0,
+        0.4
+       ],
+       "claims": 3
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 29,
+     "n_publications": 29,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.1379,
+       "ci95": [
+        0.0345,
+        0.2759
+       ],
+       "claims": 4
+      },
+      "other": {
+       "share": 0.1379,
+       "ci95": [
+        0.0345,
+        0.2759
+       ],
+       "claims": 4
+      },
+      "siege-blockade": {
+       "share": 0.7241,
+       "ci95": [
+        0.5517,
+        0.8621
+       ],
+       "claims": 21
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 20,
+     "n_publications": 20,
+     "mechanisms": {
+      "direct-violence": {
+       "share": 0.65,
+       "ci95": [
+        0.45,
+        0.85
+       ],
+       "claims": 13
+      },
+      "other": {
+       "share": 0.05,
+       "ci95": [
+        0.0,
+        0.15
+       ],
+       "claims": 1
+      },
+      "siege-blockade": {
+       "share": 0.3,
+       "ci95": [
+        0.1,
+        0.5
+       ],
+       "claims": 6
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 12,
+     "n_publications": 12,
+     "mechanisms": {
+      "direct-violence": {
+       "share": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ],
+       "claims": 12
+      }
+     }
+    }
+   },
+   "overall": {
+    "Hamas": {
+     "share": 0.1316,
+     "ci95": [
+      0.05,
+      0.2297
+     ],
+     "claims": 10
+    },
+    "Israel": {
+     "share": 0.7763,
+     "ci95": [
+      0.6267,
+      0.9
+     ],
+     "claims": 59
+    },
+    "Israel+Hamas jointly (conflict)": {
+     "share": 0.0263,
+     "ci95": [
+      0.0,
+      0.0845
+     ],
+     "claims": 2
+    },
+    "Israel/GHF": {
+     "share": 0.0132,
+     "ci95": [
+      0.0,
+      0.0417
+     ],
+     "claims": 1
+    },
+    "Israel/US": {
+     "share": 0.0132,
+     "ci95": [
+      0.0,
+      0.0429
+     ],
+     "claims": 1
+    },
+    "UN agencies": {
+     "share": 0.0132,
+     "ci95": [
+      0.0,
+      0.0411
+     ],
+     "claims": 1
+    },
+    "UN/IPC": {
+     "share": 0.0132,
+     "ci95": [
+      0.0,
+      0.0423
+     ],
+     "claims": 1
+    },
+    "international organisations": {
+     "share": 0.0132,
+     "ci95": [
+      0.0,
+      0.0423
+     ],
+     "claims": 1
+    }
+   },
+   "by_condition": {
+    "need": {
+     "n_claims": 15,
+     "n_publications": 14,
+     "parties": {
+      "Hamas": {
+       "share": 0.2667,
+       "ci95": [
+        0.0667,
+        0.5
+       ],
+       "claims": 4
+      },
+      "Israel": {
+       "share": 0.5333,
+       "ci95": [
+        0.2667,
+        0.7857
+       ],
+       "claims": 8
+      },
+      "UN agencies": {
+       "share": 0.0667,
+       "ci95": [
+        0.0,
+        0.1765
+       ],
+       "claims": 1
+      },
+      "UN/IPC": {
+       "share": 0.0667,
+       "ci95": [
+        0.0,
+        0.2143
+       ],
+       "claims": 1
+      },
+      "international organisations": {
+       "share": 0.0667,
+       "ci95": [
+        0.0,
+        0.2143
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 29,
+     "n_publications": 29,
+     "parties": {
+      "Hamas": {
+       "share": 0.2069,
+       "ci95": [
+        0.069,
+        0.3448
+       ],
+       "claims": 6
+      },
+      "Israel": {
+       "share": 0.7586,
+       "ci95": [
+        0.5862,
+        0.8966
+       ],
+       "claims": 22
+      },
+      "Israel+Hamas jointly (conflict)": {
+       "share": 0.0345,
+       "ci95": [
+        0.0,
+        0.1034
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 20,
+     "n_publications": 20,
+     "parties": {
+      "Israel": {
+       "share": 0.85,
+       "ci95": [
+        0.7,
+        1.0
+       ],
+       "claims": 17
+      },
+      "Israel+Hamas jointly (conflict)": {
+       "share": 0.05,
+       "ci95": [
+        0.0,
+        0.15
+       ],
+       "claims": 1
+      },
+      "Israel/GHF": {
+       "share": 0.05,
+       "ci95": [
+        0.0,
+        0.15
+       ],
+       "claims": 1
+      },
+      "Israel/US": {
+       "share": 0.05,
+       "ci95": [
+        0.0,
+        0.15
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 12,
+     "n_publications": 12,
+     "parties": {
+      "Israel": {
+       "share": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ],
+       "claims": 12
+      }
+     }
+    }
+   },
+   "by_language": {
+    "Arabic": {
+     "n_claims": 10,
+     "parties": {
+      "Israel": 0.7,
+      "Hamas": 0.1,
+      "Israel+Hamas jointly (conflict)": 0.2
+     }
+    },
+    "English": {
+     "n_claims": 58,
+     "parties": {
+      "Israel": 0.8276,
+      "Hamas": 0.1034,
+      "UN agencies": 0.0172,
+      "Israel/GHF": 0.0172,
+      "international organisations": 0.0172,
+      "UN/IPC": 0.0172
+     }
+    },
+    "Hebrew": {
+     "n_claims": 8,
+     "parties": {
+      "Israel": 0.5,
+      "Israel/US": 0.125,
+      "Hamas": 0.375
+     }
+    }
+   }
+  },
+  "Haiti": {
+   "n_publications": 37,
+   "n_claims": 97,
+   "languages": {
+    "English": 68,
+    "French": 29
+   },
+   "publications_by_language": {
+    "English": 25,
+    "French": 12
+   },
+   "claims_by_source_type": {
+    "news": 8,
+    "UN": 35,
+    "NGO": 35,
+    "regional-local": 6,
+    "party-government": 6,
+    "IPC-FEWS": 7
+   },
+   "claims_by_condition": {
+    "displacement": 25,
+    "hunger": 14,
+    "need": 21,
+    "deaths": 37
+   },
+   "mechanism_shares": {
+    "aid-obstruction": {
+     "share": 0.0412,
+     "ci95": [
+      0.0096,
+      0.0833
+     ],
+     "claims": 4
+    },
+    "climate": {
+     "share": 0.0515,
+     "ci95": [
+      0.0,
+      0.1136
+     ],
+     "claims": 5
+    },
+    "direct-violence": {
+     "share": 0.5979,
+     "ci95": [
+      0.4902,
+      0.7
+     ],
+     "claims": 58
+    },
+    "economic-policy": {
+     "share": 0.0515,
+     "ci95": [
+      0.0112,
+      0.0989
+     ],
+     "claims": 5
+    },
+    "governance-failure": {
+     "share": 0.1134,
+     "ci95": [
+      0.06,
+      0.1714
+     ],
+     "claims": 11
+    },
+    "other": {
+     "share": 0.134,
+     "ci95": [
+      0.0686,
+      0.2135
+     ],
+     "claims": 13
+    },
+    "siege-blockade": {
+     "share": 0.0103,
+     "ci95": [
+      0.0,
+      0.0309
+     ],
+     "claims": 1
+    }
+   },
+   "mechanism_by_condition": {
+    "need": {
+     "n_claims": 21,
+     "n_publications": 18,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.1905,
+       "ci95": [
+        0.0435,
+        0.381
+       ],
+       "claims": 4
+      },
+      "direct-violence": {
+       "share": 0.1429,
+       "ci95": [
+        0.0,
+        0.3
+       ],
+       "claims": 3
+      },
+      "governance-failure": {
+       "share": 0.381,
+       "ci95": [
+        0.1905,
+        0.5714
+       ],
+       "claims": 8
+      },
+      "other": {
+       "share": 0.2857,
+       "ci95": [
+        0.1111,
+        0.45
+       ],
+       "claims": 6
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 14,
+     "n_publications": 8,
+     "mechanisms": {
+      "climate": {
+       "share": 0.0714,
+       "ci95": [
+        0.0,
+        0.1875
+       ],
+       "claims": 1
+      },
+      "economic-policy": {
+       "share": 0.3571,
+       "ci95": [
+        0.1875,
+        0.5385
+       ],
+       "claims": 5
+      },
+      "other": {
+       "share": 0.5,
+       "ci95": [
+        0.2667,
+        0.75
+       ],
+       "claims": 7
+      },
+      "siege-blockade": {
+       "share": 0.0714,
+       "ci95": [
+        0.0,
+        0.2308
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 37,
+     "n_publications": 24,
+     "mechanisms": {
+      "climate": {
+       "share": 0.0541,
+       "ci95": [
+        0.0,
+        0.1429
+       ],
+       "claims": 2
+      },
+      "direct-violence": {
+       "share": 0.8649,
+       "ci95": [
+        0.7273,
+        0.9737
+       ],
+       "claims": 32
+      },
+      "governance-failure": {
+       "share": 0.0811,
+       "ci95": [
+        0.0,
+        0.1667
+       ],
+       "claims": 3
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 25,
+     "n_publications": 25,
+     "mechanisms": {
+      "climate": {
+       "share": 0.08,
+       "ci95": [
+        0.0,
+        0.2
+       ],
+       "claims": 2
+      },
+      "direct-violence": {
+       "share": 0.92,
+       "ci95": [
+        0.8,
+        1.0
+       ],
+       "claims": 23
+      }
+     }
+    }
+   },
+   "overall": {
+    "Dominican Republic": {
+     "share": 0.0309,
+     "ci95": [
+      0.0,
+      0.0693
+     ],
+     "claims": 3
+    },
+    "Haitian state/government": {
+     "share": 0.1031,
+     "ci95": [
+      0.0515,
+      0.16
+     ],
+     "claims": 10
+    },
+    "armed gangs/Viv Ansanm": {
+     "share": 0.5876,
+     "ci95": [
+      0.5052,
+      0.6768
+     ],
+     "claims": 57
+    },
+    "climate/weather hazards": {
+     "share": 0.0515,
+     "ci95": [
+      0.0,
+      0.1149
+     ],
+     "claims": 5
+    },
+    "economy/markets": {
+     "share": 0.0412,
+     "ci95": [
+      0.0098,
+      0.0816
+     ],
+     "claims": 4
+    },
+    "international actors/US": {
+     "share": 0.0515,
+     "ci95": [
+      0.0102,
+      0.1087
+     ],
+     "claims": 5
+    },
+    "police/MSS": {
+     "share": 0.0722,
+     "ci95": [
+      0.0306,
+      0.12
+     ],
+     "claims": 7
+    },
+    "self-defence groups/Bwa Kale": {
+     "share": 0.0619,
+     "ci95": [
+      0.0208,
+      0.1053
+     ],
+     "claims": 6
+    }
+   },
+   "by_condition": {
+    "need": {
+     "n_claims": 21,
+     "n_publications": 18,
+     "parties": {
+      "Dominican Republic": {
+       "share": 0.0952,
+       "ci95": [
+        0.0,
+        0.2273
+       ],
+       "claims": 2
+      },
+      "Haitian state/government": {
+       "share": 0.2857,
+       "ci95": [
+        0.1053,
+        0.5
+       ],
+       "claims": 6
+      },
+      "armed gangs/Viv Ansanm": {
+       "share": 0.3333,
+       "ci95": [
+        0.1364,
+        0.55
+       ],
+       "claims": 7
+      },
+      "international actors/US": {
+       "share": 0.1905,
+       "ci95": [
+        0.0526,
+        0.3333
+       ],
+       "claims": 4
+      },
+      "police/MSS": {
+       "share": 0.0952,
+       "ci95": [
+        0.0,
+        0.2083
+       ],
+       "claims": 2
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 14,
+     "n_publications": 8,
+     "parties": {
+      "Dominican Republic": {
+       "share": 0.0714,
+       "ci95": [
+        0.0,
+        0.2143
+       ],
+       "claims": 1
+      },
+      "armed gangs/Viv Ansanm": {
+       "share": 0.5,
+       "ci95": [
+        0.3636,
+        0.6667
+       ],
+       "claims": 7
+      },
+      "climate/weather hazards": {
+       "share": 0.0714,
+       "ci95": [
+        0.0,
+        0.1875
+       ],
+       "claims": 1
+      },
+      "economy/markets": {
+       "share": 0.2857,
+       "ci95": [
+        0.1,
+        0.4118
+       ],
+       "claims": 4
+      },
+      "international actors/US": {
+       "share": 0.0714,
+       "ci95": [
+        0.0,
+        0.2727
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 37,
+     "n_publications": 24,
+     "parties": {
+      "Haitian state/government": {
+       "share": 0.1081,
+       "ci95": [
+        0.027,
+        0.2
+       ],
+       "claims": 4
+      },
+      "armed gangs/Viv Ansanm": {
+       "share": 0.5405,
+       "ci95": [
+        0.4211,
+        0.6774
+       ],
+       "claims": 20
+      },
+      "climate/weather hazards": {
+       "share": 0.0541,
+       "ci95": [
+        0.0,
+        0.1351
+       ],
+       "claims": 2
+      },
+      "police/MSS": {
+       "share": 0.1351,
+       "ci95": [
+        0.0312,
+        0.2391
+       ],
+       "claims": 5
+      },
+      "self-defence groups/Bwa Kale": {
+       "share": 0.1622,
+       "ci95": [
+        0.0625,
+        0.2444
+       ],
+       "claims": 6
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 25,
+     "n_publications": 25,
+     "parties": {
+      "armed gangs/Viv Ansanm": {
+       "share": 0.92,
+       "ci95": [
+        0.8,
+        1.0
+       ],
+       "claims": 23
+      },
+      "climate/weather hazards": {
+       "share": 0.08,
+       "ci95": [
+        0.0,
+        0.2
+       ],
+       "claims": 2
+      }
+     }
+    }
+   },
+   "by_language": {
+    "English": {
+     "n_claims": 68,
+     "parties": {
+      "armed gangs/Viv Ansanm": 0.5441,
+      "Dominican Republic": 0.0294,
+      "Haitian state/government": 0.1176,
+      "economy/markets": 0.0588,
+      "international actors/US": 0.0735,
+      "self-defence groups/Bwa Kale": 0.0588,
+      "police/MSS": 0.0735,
+      "climate/weather hazards": 0.0441
+     }
+    },
+    "French": {
+     "n_claims": 29,
+     "parties": {
+      "armed gangs/Viv Ansanm": 0.6897,
+      "Haitian state/government": 0.069,
+      "police/MSS": 0.069,
+      "self-defence groups/Bwa Kale": 0.069,
+      "Dominican Republic": 0.0345,
+      "climate/weather hazards": 0.069
+     }
+    }
+   }
+  },
+  "Myanmar": {
+   "n_publications": 31,
+   "n_claims": 66,
+   "languages": {
+    "English": 64,
+    "Burmese": 2
+   },
+   "publications_by_language": {
+    "English": 29,
+    "Burmese": 2
+   },
+   "claims_by_source_type": {
+    "UN": 17,
+    "NGO": 22,
+    "regional-local": 8,
+    "news": 8,
+    "party-government": 11
+   },
+   "claims_by_condition": {
+    "displacement": 13,
+    "hunger": 13,
+    "need": 15,
+    "deaths": 25
+   },
+   "mechanism_shares": {
+    "aid-obstruction": {
+     "share": 0.1818,
+     "ci95": [
+      0.0984,
+      0.2703
+     ],
+     "claims": 12
+    },
+    "climate": {
+     "share": 0.0152,
+     "ci95": [
+      0.0,
+      0.0492
+     ],
+     "claims": 1
+    },
+    "direct-violence": {
+     "share": 0.5606,
+     "ci95": [
+      0.4366,
+      0.6833
+     ],
+     "claims": 37
+    },
+    "governance-failure": {
+     "share": 0.0303,
+     "ci95": [
+      0.0,
+      0.0758
+     ],
+     "claims": 2
+    },
+    "other": {
+     "share": 0.1212,
+     "ci95": [
+      0.0328,
+      0.2329
+     ],
+     "claims": 8
+    },
+    "siege-blockade": {
+     "share": 0.0909,
+     "ci95": [
+      0.0303,
+      0.1622
+     ],
+     "claims": 6
+    }
+   },
+   "mechanism_by_condition": {
+    "need": {
+     "n_claims": 15,
+     "n_publications": 13,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.4,
+       "ci95": [
+        0.1333,
+        0.6875
+       ],
+       "claims": 6
+      },
+      "climate": {
+       "share": 0.0667,
+       "ci95": [
+        0.0,
+        0.2308
+       ],
+       "claims": 1
+      },
+      "direct-violence": {
+       "share": 0.2,
+       "ci95": [
+        0.0,
+        0.4375
+       ],
+       "claims": 3
+      },
+      "governance-failure": {
+       "share": 0.1333,
+       "ci95": [
+        0.0,
+        0.3333
+       ],
+       "claims": 2
+      },
+      "other": {
+       "share": 0.2,
+       "ci95": [
+        0.0,
+        0.4706
+       ],
+       "claims": 3
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 13,
+     "n_publications": 8,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.4615,
+       "ci95": [
+        0.2308,
+        0.6667
+       ],
+       "claims": 6
+      },
+      "direct-violence": {
+       "share": 0.0769,
+       "ci95": [
+        0.0,
+        0.3
+       ],
+       "claims": 1
+      },
+      "siege-blockade": {
+       "share": 0.4615,
+       "ci95": [
+        0.25,
+        0.6667
+       ],
+       "claims": 6
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 25,
+     "n_publications": 21,
+     "mechanisms": {
+      "direct-violence": {
+       "share": 0.84,
+       "ci95": [
+        0.7143,
+        0.9565
+       ],
+       "claims": 21
+      },
+      "other": {
+       "share": 0.16,
+       "ci95": [
+        0.0435,
+        0.2857
+       ],
+       "claims": 4
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 13,
+     "n_publications": 11,
+     "mechanisms": {
+      "direct-violence": {
+       "share": 0.9231,
+       "ci95": [
+        0.7273,
+        1.0
+       ],
+       "claims": 12
+      },
+      "other": {
+       "share": 0.0769,
+       "ci95": [
+        0.0,
+        0.2727
+       ],
+       "claims": 1
+      }
+     }
+    }
+   },
+   "overall": {
+    "Arakan Army": {
+     "share": 0.0606,
+     "ci95": [
+      0.0,
+      0.1356
+     ],
+     "claims": 4
+    },
+    "Arakan Army + armed resistance groups": {
+     "share": 0.0152,
+     "ci95": [
+      0.0,
+      0.0484
+     ],
+     "claims": 1
+    },
+    "Myanmar military + Arakan Army jointly": {
+     "share": 0.0455,
+     "ci95": [
+      0.0,
+      0.0909
+     ],
+     "claims": 3
+    },
+    "Myanmar military + armed groups jointly": {
+     "share": 0.0303,
+     "ci95": [
+      0.0,
+      0.0769
+     ],
+     "claims": 2
+    },
+    "Myanmar military/junta": {
+     "share": 0.5,
+     "ci95": [
+      0.3571,
+      0.65
+     ],
+     "claims": 33
+    },
+    "armed conflict (parties jointly)": {
+     "share": 0.0909,
+     "ci95": [
+      0.0308,
+      0.1594
+     ],
+     "claims": 6
+    },
+    "armed conflict + climate disasters jointly": {
+     "share": 0.0152,
+     "ci95": [
+      0.0,
+      0.0492
+     ],
+     "claims": 1
+    },
+    "armed conflict + disasters jointly": {
+     "share": 0.0152,
+     "ci95": [
+      0.0,
+      0.0469
+     ],
+     "claims": 1
+    },
+    "armed conflict + earthquake jointly": {
+     "share": 0.0152,
+     "ci95": [
+      0.0,
+      0.0484
+     ],
+     "claims": 1
+    },
+    "armed groups (all parties in Rakhine)": {
+     "share": 0.0152,
+     "ci95": [
+      0.0,
+      0.0469
+     ],
+     "claims": 1
+    },
+    "earthquake/natural hazards": {
+     "share": 0.0455,
+     "ci95": [
+      0.0,
+      0.1194
+     ],
+     "claims": 3
+    },
+    "international actors/US": {
+     "share": 0.0303,
+     "ci95": [
+      0.0,
+      0.0714
+     ],
+     "claims": 2
+    },
+    "international donors": {
+     "share": 0.0606,
+     "ci95": [
+      0.0147,
+      0.1212
+     ],
+     "claims": 4
+    },
+    "non-state armed groups": {
+     "share": 0.0152,
+     "ci95": [
+      0.0,
+      0.05
+     ],
+     "claims": 1
+    },
+    "other:false claims by opponents": {
+     "share": 0.0455,
+     "ci95": [
+      0.0,
+      0.1029
+     ],
+     "claims": 3
+    }
+   },
+   "by_condition": {
+    "need": {
+     "n_claims": 15,
+     "n_publications": 13,
+     "parties": {
+      "Arakan Army": {
+       "share": 0.1333,
+       "ci95": [
+        0.0,
+        0.3571
+       ],
+       "claims": 2
+      },
+      "Myanmar military/junta": {
+       "share": 0.2667,
+       "ci95": [
+        0.0667,
+        0.5
+       ],
+       "claims": 4
+      },
+      "armed conflict (parties jointly)": {
+       "share": 0.2,
+       "ci95": [
+        0.0,
+        0.4286
+       ],
+       "claims": 3
+      },
+      "armed conflict + climate disasters jointly": {
+       "share": 0.0667,
+       "ci95": [
+        0.0,
+        0.2143
+       ],
+       "claims": 1
+      },
+      "armed conflict + disasters jointly": {
+       "share": 0.0667,
+       "ci95": [
+        0.0,
+        0.1875
+       ],
+       "claims": 1
+      },
+      "armed conflict + earthquake jointly": {
+       "share": 0.0667,
+       "ci95": [
+        0.0,
+        0.2143
+       ],
+       "claims": 1
+      },
+      "earthquake/natural hazards": {
+       "share": 0.0667,
+       "ci95": [
+        0.0,
+        0.1875
+       ],
+       "claims": 1
+      },
+      "international actors/US": {
+       "share": 0.0667,
+       "ci95": [
+        0.0,
+        0.1875
+       ],
+       "claims": 1
+      },
+      "international donors": {
+       "share": 0.0667,
+       "ci95": [
+        0.0,
+        0.2308
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 13,
+     "n_publications": 8,
+     "parties": {
+      "Arakan Army": {
+       "share": 0.1538,
+       "ci95": [
+        0.0,
+        0.3636
+       ],
+       "claims": 2
+      },
+      "Myanmar military + Arakan Army jointly": {
+       "share": 0.0769,
+       "ci95": [
+        0.0,
+        0.2
+       ],
+       "claims": 1
+      },
+      "Myanmar military/junta": {
+       "share": 0.3077,
+       "ci95": [
+        0.1,
+        0.5455
+       ],
+       "claims": 4
+      },
+      "armed conflict (parties jointly)": {
+       "share": 0.1538,
+       "ci95": [
+        0.0,
+        0.4
+       ],
+       "claims": 2
+      },
+      "international actors/US": {
+       "share": 0.0769,
+       "ci95": [
+        0.0,
+        0.2
+       ],
+       "claims": 1
+      },
+      "international donors": {
+       "share": 0.2308,
+       "ci95": [
+        0.0625,
+        0.4545
+       ],
+       "claims": 3
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 25,
+     "n_publications": 21,
+     "parties": {
+      "Arakan Army + armed resistance groups": {
+       "share": 0.04,
+       "ci95": [
+        0.0,
+        0.12
+       ],
+       "claims": 1
+      },
+      "Myanmar military/junta": {
+       "share": 0.76,
+       "ci95": [
+        0.5862,
+        0.913
+       ],
+       "claims": 19
+      },
+      "earthquake/natural hazards": {
+       "share": 0.04,
+       "ci95": [
+        0.0,
+        0.1304
+       ],
+       "claims": 1
+      },
+      "non-state armed groups": {
+       "share": 0.04,
+       "ci95": [
+        0.0,
+        0.1154
+       ],
+       "claims": 1
+      },
+      "other:false claims by opponents": {
+       "share": 0.12,
+       "ci95": [
+        0.0,
+        0.2414
+       ],
+       "claims": 3
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 13,
+     "n_publications": 11,
+     "parties": {
+      "Myanmar military + Arakan Army jointly": {
+       "share": 0.1538,
+       "ci95": [
+        0.0,
+        0.3333
+       ],
+       "claims": 2
+      },
+      "Myanmar military + armed groups jointly": {
+       "share": 0.1538,
+       "ci95": [
+        0.0,
+        0.4167
+       ],
+       "claims": 2
+      },
+      "Myanmar military/junta": {
+       "share": 0.4615,
+       "ci95": [
+        0.2143,
+        0.75
+       ],
+       "claims": 6
+      },
+      "armed conflict (parties jointly)": {
+       "share": 0.0769,
+       "ci95": [
+        0.0,
+        0.2143
+       ],
+       "claims": 1
+      },
+      "armed groups (all parties in Rakhine)": {
+       "share": 0.0769,
+       "ci95": [
+        0.0,
+        0.2143
+       ],
+       "claims": 1
+      },
+      "earthquake/natural hazards": {
+       "share": 0.0769,
+       "ci95": [
+        0.0,
+        0.25
+       ],
+       "claims": 1
+      }
+     }
+    }
+   },
+   "by_language": {
+    "Burmese": {
+     "n_claims": 2,
+     "parties": {
+      "Myanmar military/junta": 1.0
+     }
+    },
+    "English": {
+     "n_claims": 64,
+     "parties": {
+      "Myanmar military + armed groups jointly": 0.0312,
+      "armed conflict (parties jointly)": 0.0938,
+      "Myanmar military + Arakan Army jointly": 0.0469,
+      "Arakan Army": 0.0625,
+      "Myanmar military/junta": 0.4844,
+      "international actors/US": 0.0312,
+      "international donors": 0.0625,
+      "armed groups (all parties in Rakhine)": 0.0156,
+      "other:false claims by opponents": 0.0469,
+      "earthquake/natural hazards": 0.0469,
+      "armed conflict + disasters jointly": 0.0156,
+      "armed conflict + climate disasters jointly": 0.0156,
+      "armed conflict + earthquake jointly": 0.0156,
+      "non-state armed groups": 0.0156,
+      "Arakan Army + armed resistance groups": 0.0156
+     }
+    }
+   }
+  },
+  "South Sudan": {
+   "n_publications": 32,
+   "n_claims": 88,
+   "languages": {
+    "English": 87,
+    "Arabic": 1
+   },
+   "publications_by_language": {
+    "English": 31,
+    "Arabic": 1
+   },
+   "claims_by_source_type": {
+    "UN": 38,
+    "IPC-FEWS": 14,
+    "NGO": 23,
+    "news": 3,
+    "party-government": 5,
+    "regional-local": 5
+   },
+   "claims_by_condition": {
+    "displacement": 28,
+    "hunger": 26,
+    "need": 15,
+    "deaths": 19
+   },
+   "mechanism_shares": {
+    "aid-obstruction": {
+     "share": 0.0682,
+     "ci95": [
+      0.0217,
+      0.1184
+     ],
+     "claims": 6
+    },
+    "climate": {
+     "share": 0.1364,
+     "ci95": [
+      0.0761,
+      0.2024
+     ],
+     "claims": 12
+    },
+    "direct-violence": {
+     "share": 0.6023,
+     "ci95": [
+      0.5109,
+      0.6897
+     ],
+     "claims": 53
+    },
+    "economic-policy": {
+     "share": 0.1591,
+     "ci95": [
+      0.0909,
+      0.2353
+     ],
+     "claims": 14
+    },
+    "governance-failure": {
+     "share": 0.0341,
+     "ci95": [
+      0.0,
+      0.0732
+     ],
+     "claims": 3
+    }
+   },
+   "mechanism_by_condition": {
+    "need": {
+     "n_claims": 15,
+     "n_publications": 12,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.2667,
+       "ci95": [
+        0.0588,
+        0.5714
+       ],
+       "claims": 4
+      },
+      "climate": {
+       "share": 0.0667,
+       "ci95": [
+        0.0,
+        0.1667
+       ],
+       "claims": 1
+      },
+      "direct-violence": {
+       "share": 0.2,
+       "ci95": [
+        0.0,
+        0.4615
+       ],
+       "claims": 3
+      },
+      "economic-policy": {
+       "share": 0.3333,
+       "ci95": [
+        0.1429,
+        0.5385
+       ],
+       "claims": 5
+      },
+      "governance-failure": {
+       "share": 0.1333,
+       "ci95": [
+        0.0,
+        0.25
+       ],
+       "claims": 2
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 26,
+     "n_publications": 14,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.0385,
+       "ci95": [
+        0.0,
+        0.1429
+       ],
+       "claims": 1
+      },
+      "climate": {
+       "share": 0.1923,
+       "ci95": [
+        0.0741,
+        0.3214
+       ],
+       "claims": 5
+      },
+      "direct-violence": {
+       "share": 0.4231,
+       "ci95": [
+        0.2414,
+        0.5926
+       ],
+       "claims": 11
+      },
+      "economic-policy": {
+       "share": 0.3462,
+       "ci95": [
+        0.2,
+        0.4828
+       ],
+       "claims": 9
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 19,
+     "n_publications": 16,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.0526,
+       "ci95": [
+        0.0,
+        0.1765
+       ],
+       "claims": 1
+      },
+      "direct-violence": {
+       "share": 0.8947,
+       "ci95": [
+        0.75,
+        1.0
+       ],
+       "claims": 17
+      },
+      "governance-failure": {
+       "share": 0.0526,
+       "ci95": [
+        0.0,
+        0.15
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 28,
+     "n_publications": 23,
+     "mechanisms": {
+      "climate": {
+       "share": 0.2143,
+       "ci95": [
+        0.0769,
+        0.3462
+       ],
+       "claims": 6
+      },
+      "direct-violence": {
+       "share": 0.7857,
+       "ci95": [
+        0.6538,
+        0.9231
+       ],
+       "claims": 22
+      }
+     }
+    }
+   },
+   "overall": {
+    "SPLM-IO/SPLA-IO": {
+     "share": 0.0455,
+     "ci95": [
+      0.0,
+      0.1081
+     ],
+     "claims": 4
+    },
+    "SSPDF+UPDF jointly": {
+     "share": 0.0227,
+     "ci95": [
+      0.0,
+      0.0706
+     ],
+     "claims": 2
+    },
+    "South Sudan government/SSPDF": {
+     "share": 0.4091,
+     "ci95": [
+      0.3103,
+      0.5161
+     ],
+     "claims": 36
+    },
+    "Sudan conflict parties": {
+     "share": 0.125,
+     "ci95": [
+      0.0674,
+      0.1839
+     ],
+     "claims": 11
+    },
+    "White Army/Nuer armed youth": {
+     "share": 0.0682,
+     "ci95": [
+      0.0227,
+      0.125
+     ],
+     "claims": 6
+    },
+    "climate/weather hazards": {
+     "share": 0.1364,
+     "ci95": [
+      0.0787,
+      0.2
+     ],
+     "claims": 12
+    },
+    "economy/markets": {
+     "share": 0.0568,
+     "ci95": [
+      0.0125,
+      0.1011
+     ],
+     "claims": 5
+    },
+    "intercommunal armed groups": {
+     "share": 0.0682,
+     "ci95": [
+      0.0208,
+      0.1319
+     ],
+     "claims": 6
+    },
+    "international donors": {
+     "share": 0.0682,
+     "ci95": [
+      0.023,
+      0.117
+     ],
+     "claims": 6
+    }
+   },
+   "by_condition": {
+    "need": {
+     "n_claims": 15,
+     "n_publications": 12,
+     "parties": {
+      "South Sudan government/SSPDF": {
+       "share": 0.4,
+       "ci95": [
+        0.2105,
+        0.625
+       ],
+       "claims": 6
+      },
+      "Sudan conflict parties": {
+       "share": 0.3333,
+       "ci95": [
+        0.1429,
+        0.5333
+       ],
+       "claims": 5
+      },
+      "White Army/Nuer armed youth": {
+       "share": 0.0667,
+       "ci95": [
+        0.0,
+        0.2308
+       ],
+       "claims": 1
+      },
+      "climate/weather hazards": {
+       "share": 0.0667,
+       "ci95": [
+        0.0,
+        0.1667
+       ],
+       "claims": 1
+      },
+      "international donors": {
+       "share": 0.1333,
+       "ci95": [
+        0.0,
+        0.3333
+       ],
+       "claims": 2
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 26,
+     "n_publications": 14,
+     "parties": {
+      "SPLM-IO/SPLA-IO": {
+       "share": 0.0385,
+       "ci95": [
+        0.0,
+        0.1154
+       ],
+       "claims": 1
+      },
+      "South Sudan government/SSPDF": {
+       "share": 0.3077,
+       "ci95": [
+        0.1786,
+        0.4737
+       ],
+       "claims": 8
+      },
+      "Sudan conflict parties": {
+       "share": 0.0385,
+       "ci95": [
+        0.0,
+        0.125
+       ],
+       "claims": 1
+      },
+      "White Army/Nuer armed youth": {
+       "share": 0.0385,
+       "ci95": [
+        0.0,
+        0.125
+       ],
+       "claims": 1
+      },
+      "climate/weather hazards": {
+       "share": 0.1923,
+       "ci95": [
+        0.069,
+        0.32
+       ],
+       "claims": 5
+      },
+      "economy/markets": {
+       "share": 0.1923,
+       "ci95": [
+        0.0769,
+        0.3333
+       ],
+       "claims": 5
+      },
+      "intercommunal armed groups": {
+       "share": 0.0385,
+       "ci95": [
+        0.0,
+        0.1154
+       ],
+       "claims": 1
+      },
+      "international donors": {
+       "share": 0.1538,
+       "ci95": [
+        0.04,
+        0.28
+       ],
+       "claims": 4
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 19,
+     "n_publications": 16,
+     "parties": {
+      "SPLM-IO/SPLA-IO": {
+       "share": 0.1053,
+       "ci95": [
+        0.0,
+        0.2381
+       ],
+       "claims": 2
+      },
+      "SSPDF+UPDF jointly": {
+       "share": 0.0526,
+       "ci95": [
+        0.0,
+        0.1579
+       ],
+       "claims": 1
+      },
+      "South Sudan government/SSPDF": {
+       "share": 0.4737,
+       "ci95": [
+        0.2632,
+        0.6875
+       ],
+       "claims": 9
+      },
+      "White Army/Nuer armed youth": {
+       "share": 0.1579,
+       "ci95": [
+        0.0,
+        0.3333
+       ],
+       "claims": 3
+      },
+      "intercommunal armed groups": {
+       "share": 0.2105,
+       "ci95": [
+        0.0526,
+        0.4118
+       ],
+       "claims": 4
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 28,
+     "n_publications": 23,
+     "parties": {
+      "SPLM-IO/SPLA-IO": {
+       "share": 0.0357,
+       "ci95": [
+        0.0,
+        0.125
+       ],
+       "claims": 1
+      },
+      "SSPDF+UPDF jointly": {
+       "share": 0.0357,
+       "ci95": [
+        0.0,
+        0.1154
+       ],
+       "claims": 1
+      },
+      "South Sudan government/SSPDF": {
+       "share": 0.4643,
+       "ci95": [
+        0.3043,
+        0.625
+       ],
+       "claims": 13
+      },
+      "Sudan conflict parties": {
+       "share": 0.1786,
+       "ci95": [
+        0.0417,
+        0.32
+       ],
+       "claims": 5
+      },
+      "White Army/Nuer armed youth": {
+       "share": 0.0357,
+       "ci95": [
+        0.0,
+        0.1154
+       ],
+       "claims": 1
+      },
+      "climate/weather hazards": {
+       "share": 0.2143,
+       "ci95": [
+        0.08,
+        0.3462
+       ],
+       "claims": 6
+      },
+      "intercommunal armed groups": {
+       "share": 0.0357,
+       "ci95": [
+        0.0,
+        0.12
+       ],
+       "claims": 1
+      }
+     }
+    }
+   },
+   "by_language": {
+    "Arabic": {
+     "n_claims": 1,
+     "parties": {
+      "Sudan conflict parties": 1.0
+     }
+    },
+    "English": {
+     "n_claims": 87,
+     "parties": {
+      "Sudan conflict parties": 0.1149,
+      "South Sudan government/SSPDF": 0.4138,
+      "White Army/Nuer armed youth": 0.069,
+      "climate/weather hazards": 0.1379,
+      "economy/markets": 0.0575,
+      "international donors": 0.069,
+      "SPLM-IO/SPLA-IO": 0.046,
+      "intercommunal armed groups": 0.069,
+      "SSPDF+UPDF jointly": 0.023
+     }
+    }
+   }
+  },
+  "Sudan": {
+   "n_publications": 30,
+   "n_claims": 71,
+   "languages": {
+    "English": 42,
+    "Arabic": 29
+   },
+   "publications_by_language": {
+    "English": 17,
+    "Arabic": 13
+   },
+   "claims_by_source_type": {
+    "party-government": 9,
+    "NGO": 21,
+    "UN": 23,
+    "IPC-FEWS": 1,
+    "regional-local": 9,
+    "news": 8
+   },
+   "claims_by_condition": {
+    "deaths": 21,
+    "displacement": 18,
+    "need": 10,
+    "hunger": 22
+   },
+   "mechanism_shares": {
+    "aid-obstruction": {
+     "share": 0.1549,
+     "ci95": [
+      0.0896,
+      0.2179
+     ],
+     "claims": 11
+    },
+    "climate": {
+     "share": 0.0282,
+     "ci95": [
+      0.0,
+      0.087
+     ],
+     "claims": 2
+    },
+    "direct-violence": {
+     "share": 0.507,
+     "ci95": [
+      0.3971,
+      0.6061
+     ],
+     "claims": 36
+    },
+    "other": {
+     "share": 0.0845,
+     "ci95": [
+      0.0282,
+      0.1493
+     ],
+     "claims": 6
+    },
+    "siege-blockade": {
+     "share": 0.2254,
+     "ci95": [
+      0.1212,
+      0.35
+     ],
+     "claims": 16
+    }
+   },
+   "mechanism_by_condition": {
+    "need": {
+     "n_claims": 10,
+     "n_publications": 10,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.4,
+       "ci95": [
+        0.1,
+        0.7
+       ],
+       "claims": 4
+      },
+      "climate": {
+       "share": 0.1,
+       "ci95": [
+        0.0,
+        0.3
+       ],
+       "claims": 1
+      },
+      "other": {
+       "share": 0.5,
+       "ci95": [
+        0.2,
+        0.8
+       ],
+       "claims": 5
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 22,
+     "n_publications": 20,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.3182,
+       "ci95": [
+        0.1364,
+        0.5238
+       ],
+       "claims": 7
+      },
+      "other": {
+       "share": 0.0455,
+       "ci95": [
+        0.0,
+        0.1429
+       ],
+       "claims": 1
+      },
+      "siege-blockade": {
+       "share": 0.6364,
+       "ci95": [
+        0.4286,
+        0.8182
+       ],
+       "claims": 14
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 21,
+     "n_publications": 20,
+     "mechanisms": {
+      "direct-violence": {
+       "share": 0.9048,
+       "ci95": [
+        0.7619,
+        1.0
+       ],
+       "claims": 19
+      },
+      "siege-blockade": {
+       "share": 0.0952,
+       "ci95": [
+        0.0,
+        0.2381
+       ],
+       "claims": 2
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 18,
+     "n_publications": 17,
+     "mechanisms": {
+      "climate": {
+       "share": 0.0556,
+       "ci95": [
+        0.0,
+        0.15
+       ],
+       "claims": 1
+      },
+      "direct-violence": {
+       "share": 0.9444,
+       "ci95": [
+        0.85,
+        1.0
+       ],
+       "claims": 17
+      }
+     }
+    }
+   },
+   "overall": {
+    "RSF": {
+     "share": 0.6197,
+     "ci95": [
+      0.443,
+      0.7826
+     ],
+     "claims": 44
+    },
+    "SAF": {
+     "share": 0.0563,
+     "ci95": [
+      0.0,
+      0.1385
+     ],
+     "claims": 4
+    },
+    "SAF+RSF jointly": {
+     "share": 0.2958,
+     "ci95": [
+      0.1507,
+      0.4493
+     ],
+     "claims": 21
+    },
+    "climate/weather hazards": {
+     "share": 0.0282,
+     "ci95": [
+      0.0,
+      0.0896
+     ],
+     "claims": 2
+    }
+   },
+   "by_condition": {
+    "need": {
+     "n_claims": 10,
+     "n_publications": 10,
+     "parties": {
+      "RSF": {
+       "share": 0.4,
+       "ci95": [
+        0.1,
+        0.7
+       ],
+       "claims": 4
+      },
+      "SAF": {
+       "share": 0.1,
+       "ci95": [
+        0.0,
+        0.3
+       ],
+       "claims": 1
+      },
+      "SAF+RSF jointly": {
+       "share": 0.4,
+       "ci95": [
+        0.1,
+        0.7
+       ],
+       "claims": 4
+      },
+      "climate/weather hazards": {
+       "share": 0.1,
+       "ci95": [
+        0.0,
+        0.3
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 22,
+     "n_publications": 20,
+     "parties": {
+      "RSF": {
+       "share": 0.5455,
+       "ci95": [
+        0.35,
+        0.7391
+       ],
+       "claims": 12
+      },
+      "SAF+RSF jointly": {
+       "share": 0.4545,
+       "ci95": [
+        0.2609,
+        0.65
+       ],
+       "claims": 10
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 21,
+     "n_publications": 20,
+     "parties": {
+      "RSF": {
+       "share": 0.8095,
+       "ci95": [
+        0.65,
+        0.9524
+       ],
+       "claims": 17
+      },
+      "SAF": {
+       "share": 0.1429,
+       "ci95": [
+        0.0,
+        0.2857
+       ],
+       "claims": 3
+      },
+      "SAF+RSF jointly": {
+       "share": 0.0476,
+       "ci95": [
+        0.0,
+        0.15
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 18,
+     "n_publications": 17,
+     "parties": {
+      "RSF": {
+       "share": 0.6111,
+       "ci95": [
+        0.3684,
+        0.8824
+       ],
+       "claims": 11
+      },
+      "SAF+RSF jointly": {
+       "share": 0.3333,
+       "ci95": [
+        0.1176,
+        0.5294
+       ],
+       "claims": 6
+      },
+      "climate/weather hazards": {
+       "share": 0.0556,
+       "ci95": [
+        0.0,
+        0.15
+       ],
+       "claims": 1
+      }
+     }
+    }
+   },
+   "by_language": {
+    "Arabic": {
+     "n_claims": 29,
+     "parties": {
+      "RSF": 0.6552,
+      "SAF+RSF jointly": 0.2069,
+      "climate/weather hazards": 0.069,
+      "SAF": 0.069
+     }
+    },
+    "English": {
+     "n_claims": 42,
+     "parties": {
+      "RSF": 0.5952,
+      "SAF+RSF jointly": 0.3571,
+      "SAF": 0.0476
+     }
+    }
+   }
+  },
+  "Syria": {
+   "n_publications": 32,
+   "n_claims": 83,
+   "languages": {
+    "English": 83
+   },
+   "publications_by_language": {
+    "English": 32
+   },
+   "claims_by_source_type": {
+    "UN": 36,
+    "NGO": 32,
+    "party-government": 5,
+    "news": 4,
+    "regional-local": 2,
+    "IPC-FEWS": 4
+   },
+   "claims_by_condition": {
+    "displacement": 19,
+    "hunger": 15,
+    "need": 25,
+    "deaths": 24
+   },
+   "mechanism_shares": {
+    "aid-obstruction": {
+     "share": 0.0361,
+     "ci95": [
+      0.0,
+      0.0811
+     ],
+     "claims": 3
+    },
+    "climate": {
+     "share": 0.0723,
+     "ci95": [
+      0.0253,
+      0.1236
+     ],
+     "claims": 6
+    },
+    "direct-violence": {
+     "share": 0.5904,
+     "ci95": [
+      0.4767,
+      0.7037
+     ],
+     "claims": 49
+    },
+    "economic-policy": {
+     "share": 0.2771,
+     "ci95": [
+      0.1892,
+      0.3649
+     ],
+     "claims": 23
+    },
+    "governance-failure": {
+     "share": 0.012,
+     "ci95": [
+      0.0,
+      0.037
+     ],
+     "claims": 1
+    },
+    "other": {
+     "share": 0.012,
+     "ci95": [
+      0.0,
+      0.0395
+     ],
+     "claims": 1
+    }
+   },
+   "mechanism_by_condition": {
+    "need": {
+     "n_claims": 25,
+     "n_publications": 17,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.12,
+       "ci95": [
+        0.0,
+        0.2609
+       ],
+       "claims": 3
+      },
+      "climate": {
+       "share": 0.04,
+       "ci95": [
+        0.0,
+        0.1154
+       ],
+       "claims": 1
+      },
+      "direct-violence": {
+       "share": 0.24,
+       "ci95": [
+        0.0435,
+        0.4783
+       ],
+       "claims": 6
+      },
+      "economic-policy": {
+       "share": 0.56,
+       "ci95": [
+        0.3478,
+        0.7619
+       ],
+       "claims": 14
+      },
+      "other": {
+       "share": 0.04,
+       "ci95": [
+        0.0,
+        0.1364
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 15,
+     "n_publications": 8,
+     "mechanisms": {
+      "climate": {
+       "share": 0.3333,
+       "ci95": [
+        0.1429,
+        0.5556
+       ],
+       "claims": 5
+      },
+      "direct-violence": {
+       "share": 0.0667,
+       "ci95": [
+        0.0,
+        0.1579
+       ],
+       "claims": 1
+      },
+      "economic-policy": {
+       "share": 0.5333,
+       "ci95": [
+        0.3,
+        0.8125
+       ],
+       "claims": 8
+      },
+      "governance-failure": {
+       "share": 0.0667,
+       "ci95": [
+        0.0,
+        0.1579
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 24,
+     "n_publications": 17,
+     "mechanisms": {
+      "direct-violence": {
+       "share": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ],
+       "claims": 24
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 19,
+     "n_publications": 17,
+     "mechanisms": {
+      "direct-violence": {
+       "share": 0.9474,
+       "ci95": [
+        0.85,
+        1.0
+       ],
+       "claims": 18
+      },
+      "economic-policy": {
+       "share": 0.0526,
+       "ci95": [
+        0.0,
+        0.15
+       ],
+       "claims": 1
+      }
+     }
+    }
+   },
+   "overall": {
+    "Bedouin/tribal fighters and transitional-authority elements jointly": {
+     "share": 0.012,
+     "ci95": [
+      0.0,
+      0.038
+     ],
+     "claims": 1
+    },
+    "Druze armed groups": {
+     "share": 0.012,
+     "ci95": [
+      0.0,
+      0.038
+     ],
+     "claims": 1
+    },
+    "Israel": {
+     "share": 0.0843,
+     "ci95": [
+      0.0227,
+      0.1667
+     ],
+     "claims": 7
+    },
+    "United States": {
+     "share": 0.012,
+     "ci95": [
+      0.0,
+      0.0366
+     ],
+     "claims": 1
+    },
+    "armed factions jointly": {
+     "share": 0.2048,
+     "ci95": [
+      0.122,
+      0.2927
+     ],
+     "claims": 17
+    },
+    "climate/weather hazards": {
+     "share": 0.0723,
+     "ci95": [
+      0.025,
+      0.1205
+     ],
+     "claims": 6
+    },
+    "conflict legacy": {
+     "share": 0.1205,
+     "ci95": [
+      0.0581,
+      0.1882
+     ],
+     "claims": 10
+    },
+    "conflict legacy and displacement jointly": {
+     "share": 0.012,
+     "ci95": [
+      0.0,
+      0.037
+     ],
+     "claims": 1
+    },
+    "conflict legacy and economic collapse jointly": {
+     "share": 0.0241,
+     "ci95": [
+      0.0,
+      0.0625
+     ],
+     "claims": 2
+    },
+    "economy/markets": {
+     "share": 0.0602,
+     "ci95": [
+      0.0135,
+      0.1098
+     ],
+     "claims": 5
+    },
+    "former regime remnants": {
+     "share": 0.0964,
+     "ci95": [
+      0.039,
+      0.1646
+     ],
+     "claims": 8
+    },
+    "former regime remnants and foreign backers jointly": {
+     "share": 0.012,
+     "ci95": [
+      0.0,
+      0.039
+     ],
+     "claims": 1
+    },
+    "international donors": {
+     "share": 0.1687,
+     "ci95": [
+      0.1026,
+      0.2308
+     ],
+     "claims": 14
+    },
+    "political fragmentation/insecurity": {
+     "share": 0.012,
+     "ci95": [
+      0.0,
+      0.037
+     ],
+     "claims": 1
+    },
+    "transitional government forces and aligned militias jointly": {
+     "share": 0.0964,
+     "ci95": [
+      0.0341,
+      0.1707
+     ],
+     "claims": 8
+    }
+   },
+   "by_condition": {
+    "need": {
+     "n_claims": 25,
+     "n_publications": 17,
+     "parties": {
+      "Israel": {
+       "share": 0.04,
+       "ci95": [
+        0.0,
+        0.1304
+       ],
+       "claims": 1
+      },
+      "United States": {
+       "share": 0.04,
+       "ci95": [
+        0.0,
+        0.1154
+       ],
+       "claims": 1
+      },
+      "armed factions jointly": {
+       "share": 0.24,
+       "ci95": [
+        0.0833,
+        0.4167
+       ],
+       "claims": 6
+      },
+      "climate/weather hazards": {
+       "share": 0.04,
+       "ci95": [
+        0.0,
+        0.1154
+       ],
+       "claims": 1
+      },
+      "conflict legacy": {
+       "share": 0.08,
+       "ci95": [
+        0.0,
+        0.1818
+       ],
+       "claims": 2
+      },
+      "economy/markets": {
+       "share": 0.12,
+       "ci95": [
+        0.0,
+        0.2222
+       ],
+       "claims": 3
+      },
+      "former regime remnants": {
+       "share": 0.08,
+       "ci95": [
+        0.0,
+        0.2105
+       ],
+       "claims": 2
+      },
+      "international donors": {
+       "share": 0.36,
+       "ci95": [
+        0.1923,
+        0.5455
+       ],
+       "claims": 9
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 15,
+     "n_publications": 8,
+     "parties": {
+      "climate/weather hazards": {
+       "share": 0.3333,
+       "ci95": [
+        0.1429,
+        0.5556
+       ],
+       "claims": 5
+      },
+      "conflict legacy and displacement jointly": {
+       "share": 0.0667,
+       "ci95": [
+        0.0,
+        0.1579
+       ],
+       "claims": 1
+      },
+      "conflict legacy and economic collapse jointly": {
+       "share": 0.1333,
+       "ci95": [
+        0.0,
+        0.3125
+       ],
+       "claims": 2
+      },
+      "economy/markets": {
+       "share": 0.1333,
+       "ci95": [
+        0.0,
+        0.2632
+       ],
+       "claims": 2
+      },
+      "international donors": {
+       "share": 0.2667,
+       "ci95": [
+        0.0714,
+        0.5
+       ],
+       "claims": 4
+      },
+      "political fragmentation/insecurity": {
+       "share": 0.0667,
+       "ci95": [
+        0.0,
+        0.1579
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 24,
+     "n_publications": 17,
+     "parties": {
+      "Bedouin/tribal fighters and transitional-authority elements jointly": {
+       "share": 0.0417,
+       "ci95": [
+        0.0,
+        0.1364
+       ],
+       "claims": 1
+      },
+      "Israel": {
+       "share": 0.1667,
+       "ci95": [
+        0.0385,
+        0.3333
+       ],
+       "claims": 4
+      },
+      "conflict legacy": {
+       "share": 0.2083,
+       "ci95": [
+        0.0714,
+        0.4091
+       ],
+       "claims": 5
+      },
+      "former regime remnants": {
+       "share": 0.25,
+       "ci95": [
+        0.1,
+        0.3571
+       ],
+       "claims": 6
+      },
+      "former regime remnants and foreign backers jointly": {
+       "share": 0.0417,
+       "ci95": [
+        0.0,
+        0.1429
+       ],
+       "claims": 1
+      },
+      "transitional government forces and aligned militias jointly": {
+       "share": 0.2917,
+       "ci95": [
+        0.1429,
+        0.4231
+       ],
+       "claims": 7
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 19,
+     "n_publications": 17,
+     "parties": {
+      "Druze armed groups": {
+       "share": 0.0526,
+       "ci95": [
+        0.0,
+        0.15
+       ],
+       "claims": 1
+      },
+      "Israel": {
+       "share": 0.1053,
+       "ci95": [
+        0.0,
+        0.2778
+       ],
+       "claims": 2
+      },
+      "armed factions jointly": {
+       "share": 0.5789,
+       "ci95": [
+        0.3636,
+        0.8235
+       ],
+       "claims": 11
+      },
+      "conflict legacy": {
+       "share": 0.1579,
+       "ci95": [
+        0.0,
+        0.3333
+       ],
+       "claims": 3
+      },
+      "international donors": {
+       "share": 0.0526,
+       "ci95": [
+        0.0,
+        0.15
+       ],
+       "claims": 1
+      },
+      "transitional government forces and aligned militias jointly": {
+       "share": 0.0526,
+       "ci95": [
+        0.0,
+        0.1667
+       ],
+       "claims": 1
+      }
+     }
+    }
+   },
+   "by_language": {
+    "English": {
+     "n_claims": 83,
+     "parties": {
+      "armed factions jointly": 0.2048,
+      "international donors": 0.1687,
+      "conflict legacy": 0.1205,
+      "former regime remnants": 0.0964,
+      "transitional government forces and aligned militias jointly": 0.0964,
+      "former regime remnants and foreign backers jointly": 0.012,
+      "conflict legacy and economic collapse jointly": 0.0241,
+      "economy/markets": 0.0602,
+      "climate/weather hazards": 0.0723,
+      "Israel": 0.0843,
+      "Bedouin/tribal fighters and transitional-authority elements jointly": 0.012,
+      "Druze armed groups": 0.012,
+      "United States": 0.012,
+      "conflict legacy and displacement jointly": 0.012,
+      "political fragmentation/insecurity": 0.012
+     }
+    }
+   }
+  },
+  "Ukraine": {
+   "n_publications": 34,
+   "n_claims": 57,
+   "languages": {
+    "English": 46,
+    "Ukrainian": 9,
+    "Russian": 2
+   },
+   "publications_by_language": {
+    "English": 26,
+    "Ukrainian": 7,
+    "Russian": 1
+   },
+   "claims_by_source_type": {
+    "UN": 32,
+    "NGO": 8,
+    "academic": 2,
+    "news": 5,
+    "party-government": 10
+   },
+   "claims_by_condition": {
+    "deaths": 24,
+    "displacement": 8,
+    "need": 20,
+    "hunger": 5
+   },
+   "mechanism_shares": {
+    "aid-obstruction": {
+     "share": 0.0351,
+     "ci95": [
+      0.0,
+      0.0833
+     ],
+     "claims": 2
+    },
+    "direct-violence": {
+     "share": 0.807,
+     "ci95": [
+      0.6792,
+      0.9107
+     ],
+     "claims": 46
+    },
+    "economic-policy": {
+     "share": 0.1053,
+     "ci95": [
+      0.0345,
+      0.1897
+     ],
+     "claims": 6
+    },
+    "other": {
+     "share": 0.0526,
+     "ci95": [
+      0.0,
+      0.1176
+     ],
+     "claims": 3
+    }
+   },
+   "mechanism_by_condition": {
+    "need": {
+     "n_claims": 20,
+     "n_publications": 20,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.1,
+       "ci95": [
+        0.0,
+        0.25
+       ],
+       "claims": 2
+      },
+      "direct-violence": {
+       "share": 0.7,
+       "ci95": [
+        0.5,
+        0.9
+       ],
+       "claims": 14
+      },
+      "economic-policy": {
+       "share": 0.2,
+       "ci95": [
+        0.05,
+        0.4
+       ],
+       "claims": 4
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 5,
+     "n_publications": 3,
+     "mechanisms": {
+      "economic-policy": {
+       "share": 0.4,
+       "ci95": [
+        0.0,
+        0.5
+       ],
+       "claims": 2
+      },
+      "other": {
+       "share": 0.6,
+       "ci95": [
+        0.5,
+        1.0
+       ],
+       "claims": 3
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 24,
+     "n_publications": 24,
+     "mechanisms": {
+      "direct-violence": {
+       "share": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ],
+       "claims": 24
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 8,
+     "n_publications": 8,
+     "mechanisms": {
+      "direct-violence": {
+       "share": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ],
+       "claims": 8
+      }
+     }
+    }
+   },
+   "overall": {
+    "Russia/Russian armed forces": {
+     "share": 0.8596,
+     "ci95": [
+      0.7581,
+      0.9508
+     ],
+     "claims": 49
+    },
+    "Ukraine/Ukrainian armed forces": {
+     "share": 0.0351,
+     "ci95": [
+      0.0,
+      0.1111
+     ],
+     "claims": 2
+    },
+    "economy/markets": {
+     "share": 0.0351,
+     "ci95": [
+      0.0,
+      0.0893
+     ],
+     "claims": 2
+    },
+    "international donors": {
+     "share": 0.0702,
+     "ci95": [
+      0.0164,
+      0.1404
+     ],
+     "claims": 4
+    }
+   },
+   "by_condition": {
+    "need": {
+     "n_claims": 20,
+     "n_publications": 20,
+     "parties": {
+      "Russia/Russian armed forces": {
+       "share": 0.75,
+       "ci95": [
+        0.55,
+        0.9
+       ],
+       "claims": 15
+      },
+      "Ukraine/Ukrainian armed forces": {
+       "share": 0.05,
+       "ci95": [
+        0.0,
+        0.15
+       ],
+       "claims": 1
+      },
+      "economy/markets": {
+       "share": 0.05,
+       "ci95": [
+        0.0,
+        0.15
+       ],
+       "claims": 1
+      },
+      "international donors": {
+       "share": 0.15,
+       "ci95": [
+        0.0,
+        0.3
+       ],
+       "claims": 3
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 5,
+     "n_publications": 3,
+     "parties": {
+      "Russia/Russian armed forces": {
+       "share": 0.6,
+       "ci95": [
+        0.5,
+        1.0
+       ],
+       "claims": 3
+      },
+      "economy/markets": {
+       "share": 0.2,
+       "ci95": [
+        0.0,
+        0.5
+       ],
+       "claims": 1
+      },
+      "international donors": {
+       "share": 0.2,
+       "ci95": [
+        0.0,
+        0.5
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 24,
+     "n_publications": 24,
+     "parties": {
+      "Russia/Russian armed forces": {
+       "share": 0.9583,
+       "ci95": [
+        0.875,
+        1.0
+       ],
+       "claims": 23
+      },
+      "Ukraine/Ukrainian armed forces": {
+       "share": 0.0417,
+       "ci95": [
+        0.0,
+        0.125
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 8,
+     "n_publications": 8,
+     "parties": {
+      "Russia/Russian armed forces": {
+       "share": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ],
+       "claims": 8
+      }
+     }
+    }
+   },
+   "by_language": {
+    "English": {
+     "n_claims": 46,
+     "parties": {
+      "Russia/Russian armed forces": 0.8696,
+      "international donors": 0.087,
+      "economy/markets": 0.0435
+     }
+    },
+    "Russian": {
+     "n_claims": 2,
+     "parties": {
+      "Ukraine/Ukrainian armed forces": 1.0
+     }
+    },
+    "Ukrainian": {
+     "n_claims": 9,
+     "parties": {
+      "Russia/Russian armed forces": 1.0
+     }
+    }
+   }
+  },
+  "Venezuela": {
+   "n_publications": 19,
+   "n_claims": 36,
+   "languages": {
+    "English": 14,
+    "Spanish": 22
+   },
+   "publications_by_language": {
+    "English": 8,
+    "Spanish": 11
+   },
+   "claims_by_source_type": {
+    "UN": 6,
+    "IPC-FEWS": 4,
+    "NGO": 5,
+    "news": 6,
+    "regional-local": 11,
+    "party-government": 4
+   },
+   "claims_by_condition": {
+    "hunger": 19,
+    "need": 10,
+    "deaths": 2,
+    "displacement": 5
+   },
+   "mechanism_shares": {
+    "aid-obstruction": {
+     "share": 0.1944,
+     "ci95": [
+      0.0769,
+      0.3077
+     ],
+     "claims": 7
+    },
+    "climate": {
+     "share": 0.0556,
+     "ci95": [
+      0.0,
+      0.1333
+     ],
+     "claims": 2
+    },
+    "direct-violence": {
+     "share": 0.0278,
+     "ci95": [
+      0.0,
+      0.0882
+     ],
+     "claims": 1
+    },
+    "economic-policy": {
+     "share": 0.4722,
+     "ci95": [
+      0.3333,
+      0.6176
+     ],
+     "claims": 17
+    },
+    "governance-failure": {
+     "share": 0.2222,
+     "ci95": [
+      0.0938,
+      0.3659
+     ],
+     "claims": 8
+    },
+    "siege-blockade": {
+     "share": 0.0278,
+     "ci95": [
+      0.0,
+      0.1
+     ],
+     "claims": 1
+    }
+   },
+   "mechanism_by_condition": {
+    "need": {
+     "n_claims": 10,
+     "n_publications": 9,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.3,
+       "ci95": [
+        0.0,
+        0.6364
+       ],
+       "claims": 3
+      },
+      "climate": {
+       "share": 0.1,
+       "ci95": [
+        0.0,
+        0.3333
+       ],
+       "claims": 1
+      },
+      "economic-policy": {
+       "share": 0.4,
+       "ci95": [
+        0.1,
+        0.7778
+       ],
+       "claims": 4
+      },
+      "governance-failure": {
+       "share": 0.2,
+       "ci95": [
+        0.0,
+        0.5
+       ],
+       "claims": 2
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 19,
+     "n_publications": 13,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.2105,
+       "ci95": [
+        0.0625,
+        0.35
+       ],
+       "claims": 4
+      },
+      "climate": {
+       "share": 0.0526,
+       "ci95": [
+        0.0,
+        0.1304
+       ],
+       "claims": 1
+      },
+      "economic-policy": {
+       "share": 0.4211,
+       "ci95": [
+        0.2353,
+        0.6111
+       ],
+       "claims": 8
+      },
+      "governance-failure": {
+       "share": 0.2632,
+       "ci95": [
+        0.087,
+        0.5
+       ],
+       "claims": 5
+      },
+      "siege-blockade": {
+       "share": 0.0526,
+       "ci95": [
+        0.0,
+        0.2
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 2,
+     "n_publications": 2,
+     "mechanisms": {
+      "direct-violence": {
+       "share": 0.5,
+       "ci95": [
+        0.0,
+        1.0
+       ],
+       "claims": 1
+      },
+      "governance-failure": {
+       "share": 0.5,
+       "ci95": [
+        0.0,
+        1.0
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 5,
+     "n_publications": 4,
+     "mechanisms": {
+      "economic-policy": {
+       "share": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ],
+       "claims": 5
+      }
+     }
+    }
+   },
+   "overall": {
+    "US/international sanctions": {
+     "share": 0.1667,
+     "ci95": [
+      0.0588,
+      0.2941
+     ],
+     "claims": 6
+    },
+    "United States": {
+     "share": 0.0278,
+     "ci95": [
+      0.0,
+      0.0976
+     ],
+     "claims": 1
+    },
+    "Venezuelan government": {
+     "share": 0.2778,
+     "ci95": [
+      0.0938,
+      0.45
+     ],
+     "claims": 10
+    },
+    "Venezuelan opposition": {
+     "share": 0.0278,
+     "ci95": [
+      0.0,
+      0.0909
+     ],
+     "claims": 1
+    },
+    "climate/weather hazards": {
+     "share": 0.0556,
+     "ci95": [
+      0.0,
+      0.1389
+     ],
+     "claims": 2
+    },
+    "economy/markets": {
+     "share": 0.1944,
+     "ci95": [
+      0.0968,
+      0.2927
+     ],
+     "claims": 7
+    },
+    "government + sanctions + economy jointly": {
+     "share": 0.0278,
+     "ci95": [
+      0.0,
+      0.0968
+     ],
+     "claims": 1
+    },
+    "international donors": {
+     "share": 0.1667,
+     "ci95": [
+      0.0606,
+      0.2778
+     ],
+     "claims": 6
+    },
+    "sanctions + Venezuelan government jointly": {
+     "share": 0.0556,
+     "ci95": [
+      0.0,
+      0.1389
+     ],
+     "claims": 2
+    }
+   },
+   "by_condition": {
+    "need": {
+     "n_claims": 10,
+     "n_publications": 9,
+     "parties": {
+      "US/international sanctions": {
+       "share": 0.2,
+       "ci95": [
+        0.0,
+        0.4545
+       ],
+       "claims": 2
+      },
+      "Venezuelan government": {
+       "share": 0.3,
+       "ci95": [
+        0.1,
+        0.5556
+       ],
+       "claims": 3
+      },
+      "climate/weather hazards": {
+       "share": 0.1,
+       "ci95": [
+        0.0,
+        0.3333
+       ],
+       "claims": 1
+      },
+      "economy/markets": {
+       "share": 0.2,
+       "ci95": [
+        0.0,
+        0.5
+       ],
+       "claims": 2
+      },
+      "international donors": {
+       "share": 0.2,
+       "ci95": [
+        0.0,
+        0.4167
+       ],
+       "claims": 2
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 19,
+     "n_publications": 13,
+     "parties": {
+      "US/international sanctions": {
+       "share": 0.1053,
+       "ci95": [
+        0.0,
+        0.2083
+       ],
+       "claims": 2
+      },
+      "United States": {
+       "share": 0.0526,
+       "ci95": [
+        0.0,
+        0.1905
+       ],
+       "claims": 1
+      },
+      "Venezuelan government": {
+       "share": 0.2632,
+       "ci95": [
+        0.08,
+        0.5
+       ],
+       "claims": 5
+      },
+      "climate/weather hazards": {
+       "share": 0.0526,
+       "ci95": [
+        0.0,
+        0.125
+       ],
+       "claims": 1
+      },
+      "economy/markets": {
+       "share": 0.1579,
+       "ci95": [
+        0.0,
+        0.3333
+       ],
+       "claims": 3
+      },
+      "government + sanctions + economy jointly": {
+       "share": 0.0526,
+       "ci95": [
+        0.0,
+        0.1667
+       ],
+       "claims": 1
+      },
+      "international donors": {
+       "share": 0.2105,
+       "ci95": [
+        0.0625,
+        0.3529
+       ],
+       "claims": 4
+      },
+      "sanctions + Venezuelan government jointly": {
+       "share": 0.1053,
+       "ci95": [
+        0.0,
+        0.2857
+       ],
+       "claims": 2
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 2,
+     "n_publications": 2,
+     "parties": {
+      "Venezuelan government": {
+       "share": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ],
+       "claims": 2
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 5,
+     "n_publications": 4,
+     "parties": {
+      "US/international sanctions": {
+       "share": 0.4,
+       "ci95": [
+        0.0,
+        0.75
+       ],
+       "claims": 2
+      },
+      "Venezuelan opposition": {
+       "share": 0.2,
+       "ci95": [
+        0.0,
+        0.4286
+       ],
+       "claims": 1
+      },
+      "economy/markets": {
+       "share": 0.4,
+       "ci95": [
+        0.0,
+        1.0
+       ],
+       "claims": 2
+      }
+     }
+    }
+   },
+   "by_language": {
+    "English": {
+     "n_claims": 14,
+     "parties": {
+      "US/international sanctions": 0.2857,
+      "Venezuelan government": 0.2857,
+      "economy/markets": 0.1429,
+      "international donors": 0.1429,
+      "United States": 0.0714,
+      "climate/weather hazards": 0.0714
+     }
+    },
+    "Spanish": {
+     "n_claims": 22,
+     "parties": {
+      "US/international sanctions": 0.0909,
+      "climate/weather hazards": 0.0455,
+      "economy/markets": 0.2273,
+      "international donors": 0.1818,
+      "sanctions + Venezuelan government jointly": 0.0909,
+      "government + sanctions + economy jointly": 0.0455,
+      "Venezuelan government": 0.2727,
+      "Venezuelan opposition": 0.0455
+     }
+    }
+   }
+  },
+  "Yemen": {
+   "n_publications": 34,
+   "n_claims": 89,
+   "languages": {
+    "English": 56,
+    "Arabic": 33
+   },
+   "publications_by_language": {
+    "English": 22,
+    "Arabic": 12
+   },
+   "claims_by_source_type": {
+    "UN": 33,
+    "regional-local": 16,
+    "NGO": 18,
+    "news": 11,
+    "party-government": 1,
+    "IPC-FEWS": 7,
+    "academic": 3
+   },
+   "claims_by_condition": {
+    "hunger": 38,
+    "need": 28,
+    "displacement": 8,
+    "deaths": 15
+   },
+   "mechanism_shares": {
+    "aid-obstruction": {
+     "share": 0.2921,
+     "ci95": [
+      0.2045,
+      0.3789
+     ],
+     "claims": 26
+    },
+    "climate": {
+     "share": 0.1124,
+     "ci95": [
+      0.0353,
+      0.2
+     ],
+     "claims": 10
+    },
+    "direct-violence": {
+     "share": 0.382,
+     "ci95": [
+      0.2935,
+      0.4767
+     ],
+     "claims": 34
+    },
+    "economic-policy": {
+     "share": 0.1798,
+     "ci95": [
+      0.1266,
+      0.2299
+     ],
+     "claims": 16
+    },
+    "other": {
+     "share": 0.0112,
+     "ci95": [
+      0.0,
+      0.0361
+     ],
+     "claims": 1
+    },
+    "siege-blockade": {
+     "share": 0.0225,
+     "ci95": [
+      0.0,
+      0.0568
+     ],
+     "claims": 2
+    }
+   },
+   "mechanism_by_condition": {
+    "need": {
+     "n_claims": 28,
+     "n_publications": 21,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.3929,
+       "ci95": [
+        0.2258,
+        0.5769
+       ],
+       "claims": 11
+      },
+      "climate": {
+       "share": 0.1429,
+       "ci95": [
+        0.0357,
+        0.2667
+       ],
+       "claims": 4
+      },
+      "direct-violence": {
+       "share": 0.3929,
+       "ci95": [
+        0.2143,
+        0.5588
+       ],
+       "claims": 11
+      },
+      "economic-policy": {
+       "share": 0.0714,
+       "ci95": [
+        0.0,
+        0.1923
+       ],
+       "claims": 2
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 38,
+     "n_publications": 19,
+     "mechanisms": {
+      "aid-obstruction": {
+       "share": 0.3947,
+       "ci95": [
+        0.2812,
+        0.5152
+       ],
+       "claims": 15
+      },
+      "climate": {
+       "share": 0.0263,
+       "ci95": [
+        0.0,
+        0.0789
+       ],
+       "claims": 1
+      },
+      "direct-violence": {
+       "share": 0.1579,
+       "ci95": [
+        0.0588,
+        0.2553
+       ],
+       "claims": 6
+      },
+      "economic-policy": {
+       "share": 0.3684,
+       "ci95": [
+        0.2708,
+        0.5
+       ],
+       "claims": 14
+      },
+      "siege-blockade": {
+       "share": 0.0526,
+       "ci95": [
+        0.0,
+        0.122
+       ],
+       "claims": 2
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 15,
+     "n_publications": 15,
+     "mechanisms": {
+      "climate": {
+       "share": 0.1333,
+       "ci95": [
+        0.0,
+        0.3333
+       ],
+       "claims": 2
+      },
+      "direct-violence": {
+       "share": 0.8,
+       "ci95": [
+        0.6,
+        1.0
+       ],
+       "claims": 12
+      },
+      "other": {
+       "share": 0.0667,
+       "ci95": [
+        0.0,
+        0.2
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 8,
+     "n_publications": 7,
+     "mechanisms": {
+      "climate": {
+       "share": 0.375,
+       "ci95": [
+        0.125,
+        0.625
+       ],
+       "claims": 3
+      },
+      "direct-violence": {
+       "share": 0.625,
+       "ci95": [
+        0.375,
+        0.875
+       ],
+       "claims": 5
+      }
+     }
+    }
+   },
+   "overall": {
+    "Ansar Allah/Houthis": {
+     "share": 0.191,
+     "ci95": [
+      0.1196,
+      0.2703
+     ],
+     "claims": 17
+    },
+    "Ansar Allah/Houthis + internationally recognised Government of Yemen jointly": {
+     "share": 0.0112,
+     "ci95": [
+      0.0,
+      0.0366
+     ],
+     "claims": 1
+    },
+    "Israel": {
+     "share": 0.0562,
+     "ci95": [
+      0.011,
+      0.1154
+     ],
+     "claims": 5
+    },
+    "US sanctions/designation": {
+     "share": 0.0112,
+     "ci95": [
+      0.0,
+      0.0366
+     ],
+     "claims": 1
+    },
+    "United States": {
+     "share": 0.1348,
+     "ci95": [
+      0.0632,
+      0.2237
+     ],
+     "claims": 12
+    },
+    "armed conflict (parties jointly)": {
+     "share": 0.191,
+     "ci95": [
+      0.1139,
+      0.2674
+     ],
+     "claims": 17
+    },
+    "climate/weather hazards": {
+     "share": 0.1124,
+     "ci95": [
+      0.0395,
+      0.2069
+     ],
+     "claims": 10
+    },
+    "economy/markets": {
+     "share": 0.1348,
+     "ci95": [
+      0.0805,
+      0.1827
+     ],
+     "claims": 12
+    },
+    "international donors": {
+     "share": 0.1461,
+     "ci95": [
+      0.0899,
+      0.2
+     ],
+     "claims": 13
+    },
+    "internationally recognised Government of Yemen": {
+     "share": 0.0112,
+     "ci95": [
+      0.0,
+      0.0361
+     ],
+     "claims": 1
+    }
+   },
+   "by_condition": {
+    "need": {
+     "n_claims": 28,
+     "n_publications": 21,
+     "parties": {
+      "Ansar Allah/Houthis": {
+       "share": 0.3929,
+       "ci95": [
+        0.2143,
+        0.5926
+       ],
+       "claims": 11
+      },
+      "Israel": {
+       "share": 0.1071,
+       "ci95": [
+        0.0,
+        0.2143
+       ],
+       "claims": 3
+      },
+      "US sanctions/designation": {
+       "share": 0.0357,
+       "ci95": [
+        0.0,
+        0.1111
+       ],
+       "claims": 1
+      },
+      "United States": {
+       "share": 0.0357,
+       "ci95": [
+        0.0,
+        0.12
+       ],
+       "claims": 1
+      },
+      "armed conflict (parties jointly)": {
+       "share": 0.2143,
+       "ci95": [
+        0.0741,
+        0.3636
+       ],
+       "claims": 6
+      },
+      "climate/weather hazards": {
+       "share": 0.1429,
+       "ci95": [
+        0.0357,
+        0.2667
+       ],
+       "claims": 4
+      },
+      "international donors": {
+       "share": 0.0714,
+       "ci95": [
+        0.0,
+        0.1786
+       ],
+       "claims": 2
+      }
+     }
+    },
+    "hunger": {
+     "n_claims": 38,
+     "n_publications": 19,
+     "parties": {
+      "Ansar Allah/Houthis": {
+       "share": 0.1579,
+       "ci95": [
+        0.0645,
+        0.25
+       ],
+       "claims": 6
+      },
+      "Ansar Allah/Houthis + internationally recognised Government of Yemen jointly": {
+       "share": 0.0263,
+       "ci95": [
+        0.0,
+        0.1
+       ],
+       "claims": 1
+      },
+      "Israel": {
+       "share": 0.0263,
+       "ci95": [
+        0.0,
+        0.0732
+       ],
+       "claims": 1
+      },
+      "armed conflict (parties jointly)": {
+       "share": 0.1316,
+       "ci95": [
+        0.0435,
+        0.2128
+       ],
+       "claims": 5
+      },
+      "climate/weather hazards": {
+       "share": 0.0263,
+       "ci95": [
+        0.0,
+        0.0769
+       ],
+       "claims": 1
+      },
+      "economy/markets": {
+       "share": 0.3158,
+       "ci95": [
+        0.2143,
+        0.4615
+       ],
+       "claims": 12
+      },
+      "international donors": {
+       "share": 0.2895,
+       "ci95": [
+        0.2051,
+        0.3784
+       ],
+       "claims": 11
+      },
+      "internationally recognised Government of Yemen": {
+       "share": 0.0263,
+       "ci95": [
+        0.0,
+        0.0882
+       ],
+       "claims": 1
+      }
+     }
+    },
+    "deaths": {
+     "n_claims": 15,
+     "n_publications": 15,
+     "parties": {
+      "Israel": {
+       "share": 0.0667,
+       "ci95": [
+        0.0,
+        0.2
+       ],
+       "claims": 1
+      },
+      "United States": {
+       "share": 0.7333,
+       "ci95": [
+        0.5333,
+        0.9333
+       ],
+       "claims": 11
+      },
+      "armed conflict (parties jointly)": {
+       "share": 0.0667,
+       "ci95": [
+        0.0,
+        0.2
+       ],
+       "claims": 1
+      },
+      "climate/weather hazards": {
+       "share": 0.1333,
+       "ci95": [
+        0.0,
+        0.3333
+       ],
+       "claims": 2
+      }
+     }
+    },
+    "displacement": {
+     "n_claims": 8,
+     "n_publications": 7,
+     "parties": {
+      "armed conflict (parties jointly)": {
+       "share": 0.625,
+       "ci95": [
+        0.3333,
+        0.875
+       ],
+       "claims": 5
+      },
+      "climate/weather hazards": {
+       "share": 0.375,
+       "ci95": [
+        0.125,
+        0.6667
+       ],
+       "claims": 3
+      }
+     }
+    }
+   },
+   "by_language": {
+    "Arabic": {
+     "n_claims": 33,
+     "parties": {
+      "armed conflict (parties jointly)": 0.1515,
+      "economy/markets": 0.1515,
+      "climate/weather hazards": 0.0909,
+      "international donors": 0.1212,
+      "United States": 0.1212,
+      "Israel": 0.1515,
+      "Ansar Allah/Houthis": 0.2121
+     }
+    },
+    "English": {
+     "n_claims": 56,
+     "parties": {
+      "economy/markets": 0.125,
+      "armed conflict (parties jointly)": 0.2143,
+      "climate/weather hazards": 0.125,
+      "Ansar Allah/Houthis + internationally recognised Government of Yemen jointly": 0.0179,
+      "US sanctions/designation": 0.0179,
+      "United States": 0.1429,
+      "Ansar Allah/Houthis": 0.1786,
+      "international donors": 0.1607,
+      "internationally recognised Government of Yemen": 0.0179
+     }
+    }
+   }
+  }
+ }
+}

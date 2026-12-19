@@ -1,14 +1,14 @@
-# Displayed-number inventory — humanitarian-needs-report v14 (page v14, verifier tally 1632)
+# Displayed-number inventory — humanitarian-needs-report v15 (page v15, verifier tally 1640)
 
 Spec for a whole-page verifier. Every number visible on the page, mapped to its
 source. Status: **V** = an existing verifier check directly establishes the displayed
 string; **P** = the value is established (JSON vs SLURP, or the same value in another
 rendering) but the exact displayed string is not checked; **U** = no existing verifier
-covers it. Verifiers in repo: `verify_page.py` (whole page, v14 — every section), plus the
+covers it. Verifiers in repo: `verify_page.py` (whole page, v15 — every section), plus the
 older `verify_coupling_v4.py` (coupling) and `verify_ipc_v5.py` (IPC).
 
-Counts (see §10 for the tally): **1,631 displayed numbers** in total.
-The verifier checks 1,632: the 1-number difference is the known overweight in its
+Counts (see §10 for the tally): **1,639 displayed numbers** in total.
+The verifier checks 1,640: the 1-number difference is the known overweight in its
 DRC "Only 32 trials" check (n=4 for a 3-number string, +1), left open — see §11 items 6
 and 15. The Venezuela net overweight from item 9 is gone (see item 11).
 Geometry-encoded values (tile areas, quartile-marker coordinates, gap bars, one-picture
@@ -21,6 +21,12 @@ DATA one-picture section). The PNG-export legend inside the
 counted again. Spelled-out counts ("Fourteen crises", "thirteen coupled") are
 counted as displayed numbers and marked *(word)*, including spelled numbers inside
 quoted section titles ("Two counts of deaths") where they are displayed.
+
+**v15 labels rho with its sensitivity sweep** (`methodology-v15.md`): section 8's
+rho paragraph gains the sweep sentence (2-in-3 same-side assertion; rho 0 → 0.9
+moves the weighted median 237.4M → 239.3M and P90 254.2M → 258.0M; cross-crisis
+independence named), numbers read from the vendored `rho-sweep.json`. Model and
+every pre-existing number unchanged; +8 displayed numbers (§11 item 16).
 
 **v14 is a reading-order restructure only** (`methodology-v14.md`): nine sections —
 1 The picture (treemap + minimal legend key), 2 Why a spread not a single number
@@ -35,14 +41,15 @@ are unchanged (SLURP v8 / spec v9, same data JSONs as v13); the count drops
 footnote-1 changelog is deleted. The row-level sections below (§§1–9) predate the
 restructure and keep their v13 organisation as the record of where each value was
 established; §11 item 15 maps every moved, trimmed and deleted check to its v14 home
-and reconciles the tally. `verify_page.py` checks every v14 number exactly, except
+and reconciles the tally. `verify_page.py` checks every v15 number exactly, except
 the unanchored / judgement items it reports separately (34 unanchored numbers,
-1 judgement at v14).
+1 judgement at v15).
 
 Row-level source filenames below cite the version where each value was established
 (v4–v7 files); the whole-page verifier checks the current files
 (`weighted-v9.json`, `coupling-v9.json`, `mc-spec-v9.json`, `ipc-gap-v9.json`,
-`one-picture-v11.json`, builder literals from `build_treemap_v14.py`). Four needs are
+`one-picture-v11.json`, `rho-sweep.json`, builder literals from
+`build_treemap_v15.py`). Four needs are
 fitted cross-vintage spreads (Syria since v12; Haiti 6.0/6.4M, Gaza & OPT 3.3/3.6M
 with the saturation caveat, Afghanistan 21.9/22.9M since v13; Ukraine sole
 need-point; `methodology-v13.md`); the §11 item 15 reconciliation records the v14
@@ -1234,24 +1241,24 @@ are **not counted**. Non-data numbers in the script (PNG scale 2, pad 12, 880×6
 ## 10. Coverage summary
 
 Counts below count each displayed occurrence separately (a value shown in both tile and
-table counts twice), by `verify_page.py` block at v14. The `n/a` markers and dagger
+table counts twice), by `verify_page.py` block at v15. The `n/a` markers and dagger
 markers are non-numeric and excluded.
 
 | Block (page sections) | Displayed | Verifier weight |
 |---|---|---|
 | Title + lede | 13 | 13 |
 | Treemap tiles (text 47 + geometry 33) | 80 | 80 |
-| Sections 1–4 + 8 (legend key/ramp, why-a-spread + definitions, findings, table + drivers, how built) | 373 | 373 |
+| Sections 1–4 + 8 (legend key/ramp, why-a-spread + definitions, findings, table + drivers, how built) | 381 | 381 |
 | Coupling (§7 intro, panels, Spearman, conditional, end + method note) | 479 | 479 |
 | Comparison (§6, "Two counts of deaths") | 282 | 282 |
 | IPC gap (§5) | 182 | 183 |
 | One picture (§7 opening figure) | 125 | 125 |
 | Limits (§9, 9 items) | 58 | 58 |
 | Sources paragraph | 39 | 39 |
-| **Total** | **1,631** | **1,632** |
+| **Total** | **1,639** | **1,640** |
 
-Arithmetic: 13+80+373+479+282+182+125+58+39 = 1,631 displayed; the verifier weighs
-1,632. The 1-number difference is the verifier's DRC "Only 32 trials" overweight
+Arithmetic: 13+80+381+479+282+182+125+58+39 = 1,639 displayed; the verifier weighs
+1,640. The 1-number difference is the verifier's DRC "Only 32 trials" overweight
 (n=4 for a 3-number string, +1) in the IPC block, left open; see §11 items 6 and 15.
 Counting rule: every displayed occurrence counts separately (a value in both tile text
 and the section-4 table counts twice; a geometry encoding counts alongside its text
@@ -1260,17 +1267,19 @@ P10/P50/P90/P05/P95, version tokens, filenames) and the fixed terms "one-picture
 "one-sided" do not (§11 item 10). The 7,000 scatter dots and the one-picture's 7,000
 cloud dots are classes, not rows, and are excluded — their coordinates are checked
 against `coupling-v9.json` / `one-picture-v11.json`. Data-layer checks (JSON vs SLURP
-and vendored sources, not displayed numbers): 809, unchanged from v13. Unanchored:
+and vendored sources, not displayed numbers): 815 (809 through v14, +6 rho-sweep
+checks at v15). Unanchored:
 34 numbers in 40 entries (the 14 extra entries are the zero-number section-4 driver
 rows); judgements: 1 (sampling noise ±0.01).
 
 Block detail at v14 (verifier weights; the pre-v14 detail paragraphs this replaces
 described the v11 page and are superseded by §11 items 12–15):
 
-- **Sections 1–4 + 8 (373):** legend key 6 + ramp 5, section-2 explainer 4 +
+- **Sections 1–4 + 8 (381):** legend key 6 + ramp 5, section-2 explainer 4 +
   definitions 15, section-3 findings 24, section-4 intro 6 + driver-row labels 20 +
   table rows 206, section-8 formula 8 + severity 7 + distributions 26 (prose 8 +
-  nine need ranges 18) + rho/totals 4 + cross-vintage statement 40 + version note 2.
+  nine need ranges 18) + rho/totals 12 (4 at v14 + 8 sweep numbers at v15) +
+  cross-vintage statement 40 + version note 2.
   (Table rows: 14 × 13 base numbers + ACLED deaths/weighted cells; driver strings
   themselves are zero-number unanchored entries, their cross-vintage label numbers
   weighed in the driver-row checks.)
@@ -1621,3 +1630,21 @@ described the v11 page and are superseded by §11 items 12–15):
       bounds 1.00/2.00 (+2) enter. JUDGEMENT 1 unchanged (sampling noise ±0.01).
       Builder literals (META/drivers, BUILT_DATE, OP_COLORS, _SHORT_SOURCE) are
       now read from `build_treemap_v14.py`; META is byte-identical to v13's.
+16. **v15 reconciliation (2026-12-19):** inventory 1,631 → 1,639 (+8), verifier
+    1,632 → 1,640 (+8). Section 8's rho paragraph gains the sensitivity-sweep
+    sentence (`methodology-v15.md`): 2, 3 (the 2-in-3 same-side assertion,
+    exact for a Gaussian copula at rho = 0.5), 0, 0.9 (the swept range) and
+    237.4 / 239.3 / 254.2 / 258.0 (weighted median and P90 at rho 0 and 0.9,
+    formatted from `rho-sweep.json`); the P90 label digit is not counted
+    (item 10). Rho/totals 4 → 12 inside sections 1–4 + 8 (373 → 381); every
+    other block unchanged. The boxes-sum 234.3M is now read from
+    `rho-sweep.json` (rho = 0.5 arm) instead of hand-typed; value unchanged.
+    Built/supersedes dates roll (19 December 2026 / 18 December v14 chart)
+    at the same count; version tokens (v15 in the version note and
+    methodology range) are not counted. DATA layer 809 → 815: six rho-sweep
+    checks (provenance vs spec, arm list, need-total invariance, rho = 0.5
+    weighted and need totals vs `weighted-v9.json`, median/P90 rise across
+    the sweep). The verifier–inventory difference stays the DRC +1 only
+    (item 6); no `n=` weight was adjusted to hit a total. Unanchored and
+    judgements unchanged (34 numbers / 40 entries; 1). Builder literals now
+    read from `build_treemap_v15.py`.

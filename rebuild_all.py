@@ -67,6 +67,8 @@ DATA_CSV = HERE / "data.csv"
 IPC_SOURCE = HERE / "ipc-gap-source.json"
 ACLED_SOURCE = HERE / "acled-deaths-source.json"
 RHO_SWEEP = HERE / "rho-sweep.json"
+ATTR_CORPUS = HERE / "attribution-corpus.csv"
+ATTR_SUMMARY = HERE / "attribution-summary.json"
 
 # sha256 of the vendored IPC results (byte-identical to the working
 # directory's scratch-ipc/ipc-gap-results.json at vendoring time, 2026-12-08).
@@ -89,6 +91,14 @@ ACLED_SOURCE_SHA256 = (
 # not a rebuild artifact — fail loudly.
 RHO_SWEEP_SHA256 = (
     "b295adaf829c7b2eea5f83e5fd600c42e92628f98c236cd22c7e3712212c60cc")
+
+# sha256 of the vendored attribution corpus/summary (v16, generated
+# in the working directory under the granularity rule, 2026-12-19).
+# Same rule as the other vendored files: a change is a data decision.
+ATTR_CORPUS_SHA256 = (
+    "14344fdeefe2fbc2c379e2cb1dfac2387e0de58182f1c91695325964d041d2fa")
+ATTR_SUMMARY_SHA256 = (
+    "6943be60d180b80eecde398a8ed3e235aeaf7dbf22c15d641724e82ecd5e8cfa")
 
 GENERATORS = [
     ("weighted", ["python3", "compute_weighted.py",
@@ -212,7 +222,7 @@ def main(argv):
     skip_page = "--skip-page" in argv
 
     for path in (SLURP, SPEC, DATA_CSV, IPC_SOURCE, ACLED_SOURCE,
-                 RHO_SWEEP):
+                 RHO_SWEEP, ATTR_CORPUS, ATTR_SUMMARY):
         if not path.exists():
             raise SystemExit(f"missing input: {path}")
     for script in ("compute_weighted.py", "compute_coupling.py",
@@ -241,6 +251,16 @@ def main(argv):
             "The vendored ACLED figures changed — that is a data decision, "
             "not a rebuild artifact. Update the recorded hash deliberately "
             "or restore the vendored file.")
+
+    for _p, _h in ((ATTR_CORPUS, ATTR_CORPUS_SHA256),
+                   (ATTR_SUMMARY, ATTR_SUMMARY_SHA256)):
+        if sha256(_p) != _h:
+            raise SystemExit(
+                f"{_p.name} sha256 mismatch: got {sha256(_p)}\n"
+                f"expected {_h}\n"
+                "The vendored attribution data changed — that is a data "
+                "decision, not a rebuild artifact. Update the recorded "
+                "hash deliberately or restore the vendored file.")
 
     slurp = slurp_identity()
     spec = json.load(open(SPEC))

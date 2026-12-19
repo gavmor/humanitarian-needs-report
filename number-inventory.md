@@ -1,17 +1,16 @@
-# Displayed-number inventory — humanitarian-needs-report v13 (page v13, verifier tally 1878)
+# Displayed-number inventory — humanitarian-needs-report v14 (page v14, verifier tally 1632)
 
 Spec for a whole-page verifier. Every number visible on the page, mapped to its
 source. Status: **V** = an existing verifier check directly establishes the displayed
 string; **P** = the value is established (JSON vs SLURP, or the same value in another
 rendering) but the exact displayed string is not checked; **U** = no existing verifier
-covers it. Verifiers in repo: `verify_page.py` (whole page, v13 — every section), plus the
+covers it. Verifiers in repo: `verify_page.py` (whole page, v14 — every section), plus the
 older `verify_coupling_v4.py` (coupling) and `verify_ipc_v5.py` (IPC).
 
-Counts (see §10 for the tally): **1,877 displayed numbers** in total — **637 V, 154 P, 786 U**
-(the V/P/U split is the v5-era classification, unchanged; see below).
-The verifier checks 1,878: the 1-number difference is the known overweight in its
+Counts (see §10 for the tally): **1,631 displayed numbers** in total.
+The verifier checks 1,632: the 1-number difference is the known overweight in its
 DRC "Only 32 trials" check (n=4 for a 3-number string, +1), left open — see §11 items 6
-and 11. The Venezuela net overweight from item 9 is gone (see item 11).
+and 15. The Venezuela net overweight from item 9 is gone (see item 11).
 Geometry-encoded values (tile areas, quartile-marker coordinates, gap bars, one-picture
 marker positions) are counted;
 the 7,000 individual scatter dots are one class, not 7,000 rows (their arrays are
@@ -19,18 +18,36 @@ checked in JSON by `verify_coupling_v4.py` check 3), and the one-picture's 7,000
 dots are likewise one class (their arrays are checked in JSON by `verify_page.py`'s
 DATA one-picture section). The PNG-export legend inside the
 `<script>` block repeats on-page numbers and is listed once in §8 as duplicates, not
-counted again. Spelled-out counts ("Fourteen crises", "eight coupled crises") are
-counted as displayed numbers and marked *(word)*.
+counted again. Spelled-out counts ("Fourteen crises", "thirteen coupled") are
+counted as displayed numbers and marked *(word)*, including spelled numbers inside
+quoted section titles ("Two counts of deaths") where they are displayed.
+
+**v14 is a reading-order restructure only** (`methodology-v14.md`): nine sections —
+1 The picture (treemap + minimal legend key), 2 Why a spread not a single number
+(explainer + definitions), 3 What the picture says (findings), 4 The fourteen crises
+in numbers (the table, moved out of the legend), 5 Food insecurity against need
+(IPC gap), 6 Two counts of deaths (comparison), 7 How need and deaths move together
+(coupling, one-picture scatter folded in as its opening figure), 8 How this was built
+(formula, severity, distributions, rho/totals, cross-vintage full statement, version
+note), 9 Limits (9 items, was 16 footnotes) + sources. Model and every number's value
+are unchanged (SLURP v8 / spec v9, same data JSONs as v13); the count drops
+1,877 → 1,631 because caveats are stated once with short pointers elsewhere and the
+footnote-1 changelog is deleted. The row-level sections below (§§1–9) predate the
+restructure and keep their v13 organisation as the record of where each value was
+established; §11 item 15 maps every moved, trimmed and deleted check to its v14 home
+and reconciles the tally. `verify_page.py` checks every v14 number exactly, except
+the unanchored / judgement items it reports separately (34 unanchored numbers,
+1 judgement at v14).
 
 Row-level source filenames below cite the version where each value was established
-(v4–v7 files); the whole-page verifier checks the current v13 files
+(v4–v7 files); the whole-page verifier checks the current files
 (`weighted-v9.json`, `coupling-v9.json`, `mc-spec-v9.json`, `ipc-gap-v9.json`,
-`one-picture-v11.json`). Four needs are fitted cross-vintage spreads since
-v13 (Syria since v12; Haiti 6.0/6.4M, Gaza & OPT 3.3/3.6M with the saturation
-caveat, Afghanistan 21.9/22.9M; Ukraine sole need-point;
-`methodology-v13.md`); the §11 item 14 reconciliation records the v13 deltas. The V/P/U split in §10 is the v5-era classification (which
-verifier covered what when §10 was written); `verify_page.py` now checks every number
-in this table exactly, except the unanchored / judgement items it reports separately.
+`one-picture-v11.json`, builder literals from `build_treemap_v14.py`). Four needs are
+fitted cross-vintage spreads (Syria since v12; Haiti 6.0/6.4M, Gaza & OPT 3.3/3.6M
+with the saturation caveat, Afghanistan 21.9/22.9M since v13; Ukraine sole
+need-point; `methodology-v13.md`); the §11 item 15 reconciliation records the v14
+deltas. The V/P/U split in the row tables is the v5-era classification (which
+verifier covered what when they were written).
 
 ## 0. Conventions a verifier must implement
 
@@ -38,7 +55,7 @@ in this table exactly, except the unanchored / judgement items it reports separa
 
 | Section | Method | Where defined |
 |---|---|---|
-| Treemap / legend / lede (`weighted-v9.json`) | numpy `percentile(method="lower")` (inverted CDF) on the 10,000 SLURP trials; deaths rounded to int, need/multiplier/weighted to 2dp in the JSON | `compute_weighted_v9.py` docstring + `pcts()`; "linear" disagrees in 4 cells (Sudan deaths P10, DR Congo deaths P90 and weighted P90, weighted-total P10) |
+| Treemap / section-4 table / lede (`weighted-v9.json`) | numpy `percentile(method="lower")` (inverted CDF) on the 10,000 SLURP trials; deaths rounded to int, need/multiplier/weighted to 2dp in the JSON | `compute_weighted_v9.py` docstring + `pcts()`; "linear" disagrees in 4 cells (Sudan deaths P10, DR Congo deaths P90 and weighted P90, weighted-total P10) |
 | Coupling (`coupling-v9.json`) | numpy `percentile(method="linear")` for conditional P10/P50/P90, quartile cut-offs q1/q2/q3 and deaths_p50; Spearman = `scipy.stats.spearmanr` on stored trial pairs | `compute_coupling_v9.py` |
 | IPC gap (`ipc-gap-v9.json`) | **Nearest-rank**: sorted trial `ceil(p/100*n)-1`, n=10,000; P(IPC>PiN) = mean(PiN < IPC) over trials | `make_ipc_gap_v9.py` (true recomputation from the SLURP; Afghanistan/Haiti numbers move in v13, vendored cross-check shrinks to DR Congo + South Sudan), `verify_ipc_v5.py:pct()` |
 | One picture (`one-picture-v11.json`) | **statistics.median of the 500-point stride-20 subsample** — not a percentile of the full 10,000-trial run; the plotted marker sits at the centre of the cloud as drawn. Stored scatter rounded as in `coupling-v9.json` (deaths 0.1, need 0.001); Venezuela stored as a cloud like any other crisis since v10 (its deaths are now a distribution) | `compute_one_picture_v11.py` |
@@ -48,7 +65,7 @@ A whole-page verifier must NOT use one percentile method for all three sections.
 Recompute-then-compare goes SLURP → JSON (with the section's method) → HTML string
 (with the section's formatting).
 
-### 0.2 Formatting (all Python `format` specs, from `build_treemap_v13.py`)
+### 0.2 Formatting (all Python `format` specs, from `build_treemap_v14.py`)
 
 | Number class | Display format | Tolerance rule for the verifier |
 |---|---|---|
@@ -57,9 +74,9 @@ Recompute-then-compare goes SLURP → JSON (with the section's method) → HTML 
 | Tile multiplier | `:.2f` after `×` | < 0.005 |
 | Tile deaths | `:,` integer (`fmt_int`) | exact integer |
 | Tile severity | `:.1f` (`severity {sev:.1f}`) | < 0.05 |
-| Legend table need / multiplier / weighted | `:.1f` (+ `M` for need/weighted) | < 0.05 |
-| Legend table deaths | `:,` integer | exact integer |
-| Legend table severity | `:.1f` | < 0.05 |
+| Section-4 table need / multiplier / weighted | `:.1f` (+ `M` for need/weighted) | < 0.05 |
+| Section-4 table deaths | `:,` integer | exact integer |
+| Section-4 table severity | `:.1f` | < 0.05 |
 | Spearman (headers + table) | `:.3f` | < 0.0005 |
 | Spearman mean / Gaussian expectation | `:.4f` | < 0.00005 |
 | Conditional cells (need) | `:.2f` (P50 + grey P10–P90) | < 0.005 |
@@ -72,13 +89,13 @@ Recompute-then-compare goes SLURP → JSON (with the section's method) → HTML 
 | IPC table P(IPC>PiN) | `{100*p:.2f}%` | < 0.005 pp |
 | IPC prose / chart labels | `:.2f` / `:.1f` as noted per row | per format |
 | Footnote / sources integers | `:,` integer or plain | exact |
-| ACLED figure (legend, comparison table/chart) | as published: `:,` integer, or `over {n:,}` / `≥{n:,}` / `~{n:,}` with the qualifier | exact string incl. qualifier |
+| ACLED figure (section-4 table, comparison table/chart) | as published: `:,` integer, or `over {n:,}` / `≥{n:,}` / `~{n:,}` with the qualifier | exact string incl. qualifier |
 | ACLED multiplier (comparison table) | `{qualifier}{1 + acled/78350:.4f}` | exact 4dp string |
-| ACLED-weighted need (legend, comparison table) | `{qualifier}{need_p50 * multiplier:.2f}M` | < 0.005 |
+| ACLED-weighted need (section-4 table, comparison table) | `{qualifier}{need_p50 * multiplier:.2f}M` | < 0.005 |
 | ACLED window / class superscript | class letter as Unicode superscript (ᴬ–ᴳ); `(H1)` / `(Q2)` labels | exact |
 
 Rounding is Python `format` (round-half-even on the decimal representation).
-Note the deliberate double rounding in the treemap: the table multiplier is **1dp**
+Note the deliberate double rounding in the treemap: the section-4 table multiplier is **1dp**
 while the tile multiplier is **2dp** off the same JSON value (Sudan 1.91 → table 1.9).
 Deaths are integers already in `weighted-v4.json` (`round(v)` in `compute_weighted_v4.py`).
 IPC negatives render as the `&minus;` entity, not `-`; the verifier must match
@@ -1128,14 +1145,11 @@ are **not counted**. Non-data numbers in the script (PNG scale 2, pad 12, 880×6
 
 ## 9. Methodology references on the page
 
-- The page links **`methodology-v10.md`** in footnote 1 (v10 part) and the comparison
-  method note, **`methodology-v9.md`** in footnote 1 (v9 part) and the comparison
-  method note, **`methodology-v8.md`** in footnote 1 (v8 part) and the IPC method
-  note, **`methodology-v7.md`** in footnote 1 (v7 part), **`methodology-v5.md`** in the
-  IPC method note, and **`methodology-v4.md`** once, in footnote 1 (v4 part): "the low
-  and high were retrieved from UCDP's own country-year file; see methodology-v4.md". Numbers in methodology-v4.md that also
-  appear on the page: Afghanistan 180/332/870, weighted 22.05–22.24M around 22.09M,
-  totals under 0.1%, Venezuela the only point left (superseded at v7).
+- At v14 the page links the methodology range **`methodology-v2.md` through
+  `methodology-v14.md`** in section 8's version note, **`methodology-v13.md`** in the
+  sources paragraph (cross-vintage spreads) and **`methodology-v5.md`** in the IPC
+  method note. The per-version footnote-1 links (v4/v7/v8/v9/v10) left with the
+  changelog; the bullets below record what those docs established, as history.
 - Numbers in methodology-v10.md that also appear on the page: the S4 span method and
   point sets, the sampled-vs-analytic fitted P10/P50/P90 table, the floors (Syria
   ≥7,692, Myanmar ≥13,700 with fitted 11,044, Venezuela ≥239, South Sudan ≥927,
@@ -1169,8 +1183,9 @@ are **not counted**. Non-data numbers in the script (PNG scale 2, pad 12, 880×6
 - Numbers in methodology-v5.md that do **not** appear on the page (verifier must not look
   for them): summed IPC points 107.97M; summed PiN P50s 126.06M; cross-crisis correlation
   mean −0.002; trial-1374 decomposition (DRC −11.20M + Yemen PiN 12.58M).
-- The sources paragraph names `data-v5.csv`, `mc-spec-v7.json`, `weighted-v8.json`,
-  `ipc-gap-v8.json` and `ipc-provenance.md` (see item 5 below).
+- The sources paragraph names `data-v5.csv`, `mc-spec-v9.json`, `weighted-v9.json`,
+  `ipc-gap-v9.json`, `ipc-provenance.md`, `acled-deaths-source.json` and
+  `acled-provenance.md`.
 - The ACLED dimension is vendored in-repo like the IPC provenance: every figure,
   class, window and secondary in `acled-deaths-source.json`, transcribed from the
   dig in `acled-provenance.md` (values, sources and coverage classes, transcribed
@@ -1183,19 +1198,20 @@ are **not counted**. Non-data numbers in the script (PNG scale 2, pad 12, 880×6
 
 ### Numbers whose source could NOT be traced
 
-1. **62,775** — Sudan footnote: "of which 62,775 are one-sided killings of civilians".
+1. **62,775** — Sudan limit (L3): "of which 62,775 are one-sided killings of civilians".
    In no repo data file (`data-v5.csv` Sudan rows carry only best/low/high 75174/20890/
    90837). Presumably a UCDP component breakdown / Our World in Data figure; no file in
    this repo states it.
-2. **15,468** — Myanmar footnote: "ACLED counts 15,468". In no repo data file (`data-v5.csv`
+2. **15,468** — Myanmar limit (L2): "ACLED counts 15,468". In no repo data file (`data-v5.csv`
    Myanmar rows carry only UCDP 2317/2280/3322; `mc-spec-v4.json` carries 16927 as P95).
 3. **Severity for 9 of 14 crises** — Sudan 9.5, Yemen 9.3, Afghanistan 9.2, Syria 8.9,
    Myanmar 9.5, DR Congo 9.2, Ukraine 9.1, South Sudan 9.5, Haiti 8.9. These exist only as
-   the hand-typed `META` literal in `build_treemap_v9.py`. `data-v5.csv` carries
+   the hand-typed `META` literal in `build_treemap_v14.py`. `data-v5.csv` carries
    severity rows for only 5 crises (Gaza 8.4, Chad 8.4, Venezuela 8.5, Colombia 8.5,
    Burkina Faso 8.4). The Gaza row's note says the other nine "match the project's
-   already-verified list exactly" — that list is not a file in this repo. (Affects 9 tile
-   severities + 9 legend-table severities + the 8.4–9.5 ramp claim: 19 displayed numbers.)
+   already-verified list exactly" — that list is not a file in this repo. (At v14 the
+   unanchored severity occurrences are 4 tile severities, 9 section-4 table
+   severities, and the 9.5 maximum in the legend key, the ramp claim and section 8.)
 4. **±0.01** — coupling prose, "sampling noise is about ±0.01". A judgement, computed
    nowhere in the repo.
 5. **IPC provenance below the JSON — now vendored in-repo** (2026-12-08). The IPC points
@@ -1209,110 +1225,72 @@ are **not counted**. Non-data numbers in the script (PNG scale 2, pad 12, 880×6
    in-repo; the VINTAGE warning is retired. The dig itself stays in the working
    directory; at v8 the sources paragraph and the IPC method note cite
    `ipc-provenance.md` instead of the dig by name.
-6. **19.4M** — Myanmar v1 weighted area. Traceable only to a hardcoded literal in
-   `build_treemap_v2.py:702`; no v1 data file survives in the repo.
+6. **19.4M** — Myanmar v1 weighted area, deleted from the page at v14 (the Myanmar
+   limit's consequence sentence was dropped in the restructure). It was traceable only
+   to a hardcoded literal in `build_treemap_v2.py`; no v1 data file survives in the
+   repo. The v1 1.00–2.00 scale bounds in section 8's formula paragraph are likewise
+   a hand-carried literal with no data file behind them (unanchored, 2 numbers).
 
 ## 10. Coverage summary
 
 Counts below count each displayed occurrence separately (a value shown in both tile and
-table counts twice). The `n/a` markers (10: 5 panel headers + 5 table rows) and the 2
-dagger markers are non-numeric and excluded from the 1,563.
+table counts twice), by `verify_page.py` block at v14. The `n/a` markers and dagger
+markers are non-numeric and excluded.
 
-| Section | Numbers | V | P | U |
-|---|---|---|---|---|
-| 1. Title + lede | 9 | 0 | 0 | 9 |
-| 2. Treemap tiles (text 47 + geometry 33) | 80 | 0 | 0 | 77 |
-| 3. Legend (intro/formula/ramp 70 + table 226) | 296 | 0 | 0 | 250 |
-| 4. Coupling | 528 | 143 | 124 | 224 |
-| 5. Comparison (v10) | 280 | 280 | 0 | 0 |
-| 6. IPC gap | 181 | 95 | 30 | 37 |
-| 7. Footnotes (16 items) | 323 | 0 | 0 | 245 |
-| 8. Sources paragraph | 38 | 0 | 0 | 23 |
-| 9. One picture (v9; diamonds removed v10) | 142 | 119 | 0 | 6 |
-| **Total** | **1,877** | **637** | **154** | **786** |
+| Block (page sections) | Displayed | Verifier weight |
+|---|---|---|
+| Title + lede | 13 | 13 |
+| Treemap tiles (text 47 + geometry 33) | 80 | 80 |
+| Sections 1–4 + 8 (legend key/ramp, why-a-spread + definitions, findings, table + drivers, how built) | 373 | 373 |
+| Coupling (§7 intro, panels, Spearman, conditional, end + method note) | 479 | 479 |
+| Comparison (§6, "Two counts of deaths") | 282 | 282 |
+| IPC gap (§5) | 182 | 183 |
+| One picture (§7 opening figure) | 125 | 125 |
+| Limits (§9, 9 items) | 58 | 58 |
+| Sources paragraph | 39 | 39 |
+| **Total** | **1,631** | **1,632** |
 
-Arithmetic: 9+80+296+528+280+181+323+38+142 = 1,877; the V/P/U columns are
-the v5-era classification and no longer sum to the total (637+154+786 = 1,577,
-the v11 total); every v13 number is checked exactly by `verify_page.py`. ✓ Counting rule: every
-displayed occurrence counts separately (a value in both tile text and legend table counts
-twice; a geometry encoding counts alongside its text twin). The 10 `n/a` markers, 2
-dagger markers and the 7,000 scatter dots are classes, not rows, and are excluded — as
-are the one-picture's 7,000 cloud dots (one class; their coordinates are checked against
-`one-picture-v11.json`).
+Arithmetic: 13+80+373+479+282+182+125+58+39 = 1,631 displayed; the verifier weighs
+1,632. The 1-number difference is the verifier's DRC "Only 32 trials" overweight
+(n=4 for a 3-number string, +1) in the IPC block, left open; see §11 items 6 and 15.
+Counting rule: every displayed occurrence counts separately (a value in both tile text
+and the section-4 table counts twice; a geometry encoding counts alongside its text
+twin); digit-runs and spelled-out counts count, label digits (H1/Q1/Q2/Q4,
+P10/P50/P90/P05/P95, version tokens, filenames) and the fixed terms "one-picture" /
+"one-sided" do not (§11 item 10). The 7,000 scatter dots and the one-picture's 7,000
+cloud dots are classes, not rows, and are excluded — their coordinates are checked
+against `coupling-v9.json` / `one-picture-v11.json`. Data-layer checks (JSON vs SLURP
+and vendored sources, not displayed numbers): 809, unchanged from v13. Unanchored:
+34 numbers in 40 entries (the 14 extra entries are the zero-number section-4 driver
+rows); judgements: 1 (sampling noise ±0.01).
 
-The verifier's tally is 1,878 — one more than this inventory. The 1-number difference
-is the verifier's DRC "Only 32 trials" overweight (n=4 for a 3-number string, +1),
-left open; see §11 item 6. The Venezuela net overweight is gone at v10: the
-conditional-table overweight of 2 is exactly offset by the scatter-sentence underweight
-of 1 and the coupling-intro undercount of 1 (the intro check weighs n=2 for 3 displayed
-numbers: "nine", 0.4762, "eight"). The footnote-11 mixed vintages (+5) are in both tallies.
+Block detail at v14 (verifier weights; the pre-v14 detail paragraphs this replaces
+described the v11 page and are superseded by §11 items 12–15):
 
-Coupling detail (491 = intro 25 + scatter-intro 10 + panels 99 + marker geometry 112 +
-Spearman prose 6 + Spearman table 13 + conditional intro 6 + conditional table 210 +
-method note 5 + end paragraph 5; V = 143 (Spearman table 10 + conditional coupled P50/cut-offs 48 +
-degenerate flat cells 72 + Venezuela conditional row 2 + Venezuela Spearman 1 + Venezuela
-quartile-marker polyline 8 + panel header 0.476 1 + intro Venezuela Spearman 1);
-P = 124 (headers 9 + prose min/max 2 + coupled P10/P90 cells 64 + conditional-intro P90s 4 +
-"500 plotted" 14 + coupled deaths_p50 markers 32 − Venezuela's former point-marker 1);
-U = 205, the rest, including all axis ticks, all prose, all degenerate cut-offs/shifts, all
-degenerate marker geometry, and all SVG scatter-point coordinates). Panels 98 = headers 23 +
-x-ticks 33 + y-ticks 42 (Afghanistan has 3 x-ticks; Venezuela has 6 in v10).
-
-IPC detail (162 = intro 6 + table 56 + chart 34 + summed-gap prose 13 + DRC 12 + Yemen 8 +
-everywhere-else 10 + no-gap 9 + method note 14; V = table 56 + chart bars/dots/labels 28 +
-summed-gap strings 11; P = 30 (prose repeats of table/JSON values: 18.77, DRC 8,
-Yemen 8, everywhere-else 10, method note 3); U = 37, including all no-gap numbers, all
-midpoint ranges and half-widths, all trial counts (32) as prose, "about 15M",
-the method-note 2026s, and the 6 chart axis ticks.)
-
-Comparison detail (280 = intro 7 + chart 78 + table 155 + method note 14 + class-A
-paragraph 5 + class key 21; chart 78 = ticks 6 + bars 42 + markers 12 + tags 14 +
-subhead 4; V = all 280 — every one is an exact displayed-string or geometry check
-in `verify_page.py` against `acled-deaths-source.json` / `weighted-v8.json` /
-design §3).
-
-Footnotes detail (245 = F1 139 + F2 12 + F3 11 + F4 4 + F5 9 + F6 5 + F7 24 + F8 3 + F9 2 +
-F10 4 + F11 14 + F12 4 + F13 3 + F14 4 + F15 3 + F16 4; all U in the v5-era scheme — `verify_page.py` now checks every
-footnote number exactly, 18 of them unanchored against a stated doc or literal).
-
-One-picture detail (125 = H2 "Fourteen" 1 + axis titles 1 + x ticks 7 + y ticks 5 +
-median markers 42 (14 × x, y, r) + IPC segments 21 (7 × x, y1, y2) + DR Congo label
-26.5M 1 + crisis labels 28 (14 × x, y) + legend 3 (500, 10,000, 20th) + note 10
-(combined-definition "two" 1, DR Congo 26.5 + 15 + 99.68, 500 + 10,000, "seven" × 2,
-seed 1956, "single" 1, Syria cross-vintage cloud sentence 6);
-V = all 119 — every one is an exact displayed-string or geometry check in
-`verify_page.py` against `one-picture-v10.json` / `ipc-gap-v8.json` / `weighted-v8.json`.
-The ACLED diamonds are gone in v10 (−21: 11 markers + 8 legend-line numbers + 2
-diamonds-paragraph numbers); the Venezuela note is replaced by a combined-definition
-sentence ("two" 1 instead of Venezuela 2 + 7.9 + 18.2 = 3, −2). The 7,000 cloud dots
-are one class, excluded. Marker positions use the subsample medians, so the marker
-can sit a few percent off the published full-trial P50 — that is the subsample, not
-an error (worst 45.81%, Venezuela deaths: the 500-point subsample of a steep 2-point
-log-linear fit; Venezuela need 4.67%). Myanmar's wide cloud overlaps Syria's narrow
-band in the data; the geometry is not distorted to fix it.
-
-### What a whole-page verifier still needs to build
-
-**Superseded 2026-12-08 — `verify_page.py` now exists and checks all 1,177 displayed
-numbers exactly (every check a FAIL, exit code 0 on a clean run); the list below is
-kept as the record of what it was built to cover.**
-
-1. **Treemap verifier (new, ~281 numbers):** recompute `weighted-v4.json` from the SLURP
-   with method="lower", then check lede totals, tile text, legend table, tile/core/frame
-   geometry, and severity — except severity for 9 crises has no repo source (§9.3).
-2. **Coupling verifier gaps (~193 U + 123 P):** check the 8 header Spearman strings, the
-   6 degenerate quartile cut-offs and 6 shifts, the 64 coupled P10/P90 cell strings, the
-   4 conditional-intro P90 prose values, axis-tick labels, marker pixel positions, and the
-   6,501 SVG circle coordinates against `coupling-v4.json` scatter arrays.
-3. **IPC verifier gaps (~45 U + 20 P):** check the prose repeats (DRC/Yemen/everywhere-else
-   paragraphs, no-gap paragraph, method note), the chart axis ticks, and the trial counts.
-4. **Footnotes + sources (~112 numbers):** check against `data-v4.csv`, `mc-spec-v4.json`,
-   `weighted-v4.json`, `methodology-v3.md`/`methodology-v4.md` — except the 6 untraceable
-   items in §9, which no in-repo verifier can establish.
-5. **Method discipline:** the three percentile methods (§0.1) must be kept separate; the
-   1dp-table vs 2dp-tile multiplier split (§0.2) must be honoured; IPC PiN cells must be
-   checked against nearest-rank SLURP percentiles, never against `weighted-v4.json`;
-   footnote-7 need ranges are stated `mc-spec` points, not fitted percentiles.
+- **Sections 1–4 + 8 (373):** legend key 6 + ramp 5, section-2 explainer 4 +
+  definitions 15, section-3 findings 24, section-4 intro 6 + driver-row labels 20 +
+  table rows 206, section-8 formula 8 + severity 7 + distributions 26 (prose 8 +
+  nine need ranges 18) + rho/totals 4 + cross-vintage statement 40 + version note 2.
+  (Table rows: 14 × 13 base numbers + ACLED deaths/weighted cells; driver strings
+  themselves are zero-number unanchored entries, their cross-vintage label numbers
+  weighed in the driver-row checks.)
+- **Coupling (479):** intro 10, scatter intro 5, panels (headers, ticks, quartile
+  markers, dot class), Spearman prose + table, conditional intro + table (14 rows
+  × 15), end paragraph 4, method note 6 — as at v13 except intro/scatter/end,
+  trimmed from 47/8/13 to 10/5/4 (changelog sentences deleted).
+- **Comparison (282):** as at v13 (280) plus the "Two" heading and the "fourteen"
+  table pointer in the method note.
+- **IPC (182 displayed):** intro 7, table 56, chart 34, summed-gap and findings
+  prose, Yemen subsection 11, Haiti 10, Afghanistan 9, everywhere-else, no-gap,
+  method note — see item 15 for the weight changes.
+- **One picture (125):** H3 "fourteen" 1, axis titles/ticks, median markers 42,
+  IPC segments 21, DR Congo label 1, crisis labels 28, legend 3, note 16 (500 +
+  10,000, single/two/Two, seven × 2, DR Congo 26.5 + 15 + 99.68, four-cloud
+  sentence 5, seed 1956).
+- **Limits (58):** L1 years 2, L2 Myanmar 10, L3 Sudan 10, L4 Gaza 7, L5 Venezuela
+  9, L6 funding 14, L7 ACLED windows 4, L8 factions 0, L9 deaths-meaning 2.
+- **Sources (39):** as at v13 (38) plus the "Two counts" pointer; the PNG-export
+  duplicate in the `<script>` block repeats these and is not counted again.
 
 ## 11. Corrections (2026-12-08, folded in during the regenerate-everything step)
 
@@ -1555,3 +1533,91 @@ kept as the record of what it was built to cover.**
     824 → 809 (the vendored IPC cross-check shrinks to DR Congo and South
     Sudan); displayed numbers checked 1,878; UNANCHORED 53 entries (49
     numbers + 4 zero-number legend driver rows); JUDGEMENT 1.
+15. **v14 reconciliation (2026-12-18):** inventory 1,877 → 1,631 (−246), verifier
+    1,878 → 1,632 (−246). Reading-order restructure only (`methodology-v14.md`, nine
+    sections; SLURP v8 / spec v9, same data JSONs, no displayed number changes
+    value), so the DATA layer is untouched (809 checks) and the whole drop is
+    deduplicated caveats and deleted changelog prose. Per-block deltas (verifier
+    weights; displayed deltas identical except IPC, where the DRC overweight sits):
+    title/lede +4 (9 → 13: the lede states need-2026 and deaths-2025 twice each);
+    sections 1–4 + 8 +77 (legend block 296 → 373, itemised below); coupling −49
+    (528 → 479); comparison +2 (280 → 282: "Two" heading, "fourteen" table pointer);
+    IPC +1 weighed / +1 displayed (182 → 183 weighed, 181 → 182 displayed);
+    one-picture −17 (142 → 125); limits −265 (footnotes 323 → 58); sources +1
+    (38 → 39: "Two counts" pointer); tiles 0. The verifier–inventory difference
+    stays the DRC +1 only (item 6); no `n=` weight was adjusted to hit a total.
+    - **Sections 1–4 + 8 (+77):** the legend explainer becomes section 2 (explainer
+      4, trimmed of the Gaza/Ukraine specifics, + definitions list 15, replacing
+      explainer 5 + scale 3 + span framing 3); the minimal legend key adds 6
+      (0–10, fourteen, 8.4–9.5, "one"); section 3 findings 24 replace the legend
+      "Using the spread" paragraph's 7 (totals, DR Congo crossing, Sudan fog,
+      Myanmar floor, Venezuela route, Haiti tail crossing, Gaza saturation, using
+      the spread — each occurrence counted where displayed); the section-4 table
+      intro is 6 replacing the legend intro's 1 (fourteen heading, single × 3, Two
+      pointer, Four cross-vintage); section 8 carries formula 8, severity 7,
+      distributions 26, rho/totals 4, version note 2 — content moved out of
+      footnotes F6/F7/F8/F10 and footnote 1 (see limits below), plus the
+      cross-vintage full statement 40 moved unchanged from the legend. Driver-row
+      labels (20), table rows (206) and ramp (5) are unchanged, retargeted from
+      the legend aside to section 4.
+    - **Coupling (−49):** the intro changelog sentences are deleted (v2 Spearman
+      0.34, v8 three-fits, v10 nine-coupled/Venezuela 0.4762, v12 Syria, v13
+      three-spreads — their checks are removed, not retargeted; the values remain
+      checked where they still appear: panel headers, Spearman table, section 8's
+      cross-vintage statement and version note). What remains is weighed in full:
+      rho/Spearman definition 5, thirteen/single/Four/fourteen 4, 10,000 trials 1.
+      Scatter intro 8 → 5 (Syria/Venezuela cloud sentences deleted, label +
+      pointer only); end paragraph 13 → 4 (per-crisis conditional-row prose
+      deleted; Ukraine-flat + four cross-vintage rows + "Two counts" pointer).
+      Panels, Spearman table, conditional table and method note unchanged.
+    - **IPC (+1):** intro rewritten definitions-first, weighed 7 as before (Two,
+      Phase 3, 99.68, single × 2, two, Seven; the v8/v13 changelog sentences and
+      their check are deleted). Yemen subsection recounted in full, 8 → 11 (see
+      counting corrections); Haiti 11 → 10 and Afghanistan 10 → 9 (historical
+      v12 sentences deleted); Myanmar everywhere-else 2 → 1 (v7 P90 comparison
+      deleted); method note +1 ("a single published figure" replaces "a point
+      SIP"). Table, chart, summed-gap and DR Congo checks unchanged, DRC
+      overweight included.
+    - **One picture (−17):** folded into section 7 as its opening figure; H3 "All
+      fourteen at once" replaces the H2 (fourteen 1, unchanged). The four-cloud
+      cross-vintage note is trimmed to label + pointer, 23 → 5 (one × 2, Four,
+      2026, single; the per-crisis values live in section 8's full statement);
+      the combined-deaths sentence gains the "Two counts" pointer, 2 → 3.
+      Axes, clouds, markers, segments, labels and legend unchanged.
+    - **Limits (−265):** 16 footnotes → 9 limits (58). Deleted outright, checks
+      removed and not retargeted: footnote 1, the version changelog (195 weighed,
+      of which the distributions/Myanmar sentences — sampled 10,000, three-term,
+      Myanmar P90 10,727, UCDP high 3,322, IISS 16,927 — move to section 8; the
+      remaining 190, including the v3 refit percentages, v4/v7/v8/v9/v10/v11/
+      v12/v13 notes and their totals, leave the page; the condensed history is
+      section 8's version note, weighed 2, and the full history is the
+      methodology documents); F12 span framing (4; now section 2's combined-deaths
+      definition); F14 coupling coverage (6) and F16 coupling drawn (4; now
+      section 7's intro/end paragraph). Moved to section 8: F6 weighting (5 →
+      formula 8 with the legend formula's 6), F7 need ranges (26 → nine ranges
+      18 in distributions; the four cross-vintage ranges and F7's prose 15 are
+      covered by section 8's cross-vintage statement, already counted at 40),
+      F8 rho/totals (3 → 4), F10 severity (4 → 7). Retained and renumbered:
+      F9→L1 years (2), F2→L2 Myanmar (12 → 10; consequence sentence with 17.6M /
+      19.4M dropped), F3→L3 Sudan (11 → 10; superseded 18,447 clause dropped),
+      F4→L4 Gaza (7), F5→L5 Venezuela (9), F11→L6 funding (14), F13→L7 ACLED
+      windows (3 → 4, "Two counts" pointer), F15→L9 deaths-meaning (3 → 2, Sudan
+      P05 18,447 clause dropped); L8 factions (0) is new, from the one-picture
+      note. Every retained limit's numbers are checked exactly as before.
+    - **Counting corrections (weights now count prose numbers the v13 checks left
+      uncounted; displayed at v13 too, so these are tally corrections, not new
+      prose):** the section-8 formula's "1" (+1, inside formula 8), the second
+      rho 0.5 in section 8 (+1, inside rho/totals 4), and the Yemen IPC subsection
+      weighed in full (+3: 0.00% / 10,000 / 18.1M and the 2026-only spread were
+      undercounted at v13). Quoted section titles' spelled numbers ("Two counts
+      of deaths", "The fourteen crises, in numbers") are counted where displayed,
+      per the item-10 rule.
+    - **Unanchored 49 → 34 numbers** (53 → 40 entries; the extra entries are the
+      14 zero-number driver rows — item 14's "4" was a miscount of the entry
+      list, corrected here): footnote-1 refit percentages and historical totals
+      (−13), Myanmar 19.4M (−1), the duplicate v1-scale statement in F6 (−2) and
+      the coupling-intro 0.34 (−1) leave with their prose; the legend-key 9.5
+      maximum (+1), section-8 severity 9.5 maximum (+1) and section-8 v1 scale
+      bounds 1.00/2.00 (+2) enter. JUDGEMENT 1 unchanged (sampling noise ±0.01).
+      Builder literals (META/drivers, BUILT_DATE, OP_COLORS, _SHORT_SOURCE) are
+      now read from `build_treemap_v14.py`; META is byte-identical to v13's.

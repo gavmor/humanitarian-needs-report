@@ -19,8 +19,8 @@ Live: https://gavmor.github.io/humanitarian-needs-report/
   not a bug.
 - **Colour** is the ACAPS INFORM Severity Index (September 2026, 0–10), a single
   current numeric scale. All fourteen crises score 8.4–9.5, i.e. Very High.
-- **Totals (medians of the joint totals)**: 186.1M people in need (P10–P90
-  180.0–194.6); 237.5M weighted (212.5–255.0).
+- **Totals (medians of the joint totals)**: 186.8M people in need (P10–P90
+  180.6–195.2); 238.2M weighted (213.2–255.8).
 
 ## Downloading the chart
 
@@ -48,7 +48,7 @@ published percentiles by under 2% except Myanmar deaths (P10 +8.5%, P50 +7.2%),
 DR Congo deaths P50 (+4.9%) and Haiti deaths (+2.8%/+2.4%/+1.8%). The page also
 shows the coupling itself ("The coupling, shown"): per-crisis deaths-vs-need
 scatters from the stored trials, the sampled Spearman per coupled crisis
-(mean 0.4788), and need conditional on deaths quartile — see
+(mean 0.4801 across the ten coupled crises), and need conditional on deaths quartile — see
 `methodology-v3.md` and `coupling-v3.json`.
 v4 (7 December 2026) turns Afghanistan's deaths from a point into a range:
 UCDP v26.1 low/best/high 180/332/870 as P10/P50/P90, retrieved from UCDP's
@@ -125,25 +125,39 @@ Venezuela flat multiplier); the IPC gap section moves up to directly after
 the one-picture section, ahead of the coupling, with a hook sentence (DR
 Congo: IPC exceeds PiN in 99.68% of trials). No model change, no number
 moves. See `methodology-v11.md`.
+v12 (18 December 2026) fits Syria's need as a cross-vintage spread:
+15.6M (OCHA's HNRP 2026 estimate, 2 April 2026, the first actual
+2026-vintage figure) at P10 and 16.5M (the 2025 planning figure carried
+into GHO 2026 as a placeholder) at P50/P90. The provenance check failed
+first — 16.5M is not a pre-revision 2026 estimate — and the pair was
+fitted anyway, labelled cross-vintage, as a deliberate pilot relaxation
+of the same-vintage rule for Syria only; the other four need-points
+(Ukraine, Haiti, Gaza & OPT, Afghanistan) stay points. The spread reads
+partly as change over time, not pure uncertainty about 2026 need, and
+the fitted median (~16.4M) sits on the older, higher figure, above
+OCHA's current 2026 estimate. Syria gains a Spearman of 0.4918 (ten
+coupled crises, four need-point); the totals move to 186.8M / 238.2M;
+everything except Syria and the totals is bit-identical to v11 and no
+IPC number moves. See `methodology-v12.md`.
 
 ## Files
 
 - `index.html` — the report itself (self-contained, inline SVG).
-- `build_treemap_v11.py` — rebuilds `index.html` from `weighted-v7.json`
+- `build_treemap_v12.py` — rebuilds `index.html` from `weighted-v8.json`
   and `acled-deaths-source.json`.
 - `rebuild_all.py` — the single rebuild entry point: regenerates
-  `weighted-v7.json`, `coupling-v7.json`, `ipc-gap-v7.json`,
-  `one-picture-v9.json` and `index.html` in one pass, byte-deterministically.
-- `compute_weighted_v7.py` — computes `weighted-v7.json` from the SLURP
+  `weighted-v8.json`, `coupling-v8.json`, `ipc-gap-v8.json`,
+  `one-picture-v10.json` and `index.html` in one pass, byte-deterministically.
+- `compute_weighted_v8.py` — computes `weighted-v8.json` from the SLURP
   trials (percentile method "lower").
-- `compute_coupling_v7.py` — computes `coupling-v7.json` from the SLURP.
-- `make_ipc_gap_v7.py` — recomputes `ipc-gap-v7.json` from the SLURP
+- `compute_coupling_v8.py` — computes `coupling-v8.json` from the SLURP.
+- `make_ipc_gap_v8.py` — recomputes `ipc-gap-v8.json` from the SLURP
   trials (the four crises whose need trials did not move are cross-checked
   against the vendored `ipc-gap-source.json`).
-- `compute_one_picture_v9.py` — computes `one-picture-v9.json` from the
-  SLURP, `coupling-v7.json` and `ipc-gap-v7.json`.
-- `weighted-v7.json`, `coupling-v7.json`, `ipc-gap-v7.json`,
-  `one-picture-v9.json` — the v10 data files behind the page.
+- `compute_one_picture_v10.py` — computes `one-picture-v10.json` from the
+  SLURP, `coupling-v8.json` and `ipc-gap-v8.json`.
+- `weighted-v8.json`, `coupling-v8.json`, `ipc-gap-v8.json`,
+  `one-picture-v10.json` — the v12 data files behind the page.
 - `acled-deaths-source.json` — the vendored ACLED political-violence
   deaths figures the v9 comparison material is built from (plotted figure,
   secondaries, windows, coverage classes A–G, sources);
@@ -155,8 +169,11 @@ moves. See `methodology-v11.md`.
 - `data-v5.csv` — every figure with its source and what it actually counts
   (85 data rows + header; the six sourced need rows for Sudan, Yemen and
   Myanmar added — `data-v4.csv` had none for those three crises).
-- `mc-spec-v7.json`, `mc-spec-notes.md`, `constrained-coeffs-v7.json` — the
+- `mc-spec-v8.json`, `mc-spec-notes.md`, `constrained-coeffs-v8.json` — the
   Monte Carlo spec, notes and constrained fit coefficients.
+- `methodology-v12.md` — the v12 delta: Syria's need fitted cross-vintage
+  (15.6M HNRP 2026 to 16.5M 2025 carryforward), the labelling, and the
+  downstream moves. `slurp-v7-build-note.md` records the SLURP v7 build.
 - `methodology-v11.md` — the v11 delta: the critique incorporation (span
   framing, "Using the spread", IPC section moved up), prose + section order
   only, no model change.
@@ -165,9 +182,9 @@ moves. See `methodology-v11.md`.
   (`methodology-v9.md`, `methodology-v8.md`, `methodology-v7.md`,
   `methodology-v5.md`, `methodology-v3.md`, `methodology-v2.md` cover the
   earlier deltas.)
-- `humanitarian-needs-v2.6.slurp.json` — the SLURP storing the v10 run
-  (version 6 of the `humanitarian-needs-v2` model; 10,000 trials, seed 1956).
-- `verify_page.py` — the whole-page verifier: checks all 1,578 displayed
+- `humanitarian-needs-v2.7.slurp.json` — the SLURP storing the v12 run
+  (version 7 of the `humanitarian-needs-v2` model; 10,000 trials, seed 1956).
+- `verify_page.py` — the whole-page verifier: checks all 1,663 displayed
   numbers on the page exactly against the data files (exit 0 on a clean run).
 - `number-inventory.md` — the inventory of every displayed number, with
   source and verification status. `build-audit.md` — the build audit.
@@ -181,8 +198,8 @@ moves. See `methodology-v11.md`.
 pass; run it twice and the outputs are byte-identical. The SLURP is an input,
 not regenerated — the Monte Carlo step lives in
 [gavmor/sipkit](https://github.com/gavmor/sipkit) (PR #11, branch
-`metalog-fit`) and in `rerun-slurp-v4` (working directory): it regenerates the
-SLURP from `mc-spec-v7.json` and `constrained-coeffs-v7.json`. The HTML rebuild
+`metalog-fit`) and in `rerun-slurp-v7` (working directory): it regenerates the
+SLURP from `mc-spec-v8.json` and `constrained-coeffs-v8.json`. The HTML rebuild
 needs only Python 3 and the committed JSON — no sipkit checkout required.
 `python3 verify_page.py` then rechecks every displayed number on the page.
 
@@ -191,7 +208,7 @@ horizontally inside their own containers instead of forcing the whole page
 sideways, and each figure keeps a legible minimum width below 640px
 (treemap 700px, one-picture scatter 1000px, gap chart 760px, coupling
 panels 440px). The layout change moves no displayed number — the verifier
-still checks all 1,564 — and the print rendering (WeasyPrint) is unchanged.
+still checks all 1,663 — and the print rendering (WeasyPrint) is unchanged.
 
 ## Sources
 

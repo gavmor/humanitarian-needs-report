@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Whole-page verifier for the humanitarian-needs-report (page v11).
+"""Whole-page verifier for the humanitarian-needs-report (page v12).
 
 Recomputes every displayed number from the inputs and fails (non-zero exit,
 listing each mismatch) on any page-vs-data disagreement.
 
 Two layers:
   DATA  — the four JSON data files recomputed from the SLURP (and, for IPC,
-          recomputed from the SLURP v6 trials; the vendored
+          recomputed from the SLURP v7 trials; the vendored
           ipc-gap-source.json cross-checks only the four crises whose need
-          trials did not move): weighted-v7.json (percentile method
-          "lower"), coupling-v7.json ("linear", scipy Spearman),
-          ipc-gap-v7.json (nearest-rank), one-picture-v9.json
+          trials did not move): weighted-v8.json (percentile method
+          "lower"), coupling-v8.json ("linear", scipy Spearman),
+          ipc-gap-v8.json (nearest-rank), one-picture-v10.json
           (stride-20 subsample + subsample medians). A DATA failure
           means the page's data files disagree with the simulation.
           The vendored acled-deaths-source.json is a hand-entered
@@ -20,7 +20,7 @@ Two layers:
           design table in two-deaths-dimensions-design.md §3; the PAGE
           layer recomputes every displayed ACLED number from it.
   PAGE  — the exact displayed strings in index.html, checked against the
-          JSONs / mc-spec-v7.json / data-v5.csv / the builders' literals /
+          JSONs / mc-spec-v8.json / data-v5.csv / the builders' literals /
           the methodology docs. Formatting follows number-inventory.md §0:
           treemap "lower", coupling "linear", IPC nearest-rank; legend-table
           multiplier 1dp vs tile multiplier 2dp off the same JSON value;
@@ -38,14 +38,14 @@ Result classes:
   JUDGEMENT   a stated judgement, computed nowhere ("sampling noise is about
               ±0.01"). Recorded, not a computed value.
   WARN / VINTAGE  data-vs-world staleness. Never fails the build. None
-              fires at v11: mc-spec-v7.json's fits.coefficients_file points
-              at constrained-coeffs-v7.json, the file SLURP v6 was built
+              fires at v12: mc-spec-v8.json's fits.coefficients_file points
+              at constrained-coeffs-v8.json, the file SLURP v7 was built
               from. The v7 warnings are gone: the three footnote-11
               funding-vintage warns (the page states the mixed vintages,
               checked per crisis against data-v5.csv), the README warning
-              (README describes v11), and the IPC-provenance VINTAGE
+              (README describes v12), and the IPC-provenance VINTAGE
               warning (provenance vendored in ipc-provenance.md, checked
-              exactly against ipc-gap-v7.json). The v6 Syria/Venezuela
+              exactly against ipc-gap-v8.json). The v6 Syria/Venezuela
               VINTAGE warns are gone: both figures moved in v7
               (methodology-v7.md). The ACLED provenance is vendored in
               acled-provenance.md and checked exactly against
@@ -90,6 +90,19 @@ method note +1, one-picture note −2, F16 −1, coupling end paragraph
 −1) and dynamic table-row counts (South Sudan's comparison row and
 legend row now carry its multiplier and ACLED-weighted median). The
 inventory reconciliation is in number-inventory.md §11 item 11.
+v12 adds +85 over v11: 1578 → 1663 here. Syria's need becomes a fitted
+cross-vintage spread (15.6M HNRP 2026 at P10, 16.5M 2025 carryforward at
+P50/P90; methodology-v12.md), so Syria gains a coupling row, a Spearman
+and a treemap core, and the cross-vintage labelling prose is new
+displayed numbers: tiles +1 (Syria inner core), legend +19 (cross-vintage
+paragraph 14, Syria driver row 5), coupling +19 (intro 10, scatter-intro
+Syria sentence 2, Syria panel-header Spearman 1, Syria Spearman-table
+value 1, mean-label "10" now weighed 1, end paragraph 4), footnotes +35
+(F1 v12 note 29, F7 Syria range + cross-vintage sentence 5, F14 1),
+sources +5 (cross-vintage sentence), one-picture +6 (Syria cloud
+sentence); comparison and IPC 0. The inventory reconciliation is in
+number-inventory.md §11 item 13; the verifier–inventory difference stays
+the DRC +1 only.
 v11 adds +14 over v10: 1564 → 1578 here. The moves are the new prose
 numbers only — the legend span-framing sentence (+3: "two" × 2, "one"),
 the "Using the spread" paragraph (+7: 10,727, 13,700, 17,000, 90,837,
@@ -109,7 +122,10 @@ counting rule; the diamonds are gone, so the one-picture diamond counts
 (11 + legend 8 + note 2) drop out and the comparison-chart markers stay
 (12 plotted markers, South Sudan included). v11 adds no new counting
 rule either; its new prose numbers are digit-runs and spelled-out counts
-under the v9 rule.
+under the v9 rule. v12 likewise; the one weight change beyond new prose
+is the Spearman-table mean label ("Mean, 10 coupled crises"), whose "10"
+is now weighed where the v11 label's "9" was not — counted in both the
+verifier tally and the inventory from v12.
 
 Run:  python3 verify_page.py [html-path]     (default: index.html next to this script)
 Reads only; never writes.
@@ -266,8 +282,8 @@ def load_json(name):
 
 # --- load inputs ------------------------------------------------------------
 section("inputs")
-slurp = load_json("humanitarian-needs-v2.6.slurp.json")
-check("SLURP is v6, 10,000 trials", slurp["version"] == "6"
+slurp = load_json("humanitarian-needs-v2.7.slurp.json")
+check("SLURP is v7, 10,000 trials", slurp["version"] == "7"
       and slurp["PM_Trials"] == 10000,
       f"version={slurp.get('version')} trials={slurp.get('PM_Trials')}")
 ids = {s.get("metadata", {}).get("coherenceId") for s in slurp["sips"]}
@@ -275,15 +291,16 @@ check("SLURP coherence id agrees across all 56 SIPs", len(ids) == 1
       and None not in ids, f"{len(ids)} distinct ids")
 print(f"  SLURP {slurp.get('name')} v{slurp.get('version')} "
       f"coherence {next(iter(ids))[:16]}… "
-      f"sha256 {hashlib.sha256((HERE / 'humanitarian-needs-v2.6.slurp.json').read_bytes()).hexdigest()[:16]}…")
+      f"sha256 {hashlib.sha256((HERE / 'humanitarian-needs-v2.7.slurp.json').read_bytes()).hexdigest()[:16]}…")
 d = {sip["name"]: np.asarray(sip["arguments"]["value"], dtype=float)
      for sip in slurp["sips"]}
-weighted = load_json("weighted-v7.json")
-coupling = load_json("coupling-v7.json")
+weighted = load_json("weighted-v8.json")
+coupling = load_json("coupling-v8.json")
 coupling_v6 = load_json("coupling-v6.json")
-ipc = load_json("ipc-gap-v7.json")
-one = load_json("one-picture-v9.json")
-spec = load_json("mc-spec-v7.json")
+coupling_prev = load_json("coupling-v7.json")
+ipc = load_json("ipc-gap-v8.json")
+one = load_json("one-picture-v10.json")
+spec = load_json("mc-spec-v8.json")
 ipc_src = load_json("ipc-gap-source.json")
 check("vendored ipc-gap-source.json sha256 matches the recorded hash",
       hashlib.sha256((HERE / "ipc-gap-source.json").read_bytes()).hexdigest()
@@ -301,7 +318,7 @@ with open(HERE / "data-v5.csv", newline="") as f:
 print(f"  data-v5.csv: {len(csv_rows)} rows")
 
 # Builder literals, read from source (AST — no import side effects).
-_b11 = ast.parse((HERE / "build_treemap_v11.py").read_text())
+_b11 = ast.parse((HERE / "build_treemap_v12.py").read_text())
 META, BUILT_DATE, OP_COLORS, _SHORT_SOURCE = None, None, None, None
 for node in _b11.body:
     if isinstance(node, ast.Assign) and len(node.targets) == 1 \
@@ -316,8 +333,8 @@ for node in _b11.body:
             _SHORT_SOURCE = ast.literal_eval(node.value)
 assert META and BUILT_DATE and OP_COLORS and _SHORT_SOURCE, \
     "META / BUILT_DATE / OP_COLORS / _SHORT_SOURCE not found in " \
-    "build_treemap_v11.py"
-_b11_src = (HERE / "build_treemap_v11.py").read_text()
+    "build_treemap_v12.py"
+_b11_src = (HERE / "build_treemap_v12.py").read_text()
 _b2_src = (HERE / "build_treemap_v2.py").read_text()
 _m2 = (HERE / "methodology-v2.md").read_text()
 _m3 = (HERE / "methodology-v3.md").read_text()
@@ -335,8 +352,8 @@ _m11 = (HERE / "methodology-v11.md").read_text()
 _m11f = re.sub(r"\s+", " ", _m11)  # flattened: prose phrases can span lines
 _prov_acled = (HERE / "acled-provenance.md").read_text()
 _readme = (HERE / "README.md").read_text()
-# IPC_META / NO_GAP literals from make_ipc_gap_v7.py.
-_mg = ast.parse((HERE / "make_ipc_gap_v7.py").read_text())
+# IPC_META / NO_GAP literals from make_ipc_gap_v8.py.
+_mg = ast.parse((HERE / "make_ipc_gap_v8.py").read_text())
 IPC_META, NO_GAP_LIT = None, None
 for node in _mg.body:
     if isinstance(node, ast.Assign) and len(node.targets) == 1 \
@@ -393,7 +410,7 @@ def csv_funding(crisis):
 # =====================================================================
 # DATA LAYER — JSON files recomputed from the SLURP
 # =====================================================================
-section("DATA weighted-v7.json vs SLURP (method 'lower')")
+section("DATA weighted-v8.json vs SLURP (method 'lower')")
 for c in CRISES_WEIGHTED:
     row = by_name[c]
     for var in ("need", "deaths", "multiplier", "weighted"):
@@ -413,7 +430,7 @@ data_check("weighted rho/seed/trials vs mc-spec",
            and weighted["trials"] == spec["trials"])
 print(f"  weighted data checks done ({DATA_CHECKS} so far)")
 
-section("DATA coupling-v7.json vs SLURP (method 'linear', scipy Spearman)")
+section("DATA coupling-v8.json vs SLURP (method 'linear', scipy Spearman)")
 
 
 def is_constant(a):
@@ -545,7 +562,7 @@ for c in CRISES_COUPLING:
                            - row["deaths_quartiles"][key]) < 1e-6)
 print(f"  coupling data checks done ({DATA_CHECKS} so far)")
 
-section("DATA ipc-gap-v7.json vs SLURP (nearest-rank) + vendored cross-check")
+section("DATA ipc-gap-v8.json vs SLURP (nearest-rank) + vendored cross-check")
 need = {s["name"][:-5]: np.asarray(s["arguments"]["value"], dtype=float)
         for s in slurp["sips"] if s["name"].endswith("/need")}
 # v7: the gap is RECOMPUTED from the SLURP v6 trials, not copied from the
@@ -629,11 +646,11 @@ data_check("cross-crisis corr within +/-0.02 of zero",
            float(off.min()) > -0.02 and float(off.max()) < 0.02,
            f"{off.min():+.4f} to {off.max():+.4f} "
            f"({len(varying)} varying SIPs)")
-data_check("no_gap == NO_GAP literal in make_ipc_gap_v7.py",
+data_check("no_gap == NO_GAP literal in make_ipc_gap_v8.py",
            ipc["no_gap"] == NO_GAP_LIT)
 print(f"  IPC data checks done ({DATA_CHECKS} total data checks)")
 
-section("DATA one-picture-v9.json vs SLURP + ipc-gap-v7.json + weighted-v7.json")
+section("DATA one-picture-v10.json vs SLURP + ipc-gap-v8.json + weighted-v8.json")
 op_per = one["per_crisis"]
 op_sc = one["scatter"]
 data_check("one-picture stride == 20", one["stride"] == 20)
@@ -678,7 +695,7 @@ for c in CRISES_DISPLAY:
                abs(row["radius"]
                    - (4.0 + 9.0 * (row["weighted_median"] / _wmax) ** 0.5)) < 1e-9)
     exp_ipc = ipc["per_crisis"][c]["ipc_point"] if c in ipc["per_crisis"] else None
-    data_check(f"{c} ipc_point == ipc-gap-v7.json (None if absent)",
+    data_check(f"{c} ipc_point == ipc-gap-v8.json (None if absent)",
                row["ipc_point"] == exp_ipc)
     # Subsample medians vs published full-trial P50s: a few percent off is
     # expected for 500 points; the compute script flags >5% as CHECK.
@@ -775,7 +792,7 @@ for _name, _row in acled_src["per_crisis"].items():
 # v10: South Sudan's Q2-only 927 is a fit input (the combined P90), so it
 # is plotted and given a multiplier on the same rules as the other fitted
 # crises — reversing v9's table-only call. Mirror the builder's promotion
-# (build_treemap_v11.py): the source JSON stays table-only; the page's
+# (build_treemap_v12.py): the source JSON stays table-only; the page's
 # ACLED dict promotes it here.
 _ss = ACLED["South Sudan"]
 assert _ss["value"] is None and _ss["table_only"] == 927
@@ -803,7 +820,7 @@ _DESIGN_V3 = {"Afghanistan": (475, 1.0061, 22.13),
               "Gaza & OPT": (18350, 1.2342, 4.44),
               "Myanmar": (15100, 1.1927, 19.89),
               "Sudan": (19000, 1.2425, 41.51),
-              "Syria": (7692, 1.0982, 17.13),
+              "Syria": (7692, 1.0982, 18.02),  # v12: need median 16.41 cross-vintage
               "Ukraine": (78000, 1.9955, 21.55),
               "Venezuela": (239, 1.0031, 12.37),
               "Yemen": (1896, 1.0242, 23.58)}
@@ -860,11 +877,11 @@ check("H1 years 2026 / 2025",
 check("lede 'Fourteen crises' (word = count)",
       "Fourteen crises" in html and len(weighted["crises"]) == 14, n=1)
 nt, wt = weighted["totals"]["need"], weighted["totals"]["weighted"]
-check("lede need total 186.1 (180.0–194.6)",
+check("lede need total 186.8 (180.6–195.2)",
       f"{nt['p50']:.1f} million people" in flat
       and f"P10&ndash;P90 {nt['p10']:.1f}&ndash;{nt['p90']:.1f}M" in flat,
       n=3)
-check("lede weighted total 237.5 (212.5–255.0)",
+check("lede weighted total 238.2 (213.2–255.8)",
       f"The weighted total is <b>{wt['p50']:.1f}M</b>" in flat
       and f"P10&ndash;P90 {wt['p10']:.1f}&ndash;{wt['p90']:.1f}M" in flat,
       n=3)
@@ -1149,6 +1166,29 @@ check("legend v11 Using the spread: Myanmar P90 10,727 under the 13,700 "
       and csv_val("Venezuela",
                   "intentional homicides (comparability anchor)")
       == ["6884"], n=7)
+check("legend v12 Syria cross-vintage paragraph: 15.6M HNRP 2026 "
+      "(2 April 2026) to 16.5M 2025 placeholder; median ~16.4M on the "
+      "older figure; no other crisis fitted cross-vintage",
+      "Syria&rsquo;s need spread is cross-vintage" in legendf
+      and "fitted to 15.6M at P10 and 16.5M at P50/P90, and the two ends "
+      "are not the same vintage" in legendf
+      and "15.6M is OCHA&rsquo;s HNRP 2026 estimate (2 April 2026), the "
+      "first actual 2026 figure" in legendf
+      and "16.5M is the 2025 planning figure carried into GHO 2026 as a "
+      "placeholder while the 2026 plan was unfinished" in legendf
+      and "deliberate pilot relaxation of the same-vintage rule" in legendf
+      and "reads partly as change over time" in legendf
+      and "a methodology break" in legendf
+      and "not pure uncertainty about 2026 need" in legendf
+      and "fitted median (~16.4M, the table above) sits on the older, "
+      "higher figure, above OCHA&rsquo;s current 2026 estimate" in legendf
+      and "No other crisis is fitted cross-vintage" in legendf
+      and spec_by_name["Syria"]["need_quantiles"]
+      == [[0.1, 15.6], [0.5, 16.5], [0.9, 16.5]], n=14)
+check("legend v12 Syria driver row labels the spread cross-vintage "
+      "(15.6M HNRP 2026 to 16.5M 2025 figure in GHO 2026)",
+      "need spread is cross-vintage \u2014 15.6M (HNRP 2026) to 16.5M "
+      "(2025 figure carried into GHO 2026)" in legendf, n=5)
 check("legend v10 formula: ACLED-weighted is a counterfactual weighting, "
       "same denominator and formula, rescales need without changing shape",
       "The ACLED-weighted column uses the same denominator and the same "
@@ -1246,7 +1286,7 @@ section("PAGE coupling — intro, panels, Spearman, conditional")
 per = coupling["per_crisis"]
 coupled = coupling["coupled_crises"]
 degen = coupling["degenerate"]
-need_point = [c for c in ("Syria", "Ukraine", "Haiti", "Gaza & OPT",
+need_point = [c for c in ("Ukraine", "Haiti", "Gaza & OPT",
                           "Afghanistan")
               if degen[c]["kind"] == "need-point"]
 both_points = [c for c in ("Venezuela",)
@@ -1269,13 +1309,32 @@ check("coupling intro v10: nine coupled, Venezuela Spearman 0.4762; the "
       "nine crises are coupled and its Spearman is 0.4762" in flat
       and "the eight previously coupled crises&rsquo; Spearman values are "
       "identical to v9" in flat
-      and len(coupled) == 9
+      and len(coupled) == 10
       and "Venezuela" in coupled
       and abs(coupling["per_crisis"]["Venezuela"]["spearman"] - 0.4762)
       < 0.00005
       and all(round(coupling["per_crisis"][c]["spearman"], 5)
               == round(coupling_v6["per_crisis"][c]["spearman"], 5)
-              for c in coupled if c != "Venezuela"), n=2)
+              for c in coupled if c not in ("Venezuela", "Syria")), n=2)
+check("coupling intro v12: Syria cross-vintage spread, ten coupled, "
+      "Syria Spearman 0.4918; the nine previously coupled Spearman "
+      "identical to v11",
+      "v12 fits Syria&rsquo;s need as a cross-vintage spread" in flat
+      and "15.6M is OCHA&rsquo;s HNRP 2026 estimate and 16.5M is the 2025 "
+      "planning figure carried into GHO 2026 as a placeholder" in flat
+      and "deliberate pilot relaxation of the same-vintage rule" in flat
+      and "reads partly as change over time" in flat
+      and "fitted median (~16.4M) sits on the older, higher figure" in flat
+      and "Syria gains a Spearman of 0.4918, so ten crises are coupled" in flat
+      and "the nine previously coupled crises&rsquo; Spearman values are "
+      "identical to v11" in flat
+      and "Syria" in coupled
+      and abs(per["Syria"]["spearman"] - 0.4918) < 0.00005
+      and all(round(per[c]["spearman"], 5)
+              == round(coupling_prev["per_crisis"][c]["spearman"], 5)
+              for c in coupled if c != "Syria")
+      and spec_by_name["Syria"]["need_quantiles"]
+      == [[0.1, 15.6], [0.5, 16.5], [0.9, 16.5]], n=10)
 # The v10 refits move the deaths values, so the ranks shift in the 7th
 # decimal (Sudan 6.9e-08, DR Congo 7.6e-07, South Sudan 1.7e-08); the
 # displayed 4dp Spearman values are identical to v9, which is what the
@@ -1283,7 +1342,7 @@ check("coupling intro v10: nine coupled, Venezuela Spearman 0.4762; the "
 # refits left the deaths ranks bit-identical.
 check("coupling intro 10,000 stored trials (SLURP)",
       "10,000 stored trials" in flat and slurp["PM_Trials"] == 10000
-      and "humanitarian-needs-v2.6.slurp.json" in cpl, n=1)
+      and "humanitarian-needs-v2.7.slurp.json" in cpl, n=1)
 check("coupling intro v8: three corrected need fits",
       "v8 corrects three need fits" in flat
       and "Sudan&rsquo;s low anchor 30.0M&nbsp;&rarr;&nbsp;30.4M" in flat
@@ -1305,9 +1364,14 @@ check("scatter intro every 20th trial, 500 of 10,000",
       and coupling["scatter_stride"] == 20
       and all(len(coupling["scatter"][c]["deaths"]) == 500
               for c in CRISES_COUPLING), n=3)
-check("scatter intro five horizontal lines (need-point crises)",
-      "The five horizontal lines are the crises whose need is a point" in flat
-      and len(need_point) == 5, n=1)
+check("scatter intro four horizontal lines (need-point crises)",
+      "The four horizontal lines are the crises whose need is a point" in flat
+      and len(need_point) == 4, n=1)
+check("scatter intro Syria a cloud since v12 (cross-vintage "
+      "15.6–16.5M spread)",
+      "Syria&rsquo;s panel is a cloud since v12, its need the "
+      "cross-vintage 15.6&ndash;16.5M spread described above" in flat,
+      n=2)
 check("scatter intro Venezuela a cloud, not a line (combined fit, "
       "sampled P10 2 to P90 232)",
       "No crisis has point-valued deaths any more" in flat
@@ -1365,10 +1429,10 @@ check("14 scatter panels, all 14 crises",
            for p in panels} == {_html.escape(c) for c in CRISES_COUPLING},
       f"found {len(panels)}")
 panel_order = [re.search(r"<h4>([^<]+)", p).group(1).strip() for p in panels]
-check("panel order: 9 coupled, 5 need-point",
+check("panel order: 10 coupled, 4 need-point",
       panel_order == [_html.escape(c) for c in
                       coupled + need_point + deaths_point]
-      and len(coupled) == 9 and len(need_point) == 5
+      and len(coupled) == 10 and len(need_point) == 4
       and deaths_point == [])
 circles_total = 0
 for name in coupled + need_point + deaths_point:
@@ -1455,9 +1519,9 @@ check("Spearman prose: lowest / highest",
       f"{_html.escape(lo)} is the lowest at {per[lo]['spearman']:.3f}" in flat
       and f"{_html.escape(hi)} the highest at {per[hi]['spearman']:.3f}"
       in flat, n=2)
-check("Spearman prose: five degenerate crises",
-      "Five crises are shown in degenerate form" in cpl
-      and len(degen) == 5, n=1)
+check("Spearman prose: four degenerate crises",
+      "Four crises are shown in degenerate form" in cpl
+      and len(degen) == 4, n=1)
 # Spearman table rows, in order
 spos = []
 for name in coupled:
@@ -1476,9 +1540,10 @@ for name in need_point + deaths_point:
          f'<td class="num">n/a</td></tr>')
     check(f"Spearman table {name} n/a ({reason})", r in cpl)
     spos.append(cpl.index(r) if r in cpl else -1)
-check("Spearman table mean 0.4788 (9 coupled)",
+check("Spearman table mean 0.4801 (10 coupled)",
       f"<b>{coupling['spearman_mean']:.4f}</b>" in cpl
-      and abs(coupling["spearman_mean"] - 0.4788) < 0.00005, n=1)
+      and "Mean, 10 coupled crises" in cpl
+      and abs(coupling["spearman_mean"] - 0.4801) < 0.00005, n=2)
 check("Spearman table Gaussian expectation 0.4826",
       f">{coupling['gaussian_expectation_rho_0.5']:.4f}</td>" in cpl, n=1)
 check("Spearman table rows in order",
@@ -1525,11 +1590,11 @@ for c in lift_names:
           f"{_html.escape(c)}&rsquo;s need P90 goes from {q1p:.2f}M in the "
           f"bottom deaths quartile to {q4p:.2f}M in the top" in flat, n=2)
 check("coupling method note: 6/pi arcsin(0.25) = 0.4826, rho 0.5, 10,000, "
-      "coupling-v7.json; Venezuela far tail stated",
+      "coupling-v8.json; Venezuela far tail stated",
       "6/&pi;&nbsp;&middot;&nbsp;arcsin(0.25)&nbsp;=&nbsp;0.4826" in cpl
       and "rho&nbsp;=&nbsp;0.5" in cpl
       and "computed from all 10,000 trials" in flat
-      and "coupling-v7.json" in cpl
+      and "coupling-v8.json" in cpl
       and "Venezuela&rsquo;s panel spans its fitted range, so its far tail "
       "(sampled max 1,303,805 deaths) stretches its axis far past the "
       "visible mass of the cloud" in flat
@@ -1541,6 +1606,16 @@ check("coupling v10 end paragraph: Venezuela has a coupling row like any "
       "throughout" in flat
       and "The comparison section below is the record of the two source "
       "counts the combination spans" in flat, n=1)
+check("coupling v12 end paragraph: Syria coupling row on the "
+      "cross-vintage spread, Q1 16.07 → Q4 16.55M",
+      "Syria likewise has a coupling row since v12, on the cross-vintage "
+      "need spread" in flat
+      and f'{per["Syria"]["need_given_deaths_quartile"]["Q1"]["p50"]:.2f}M '
+      "in the bottom deaths quartile" in flat
+      and f'{per["Syria"]["need_given_deaths_quartile"]["Q4"]["p50"]:.2f}M '
+      "in the top" in flat
+      and "top end is the older 2025 figure, not a 2026 estimate" in flat,
+      n=4)
 
 section("PAGE comparison — 'A second count of deaths' (v10 reframe)")
 check("comparison section sits between the coupling section and the notes "
@@ -1727,11 +1802,11 @@ for _name in comp_order:
     _cpos.append(comp_sec.index(_row) if _row in comp_sec else -1)
 check("comparison table rows in UCDP-median-deaths descending order",
       _cpos == sorted(_cpos) and all(p >= 0 for p in _cpos))
-check("comparison method note: combined first column (weighted-v7.json), "
+check("comparison method note: combined first column (weighted-v8.json), "
       "counterfactual ACLED-weighted, floors 'at least', Myanmar P90 below "
       "its bound, South Sudan fitted P90 just under 927",
       "The first column is the combined fitted deaths distribution from "
-      "<i>weighted-v7.json</i>" in compf
+      "<i>weighted-v8.json</i>" in compf
       and "The ACLED multiplier is 1&nbsp;+&nbsp;(ACLED figure&nbsp;"
       "&divide;&nbsp;78,350)" in compf
       and "a point has no P10/P90 and no core/frame" in compf
@@ -1794,7 +1869,7 @@ check("IPC intro v11 hook: DR Congo IPC exceeds PiN in 99.68% of trials; "
       and ipc["per_crisis"]["DR Congo"]["p_ipc_gt_pin"] == 0.9968, n=3)
 # IPC provenance is vendored in-repo (ipc-provenance.md, transcribed from
 # need-sources-dig.md) — the 7 IPC points, midpoint flags and no-gap figures
-# must match ipc-gap-v7.json exactly. This retires the VINTAGE warning that
+# must match ipc-gap-v8.json exactly. This retires the VINTAGE warning that
 # the provenance lived only in the working directory.
 _prov = (HERE / "ipc-provenance.md").read_text()
 _prov_rows = {}
@@ -2006,7 +2081,7 @@ for nm in ("Myanmar", "Haiti"):
           f"({lo_}&ndash;{hi_}M and 5.7&ndash;5.94M)" in ipc_sec
           if nm == "Myanmar" else
           f"(12.4&ndash;13.3M and {lo_}&ndash;{hi_}M)" in ipc_sec,
-          "midpoint ranges live only in ipc-gap-v7.json (from the dig)",
+          "midpoint ranges live only in ipc-gap-v8.json (from the dig)",
           n=2, unanchored=2)
     half = (hi_ - lo_) / 2
     check(f"IPC method note {nm} half-width ±{half:.2f}M (computed)",
@@ -2025,10 +2100,10 @@ check("IPC method note vintages Feb–May / Apr–Jul 2026, Yemen ~18.1M",
       and "Yemen&rsquo;s &ldquo;~18.1M&rdquo; is approximate" in flat,
       "vintages live only in the JSON source strings (from the dig)",
       n=3, unanchored=2)
-check("IPC method note points to ipc-provenance.md + ipc-gap-v7.json + "
+check("IPC method note points to ipc-provenance.md + ipc-gap-v8.json + "
       "methodology-v5.md",
       "IPC figures verified against <i>ipc-provenance.md</i>" in ipcf
-      and "are in <i>ipc-gap-v7.json</i>" in ipcf
+      and "are in <i>ipc-gap-v8.json</i>" in ipcf
       and "the method is <i>methodology-v5.md</i>" in ipcf)
 
 section("PAGE one picture — axes, clouds, markers, segments, labels, note")
@@ -2262,12 +2337,21 @@ check("one-picture note: DR Congo runs up, 26.5M vs about 15M, 99.68%",
 check("one-picture note: the seven without an IPC figure have no segment",
       "The seven crises without an IPC figure have no segment" in opf
       and len(op_order) - len(ipc_crises) == 7, n=1)
-check("one-picture sources line: SLURP v6 seed 1956, ipc-gap-v7.json, "
-      "one-picture-v9.json",
-      "trial clouds and medians from SLURP v6" in opf
-      and "humanitarian-needs-v2.6.slurp.json, seed 1956" in opf
-      and spec["seed"] == 1956 and "ipc-gap-v7.json" in opf
-      and "one-picture-v9.json" in opf, n=1)
+check("one-picture note v12: Syria cloud cross-vintage 15.6–16.5M, "
+      "median on the older figure",
+      "Syria&rsquo;s cloud has vertical extent since v12" in opf
+      and "its need is fitted cross-vintage, 15.6M (OCHA&rsquo;s HNRP 2026 "
+      "estimate) to 16.5M (the 2025 planning figure carried into GHO 2026 "
+      "as a placeholder)" in opf
+      and "reads partly as change over time, not pure uncertainty about "
+      "2026 need" in opf
+      and "its median sits on the older, higher figure" in opf, n=6)
+check("one-picture sources line: SLURP v7 seed 1956, ipc-gap-v8.json, "
+      "one-picture-v10.json",
+      "trial clouds and medians from SLURP v7" in opf
+      and "humanitarian-needs-v2.7.slurp.json, seed 1956" in opf
+      and spec["seed"] == 1956 and "ipc-gap-v8.json" in opf
+      and "one-picture-v10.json" in opf, n=1)
 # --- ACLED diamonds REMOVED in v10: they would duplicate the main
 # dimension's own input on the same axis — the clouds carry the width the
 # diamonds used to show. The one-picture section must contain no diamond
@@ -2353,7 +2437,7 @@ for pct in ("+8.5%", "+7.2%", "+4.3%", "+4.9%", "+2.8%", "+2.4%", "+1.8%"):
           n=1, unanchored=1)
 # The v3 refit endpoints are historical: they live in weighted-v6.json
 # (the last file before the v10 combined fit moved them again), not in
-# the current weighted-v7.json.
+# the current weighted-v8.json.
 _w6_by = {c["name"]: c for c in load_json("weighted-v6.json")["crises"]}
 check("F1 refit new endpoints are weighted-v6.json (historical)",
       _w6_by["Myanmar"]["deaths"] == {"p10": 1900.0, "p50": 2327.0,
@@ -2396,7 +2480,8 @@ _w3t = load_json("weighted-v3.json")["totals"]
 _w4t = load_json("weighted-v4.json")["totals"]
 _w5t = load_json("weighted-v5.json")["totals"]
 _w6t = load_json("weighted-v6.json")["totals"]
-_w7t = weighted["totals"]
+_w7t = load_json("weighted-v7.json")["totals"]
+_w8t = weighted["totals"]
 _v34_move = max(abs((_w4t[v][k] - _w3t[v][k]) / _w3t[v][k]) * 100
                 for v in ("need", "weighted") for k in ("p10", "p50", "p90"))
 check("F1 totals move under 0.1% (v3→v4, weighted-v3/v4.json)",
@@ -2422,7 +2507,7 @@ check("F1 v7 fit no compromise, sampled 7.93/12.33/18.17M",
 check("F1 v7 Syria 16.5→15.6M (OCHA HNRP 2 Apr 2026)",
       "Syria&rsquo;s need point moves 16.5M&nbsp;&rarr;&nbsp;15.6M" in ff1
       and "OCHA&rsquo;s own HNRP revision" in ff1
-      and by_name["Syria"]["need"]["p50"] == 15.6, n=3)
+      and spec_by_name["Syria"]["need_quantiles"][0] == [0.1, 15.6], n=3)
 check("F1 v7 totals move: need 180.89→184.61, weighted 230.91→234.61",
       "need 180.89M&nbsp;&rarr;&nbsp;184.61M" in ff1
       and "P10 175.99&nbsp;&rarr;&nbsp;177.83M" in ff1
@@ -2533,6 +2618,45 @@ check("F1 v11 IPC gap moves up ahead of the coupling; Using the spread; "
       and "see methodology-v11.md" in ff1
       and "prose + section-order change only" in _m11f
       and "No reserve percentage" in _m11f, n=1)
+# --- footnote 1, v12: Syria cross-vintage pilot (methodology-v12.md) ---
+check("F1 v12 Syria cross-vintage spread; sampled 15.60/16.41/16.57M; "
+      "weighted median 16.31→17.18M; Spearman 0.4918; totals move; "
+      "everything else bit-identical, no IPC number moves",
+      "Syria&rsquo;s need is now a fitted cross-vintage spread, not a "
+      "point (see methodology-v12.md)" in ff1
+      and "(P10, 15.6M), (P50, 16.5M), (P90, 16.5M)" in ff1
+      and "15.6M is OCHA&rsquo;s HNRP 2026 estimate and 16.5M is the 2025 "
+      "planning figure carried into GHO 2026 as a placeholder" in ff1
+      and "the provenance check failed and the pair was fitted anyway, "
+      "labelled cross-vintage, as a deliberate pilot relaxation of the "
+      "same-vintage rule for Syria only" in ff1
+      and "The sampled P10/P50/P90 are 15.60/16.41/16.57M, so the median "
+      "sits on the older, higher figure, above OCHA&rsquo;s current 2026 "
+      "estimate" in ff1
+      and "Syria&rsquo;s weighted median moves "
+      "16.31M&nbsp;&rarr;&nbsp;17.18M" in ff1
+      and "Syria gains a Spearman of 0.4918" in ff1
+      and "ten crises are coupled, four remain need-point (Ukraine, Haiti, "
+      "Gaza &amp; OPT, Afghanistan)" in ff1
+      and "need 186.12M&nbsp;&rarr;&nbsp;186.75M at the median (P10 "
+      "180.00&nbsp;&rarr;&nbsp;180.55M, P90 "
+      "194.56&nbsp;&rarr;&nbsp;195.24M)" in ff1
+      and "weighted 237.54M&nbsp;&rarr;&nbsp;238.16M (P10 "
+      "212.46&nbsp;&rarr;&nbsp;213.19M, P90 "
+      "254.97&nbsp;&rarr;&nbsp;255.81M)" in ff1
+      and "Everything except Syria and the totals is bit-identical to "
+      "v11; no IPC number moves" in ff1
+      and _w8t["need"] == {"p10": 180.55, "p50": 186.75, "p90": 195.24}
+      and _w8t["weighted"] == {"p10": 213.19, "p50": 238.16,
+                               "p90": 255.81}
+      and _w7t["need"] == {"p10": 180.0, "p50": 186.12, "p90": 194.56}
+      and _w7t["weighted"] == {"p10": 212.46, "p50": 237.54,
+                               "p90": 254.97}
+      and by_name["Syria"]["need"] == {"p10": 15.6, "p50": 16.41,
+                                       "p90": 16.57}
+      and by_name["Syria"]["weighted"]["p50"] == 17.18
+      and abs(coupling["per_crisis"]["Syria"]["spearman"] - 0.4918)
+      < 0.00005, n=29)
 check("F1 v8 methodology-v8.md cited; data-v5.csv closes the provenance gap",
       "see methodology-v8.md" in ff1
       and "Three need fits are corrected to their sources" in ff1
@@ -2672,31 +2796,37 @@ _f7_disp = {"Myanmar": "16.2–21.9", "Yemen": "22.3–23.1",
             "DR Congo": "14.9–18.5", "Sudan": "30.4–33.7",
             "Chad": "4.0–4.5", "Colombia": "6.9–8.1",
             "Burkina Faso": "4.4–4.5", "South Sudan": "9.9–10.7",
-            "Venezuela": "7.9–18.2"}
+            "Venezuela": "7.9–18.2", "Syria": "15.6–16.5"}
 for name, lo_, hi_ in (("Myanmar", 16.2, 21.9), ("Yemen", 22.3, 23.1),
                        ("DR Congo", 14.9, 18.5), ("Sudan", 30.4, 33.7),
                        ("Chad", 4.0, 4.5), ("Colombia", 6.9, 8.1),
                        ("Burkina Faso", 4.4, 4.5),
                        ("South Sudan", 9.9, 10.7),
-                       ("Venezuela", 7.9, 18.2)):
+                       ("Venezuela", 7.9, 18.2),
+                       ("Syria", 15.6, 16.5)):
     q = spec_by_name[name]["need_quantiles"]
     check(f"F7 {name} {_f7_disp[name]}M (stated mc-spec points)",
           f"{name} {_f7_disp[name].replace('–', '&ndash;')}M" in ff7
           and q[0][1] == lo_ and q[2][1] == hi_
           and q[0][0] == 0.1 and q[2][0] == 0.9, n=2)
 n_points = sum(1 for c in spec["crises"] if "need_point" in c)
-check("F7 the other five crises have single published figures",
-      "The other five crises have single published figures" in ff7
-      and n_points == 5, n=1)
+check("F7 Syria cross-vintage, not disagreement; the other four "
+      "crises have single published figures",
+      "since v12, Syria 15.6&ndash;16.5M, which is not disagreement but "
+      "a cross-vintage span" in ff7
+      and "the 2026 HNRP estimate at the low end, the 2025 planning "
+      "figure carried into GHO 2026 at the top" in ff7
+      and "The other four crises have single published figures" in ff7
+      and n_points == 4, n=4)
 # --- footnote 8: correlation ---
-check("F8 rho 0.5; boxes sum 232.7M; joint median 237.5M",
+check("F8 rho 0.5; boxes sum 233.5M; joint median 238.2M",
       "correlated in the simulation (rho&nbsp;=&nbsp;0.5)" in ff8
       and spec["rho"] == 0.5
-      and "the boxes sum to 232.7M at their medians" in ff8
+      and "the boxes sum to 233.5M at their medians" in ff8
       and f"{sum(by_name[c]['weighted']['p50'] for c in CRISES_DISPLAY):.1f}"
-      == "232.7"
-      and "the joint weighted total&rsquo;s median is 237.5M" in ff8
-      and wt["p50"] == 237.54, n=3)
+      == "233.5"
+      and "the joint weighted total&rsquo;s median is 238.2M" in ff8
+      and wt["p50"] == 238.16, n=3)
 # --- footnote 9: different years ---
 check("F9 need 2026; deaths 2025 only (two 2025 fit-point anchors "
       "documented in methodology-v8.md)",
@@ -2773,19 +2903,22 @@ check("F13 ACLED figures do not share one window, scope, or vintage "
       and "They must not be summed, averaged, or ranked as one series, "
       "and there is no ACLED total across crises on this page" in ff13,
       n=3)
-check("F14 coupling covers the combined deaths distribution; nine "
-      "coupled, Venezuela since v10, Spearman 0.4762",
+check("F14 coupling covers the combined deaths distribution; ten "
+      "coupled, Venezuela since v10, Syria since v12 cross-vintage",
       "<b>The coupling now covers the combined deaths distribution.</b>"
       in f14
-      and "Nine crises have a full coupling (Venezuela since v10, "
-      "Spearman 0.4762)" in ff14
-      and "the five need-point crises have flat conditional rows and no "
+      and "Ten crises have a full coupling (Venezuela since v10, "
+      "Spearman 0.4762; Syria since v12, Spearman 0.4918, on its "
+      "cross-vintage need spread)" in ff14
+      and "the four need-point crises have flat conditional rows and no "
       "Spearman" in ff14
       and "The coupling section covers the combined deaths distribution "
       "like any other dimension" in ff14
-      and len(coupled) == 9
+      and len(coupled) == 10
       and abs(coupling["per_crisis"]["Venezuela"]["spearman"] - 0.4762)
-      < 0.00005, n=3)
+      < 0.00005
+      and abs(coupling["per_crisis"]["Syria"]["spearman"] - 0.4918)
+      < 0.00005, n=4)
 check("F15 'deaths' means the combined distribution (Sudan P05 dropped; "
       "Ukraine P05 78,350 ACLED; Myanmar P95 16,927 IISS)",
       "<b>&ldquo;Deaths&rdquo; on this page means the combined "
@@ -2801,13 +2934,13 @@ check("F15 'deaths' means the combined distribution (Sudan P05 dropped; "
       and all(q[0] != 0.05
               for q in spec_by_name["Sudan"]["deaths_quantiles"]), n=3)
 # --- footnote 16: the coupling is drawn (was F12 in v8) ---
-check("F16 fourteen shown; nine coupled; five horizontal lines; no "
+check("F16 fourteen shown; ten coupled; four horizontal lines; no "
       "vertical lines; rho 0.5",
       "All fourteen crises are shown" in ff16
-      and "nine with a full coupling" in ff16
-      and len(coupled) == 9
-      and "five as horizontal lines at their point-valued need" in ff16
-      and len(need_point) == 5
+      and "ten with a full coupling" in ff16
+      and len(coupled) == 10
+      and "four as horizontal lines at their point-valued need" in ff16
+      and len(need_point) == 4
       and "and no vertical lines" in ff16
       and deaths_point == []
       and "rho&nbsp;=&nbsp;0.5" in ff16, n=4)
@@ -2849,40 +2982,45 @@ for label, frag, n in (
     elif label == "ACAPS Sep 2026":
         extra = "ACAPS INFORM Severity Index September 2026" in _src_csv
     check(f"sources {label}", frag in sources_f and extra, n=n)
-check("sources Built 10 December 2026 (builder literal)",
-      f"Built {BUILT_DATE}." in sources_f and BUILT_DATE == "10 December 2026",
-      "build date is a hand-carried literal in build_treemap_v11.py",
+check("sources Built 18 December 2026 (builder literal)",
+      f"Built {BUILT_DATE}." in sources_f and BUILT_DATE == "18 December 2026",
+      "build date is a hand-carried literal in build_treemap_v12.py",
       n=2, unanchored=2)
-check("sources supersedes the 8 December v10 chart (builder literal)",
-      "Supersedes the 8 December v10 chart" in sources_f
-      and "Supersedes the 8 December v10 chart" in _b11_src,
-      "hand-carried literal in build_treemap_v11.py", n=1, unanchored=1)
-for fname in ("data-v5.csv", "mc-spec-v7.json", "weighted-v7.json",
-              "ipc-gap-v7.json", "ipc-provenance.md",
+check("sources supersedes the 10 December v11 chart (builder literal)",
+      "Supersedes the 10 December v11 chart" in sources_f
+      and "Supersedes the 10 December v11 chart" in _b11_src,
+      "hand-carried literal in build_treemap_v12.py", n=1, unanchored=1)
+for fname in ("data-v5.csv", "mc-spec-v8.json", "weighted-v8.json",
+              "ipc-gap-v8.json", "ipc-provenance.md",
               "acled-deaths-source.json"):
     check(f"sources names {fname}", f"<i>{fname}</i>" in sources_f)
+check("sources Syria cross-vintage sentence + methodology-v12.md",
+      "Syria&rsquo;s need spread is cross-vintage: 15.6M is the HNRP 2026 "
+      "estimate, 16.5M the 2025 planning figure carried into GHO 2026 as "
+      "a placeholder, fitted deliberately as a pilot (see "
+      "methodology-v12.md)" in sources_f, n=5)
 check("PNG-export duplicate carries the same citation",
       # the duplicate re-wraps the sources paragraph into SVG text lines,
-      # so "Built 8 December 2026" is split across two lines in v9
-      "ipc-provenance.md. Built" in script
-      and "10 December 2026. Supersedes the 8 December v10 chart." in script
-      and "gap-v7.json, verified against ipc-provenance.md" in script
-      and "weighted-v7.json" in script
+      # so "Built 18 December 2026" is split across two lines in v12
+      "ipc-provenance.md. Built 18 December" in script
+      and "2026. Supersedes the 10 December v11 chart." in script
+      and "gap-v8.json, verified against ipc-provenance.md" in script
+      and "weighted-v8.json" in script
       and "acled-deaths-source.json" in script)
-# "ipc-gap-v7.json" is split across two SVG text lines in the PNG export
-# ("ipc-" / "gap-v7.json"), so the tail half is checked with its
+# "ipc-gap-v8.json" is split across two SVG text lines in the PNG export
+# ("ipc-" / "gap-v8.json"), so the tail half is checked with its
 # following words instead of the whole filename.
 
 section("DOC-LEVEL warnings (never fail the build)")
-if "build_treemap_v11.py" not in _readme:
-    warn("README still describes v10 as current",
-         "never mentions build_treemap_v11.py, compute_one_picture_v9.py, "
-         "make_ipc_gap_v7.py or ipc-gap-v7.json")
-if spec["fits"].get("coefficients_file") != "constrained-coeffs-v7.json":
-    warn("mc-spec-v7.json coefficients_file does not point at the v7 file",
+if "build_treemap_v12.py" not in _readme:
+    warn("README still describes v11 as current",
+         "never mentions build_treemap_v12.py, compute_one_picture_v10.py, "
+         "make_ipc_gap_v8.py or ipc-gap-v8.json")
+if spec["fits"].get("coefficients_file") != "constrained-coeffs-v8.json":
+    warn("mc-spec-v8.json coefficients_file does not point at the v7 file",
          f"fits.coefficients_file is "
-         f"'{spec['fits'].get('coefficients_file')}'; the v10/v11 run used "
-         "constrained-coeffs-v7.json (methodology-v10.md)")
+         f"'{spec['fits'].get('coefficients_file')}'; the v12 run used "
+         "constrained-coeffs-v8.json (methodology-v10.md)")
 if "methodology-v10.md" not in html:
     warn("page does not link methodology-v10.md",
          "the v10 combined-deaths methodology doc is unlinked from "
@@ -2891,12 +3029,16 @@ if "methodology-v11.md" not in html:
     warn("page does not link methodology-v11.md",
          "the v11 critique-incorporation methodology doc is unlinked "
          "from the page")
+if "methodology-v12.md" not in html:
+    warn("page does not link methodology-v12.md",
+         "the v12 Syria cross-vintage methodology doc is unlinked "
+         "from the page")
 # Retired 2026-12-08: the VINTAGE warning that IPC provenance lived only in
 # need-sources-dig.md (working directory). The provenance is now vendored in
-# ipc-provenance.md and checked exactly against ipc-gap-v7.json above.
+# ipc-provenance.md and checked exactly against ipc-gap-v8.json above.
 print("\n== summary ==")
 print(f"displayed numbers checked: {NUMBERS} "
-      f"(inventory lists 1577; the 1-number difference is the DRC "
+      f"(inventory lists 1662; the 1-number difference is the DRC "
       f"overweight, left open — see docstring note; "
       f"unanchored {UNANCH_NUM} numbers ({len(UNANCHORED)} entries; "
       f"the 4 extra entries are the zero-number legend driver rows), "

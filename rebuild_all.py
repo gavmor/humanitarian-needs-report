@@ -16,14 +16,14 @@ Single entry point for the humanitarian-needs-report build:
       │                                                 in v13)
       ├─ compute_one_picture_v11.py ──▶ one-picture-v11.json
       │                              (reads ipc-gap-v9.json + weighted-v9.json)
-      └─ build_treemap_v13.py    ──▶ index.html
+      └─ build_treemap_v14.py    ──▶ index.html
                          (reads acled-deaths-source.json for the ACLED
                           comparison material; the deaths dimension is the
                           combined UCDP + ACLED distribution, SLURP v8 /
                           spec v9 — see methodology-v10.md for the deaths
-                          span and methodology-v13.md for the four
-                          cross-vintage need spreads; v11's prose +
-                          section order kept)
+                          span, methodology-v13.md for the four
+                          cross-vintage need spreads, methodology-v14.md
+                          for the reading-order restructure)
 
 Run:  python3 rebuild_all.py [--skip-page] [--report-only]
   --skip-page    regenerate the three JSON data files but not index.html
@@ -42,7 +42,7 @@ in the working directory (needs the sipkit checkout); that path is NOT part
 of this build.
 
 Known-stale inputs are surfaced in the build report only — no data value is
-changed here (none are known at v13: mc-spec-v9.json's
+changed here (none are known at v14: mc-spec-v9.json's
 fits.coefficients_file points at constrained-coeffs-v9.json, the file SLURP
 v8 was built from; see verify_page.py WARN/VINTAGE).
 """
@@ -81,7 +81,7 @@ GENERATORS = [
     ("coupling", ["python3", "compute_coupling_v9.py"]),
     ("ipc-gap", ["python3", "make_ipc_gap_v9.py"]),
     ("one-picture", ["python3", "compute_one_picture_v11.py"]),
-    ("page", ["python3", "build_treemap_v13.py"]),
+    ("page", ["python3", "build_treemap_v14.py"]),
 ]
 
 OUTPUTS = ["weighted-v9.json", "coupling-v9.json", "ipc-gap-v9.json",
@@ -159,11 +159,10 @@ def build_report(slurp, spec):
           "South Sudan 4 September 2026, Haiti 26 July 2026):")
     for crisis, value, asof in funding_vintages():
         print(f"      {crisis}: {value}% (as of {asof})")
-    print("  - The page links methodology-v13.md and methodology-v12.md "
-          "and methodology-v11.md and methodology-v10.md and "
-          "methodology-v5.md; methodology-v9.md is cited for the second "
-          "count of deaths, methodology-v8.md for the three corrected "
-          "need fits, methodology-v7.md for the Venezuela/Syria change.")
+    print("  - The page cites methodology-v2.md through "
+          "methodology-v14.md in its version note; methodology-v14.md "
+          "records the restructure, methodology-v13.md the four "
+          "cross-vintage need spreads.")
     print("  - IPC points' provenance is vendored in ipc-provenance.md "
           "(transcribed from need-sources-dig.md); the vendored "
           "ipc-gap-source.json carries the points, not their sources.")
@@ -202,7 +201,7 @@ def main(argv):
             raise SystemExit(f"missing input: {path}")
     for script in ("compute_weighted_v9.py", "compute_coupling_v9.py",
                    "make_ipc_gap_v9.py", "compute_one_picture_v11.py",
-                   "build_treemap_v13.py"):
+                   "build_treemap_v14.py"):
         if not (HERE / script).exists():
             raise SystemExit(f"missing generator: {script}")
     if sha256(IPC_SOURCE) != IPC_SOURCE_SHA256:

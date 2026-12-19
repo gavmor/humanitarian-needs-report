@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Build ipc-gap-v9.json for the humanitarian-needs-report page by
+"""Build ipc-gap.json for the humanitarian-needs-report page by
 recomputing the IPC gap from the SLURP v8 trial arrays — nothing is copied
 from the v3 experiment results.
 
 Inputs:
-  SLURP         humanitarian-needs-v2.8.slurp.json (10,000 trials, seed 1956)
+  SLURP         humanitarian-needs.slurp.json (10,000 trials, seed 1956)
   IPC points    the seven IPC Phase 3+ counts and their source labels,
                 verbatim from need-sources-dig.md via ipc-provenance.md
                 (same values, same wording as ipc-gap-v5.json)
@@ -16,7 +16,7 @@ Inputs:
                 and Haiti move in v9 (cross-vintage need spreads), so
                 their numbers are recomputed, not cross-checked.
 
-Outputs: ipc-gap-v9.json in this repo, read by build_treemap_v13.py.
+Outputs: ipc-gap.json in this repo, read by build_treemap_v13.py.
 
 Method (unchanged from the experiment): IPC Phase 3+ counts as point SIPs
 alongside the PiN trials; gap PiN - IPC computed trial by trial
@@ -43,7 +43,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 
-SLURP = HERE / "humanitarian-needs-v2.8.slurp.json"
+SLURP = HERE / "humanitarian-needs.slurp.json"
 # Vendored v3 experiment results — cross-check only, for the two crises
 # whose need trials did not move (see module docstring).
 VENDORED = HERE / "ipc-gap-source.json"
@@ -112,7 +112,7 @@ def main():
     vendored = json.load(open(VENDORED))
 
     out = {"per_crisis": {}, "summed_gap": {}, "checks": {}, "no_gap": NO_GAP,
-           "meta": {"slurp": "humanitarian-needs-v2.8.slurp.json",
+           "meta": {"slurp": "humanitarian-needs.slurp.json",
                     "trials": 10000, "seed": 1956,
                     "method": "IPC Phase 3+ counts as point SIPs alongside "
                               "the v8 PiN trials; gap PiN - IPC computed "
@@ -181,10 +181,10 @@ def main():
         "min": float(off.min()), "max": float(off.max()),
         "mean": float(off.mean())}}
 
-    with open(HERE / "ipc-gap-v9.json", "w") as f:
+    with open(HERE / "ipc-gap.json", "w") as f:
         json.dump(out, f, indent=1)
         f.write("\n")
-    print("wrote ipc-gap-v9.json")
+    print("wrote ipc-gap.json")
     for c in sorted(out["per_crisis"]):
         r = out["per_crisis"][c]
         print(f"{c:12s} PiN {r['pin_p10']:.2f}/{r['pin_p50']:.2f}/{r['pin_p90']:.2f} "

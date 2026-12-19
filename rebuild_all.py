@@ -4,9 +4,9 @@
 Single entry point for the humanitarian-needs-report build:
 
     SLURP v8 (input, NOT regenerated)
-      ├─ compute_weighted_v9.py  ──▶ weighted-v9.json
-      ├─ compute_coupling_v9.py  ──▶ coupling-v9.json
-      ├─ make_ipc_gap_v9.py      ──▶ ipc-gap-v9.json   (recomputed from the
+      ├─ compute_weighted.py  ──▶ weighted.json
+      ├─ compute_coupling.py  ──▶ coupling.json
+      ├─ make_ipc_gap.py      ──▶ ipc-gap.json   (recomputed from the
       │                                                 SLURP v8 trials;
       │                                                 ipc-gap-source.json
       │                                                 is a cross-check only
@@ -14,19 +14,17 @@ Single entry point for the humanitarian-needs-report build:
       │                                                 Sudan; Afghanistan +
       │                                                 Haiti IPC numbers move
       │                                                 in v13)
-      ├─ compute_one_picture_v11.py ──▶ one-picture-v11.json
-      │                              (reads ipc-gap-v9.json + weighted-v9.json)
-      └─ build_treemap_v15.py    ──▶ index.html
+      ├─ compute_one_picture.py ──▶ one-picture.json
+      │                              (reads ipc-gap.json + weighted.json)
+      └─ build_treemap.py    ──▶ index.html
                          (reads acled-deaths-source.json for the ACLED
                           comparison material and rho-sweep.json for
                           the section-8 rho sensitivity sentence; the
                           deaths dimension is the combined UCDP + ACLED
                           distribution, SLURP v8 / spec v9 — see
-                          methodology-v10.md for the deaths span,
-                          methodology-v13.md for the four cross-vintage
-                          need spreads, methodology-v14.md for the
-                          reading-order restructure, methodology-v15.md
-                          for the rho sweep label)
+                          methodology.md for current notes and
+                          provenance anchors; per-version methodology
+                          docs are in git history)
 
 Run:  python3 rebuild_all.py [--skip-page] [--report-only]
   --skip-page    regenerate the three JSON data files but not index.html
@@ -45,8 +43,8 @@ in the working directory (needs the sipkit checkout); that path is NOT part
 of this build.
 
 Known-stale inputs are surfaced in the build report only — no data value is
-changed here (none are known at v15: mc-spec-v9.json's
-fits.coefficients_file points at constrained-coeffs-v9.json, the file SLURP
+changed here (none are known at v15: mc-spec.json's
+fits.coefficients_file points at constrained-coeffs.json, the file SLURP
 v8 was built from; see verify_page.py WARN/VINTAGE).
 
 rho-sweep.json is a vendored input, not regenerated here: it was
@@ -63,9 +61,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 
-SLURP = HERE / "humanitarian-needs-v2.8.slurp.json"
-SPEC = HERE / "mc-spec-v9.json"
-DATA_CSV = HERE / "data-v5.csv"
+SLURP = HERE / "humanitarian-needs.slurp.json"
+SPEC = HERE / "mc-spec.json"
+DATA_CSV = HERE / "data.csv"
 IPC_SOURCE = HERE / "ipc-gap-source.json"
 ACLED_SOURCE = HERE / "acled-deaths-source.json"
 RHO_SWEEP = HERE / "rho-sweep.json"
@@ -90,19 +88,19 @@ ACLED_SOURCE_SHA256 = (
 # Same rule as the IPC/ACLED files: a change is a data decision,
 # not a rebuild artifact — fail loudly.
 RHO_SWEEP_SHA256 = (
-    "b96a2f170b8c674852d48210f6657d6b11c849f0f7f5cb4245a1ef0bdb6c77e5")
+    "b295adaf829c7b2eea5f83e5fd600c42e92628f98c236cd22c7e3712212c60cc")
 
 GENERATORS = [
-    ("weighted", ["python3", "compute_weighted_v9.py",
-                  "humanitarian-needs-v2.8.slurp.json", "weighted-v9.json"]),
-    ("coupling", ["python3", "compute_coupling_v9.py"]),
-    ("ipc-gap", ["python3", "make_ipc_gap_v9.py"]),
-    ("one-picture", ["python3", "compute_one_picture_v11.py"]),
-    ("page", ["python3", "build_treemap_v15.py"]),
+    ("weighted", ["python3", "compute_weighted.py",
+                  "humanitarian-needs.slurp.json", "weighted.json"]),
+    ("coupling", ["python3", "compute_coupling.py"]),
+    ("ipc-gap", ["python3", "make_ipc_gap.py"]),
+    ("one-picture", ["python3", "compute_one_picture.py"]),
+    ("page", ["python3", "build_treemap.py"]),
 ]
 
-OUTPUTS = ["weighted-v9.json", "coupling-v9.json", "ipc-gap-v9.json",
-           "one-picture-v11.json", "index.html"]
+OUTPUTS = ["weighted.json", "coupling.json", "ipc-gap.json",
+           "one-picture.json", "index.html"]
 
 
 def sha256(path):
@@ -127,7 +125,7 @@ def slurp_identity():
 def funding_vintages():
     """(crisis, page value, as-of string) for the footnote-11 funding rows.
 
-    Reads data-v5.csv; the page's seven percentages each match exactly one
+    Reads data.csv; the page's seven percentages each match exactly one
     funding row per crisis, and that row's year field carries its vintage.
     """
     import csv
@@ -169,19 +167,17 @@ def build_report(slurp, spec):
     print()
     print("KNOWN-STALE INPUTS (surfaced, not changed — see verify_page.py "
           "WARN/VINTAGE):")
-    print("  - None known at v15: mc-spec-v9.json's fits.coefficients_file "
-          "points at constrained-coeffs-v9.json, the file SLURP v8 was "
-          "built from (slurp-v8-build-note.md).")
+    print("  - None known at v15: mc-spec.json's fits.coefficients_file "
+          "points at constrained-coeffs.json, the file SLURP v8 was "
+          "built from (slurp-build-note.md).")
     print("  - Footnote-11 funding: the page states the mixed vintages "
           "(four as of about 1 December 2026; Colombia August 2026, "
           "South Sudan 4 September 2026, Haiti 26 July 2026):")
     for crisis, value, asof in funding_vintages():
         print(f"      {crisis}: {value}% (as of {asof})")
-    print("  - The page cites methodology-v2.md through "
-          "methodology-v15.md in its version note; methodology-v15.md "
-          "records the rho sweep label, methodology-v14.md the "
-          "restructure, methodology-v13.md the four cross-vintage "
-          "need spreads.")
+    print("  - The page cites methodology.md (current notes + "
+          "provenance anchors); per-version methodology-vN.md docs "
+          "are in git history (tag pre-declutter-2026-12-19).")
     print("  - IPC points' provenance is vendored in ipc-provenance.md "
           "(transcribed from need-sources-dig.md); the vendored "
           "ipc-gap-source.json carries the points, not their sources.")
@@ -191,7 +187,7 @@ def build_report(slurp, spec):
           "coverage classes and sources. Class A (full-year 2025, all "
           "event types, ACLED-published) is empty: no crisis has one.")
     print("  - IPC gap: DR Congo's 28.8M forecast through Dec 2026 was not "
-          "used (ipc-gap-v9.json source string).")
+          "used (ipc-gap.json source string).")
     print()
     for out in OUTPUTS:
         p = HERE / out
@@ -219,9 +215,9 @@ def main(argv):
                  RHO_SWEEP):
         if not path.exists():
             raise SystemExit(f"missing input: {path}")
-    for script in ("compute_weighted_v9.py", "compute_coupling_v9.py",
-                   "make_ipc_gap_v9.py", "compute_one_picture_v11.py",
-                   "build_treemap_v15.py"):
+    for script in ("compute_weighted.py", "compute_coupling.py",
+                   "make_ipc_gap.py", "compute_one_picture.py",
+                   "build_treemap.py"):
         if not (HERE / script).exists():
             raise SystemExit(f"missing generator: {script}")
     if sha256(IPC_SOURCE) != IPC_SOURCE_SHA256:

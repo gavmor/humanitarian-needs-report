@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compute weighted-v9.json from the v8 SLURP trial arrays.
+"""Compute weighted.json from the v8 SLURP trial arrays.
 
 Per-crisis P10/P50/P90 of need, deaths, multiplier and weighted area, plus
 the joint totals (medians of the per-trial sums across crises, not sums of

@@ -9,7 +9,7 @@ DR Congo; `worker-b-acled-dig.md` — Gaza & OPT, Haiti, Myanmar, South
 Sudan, Sudan; `worker-c-acled-dig.md` — Syria, Ukraine, Venezuela,
 Yemen), worked up in `two-deaths-dimensions-design.md`. Values not
 re-derived, not changed. The digs are the only source for these figures;
-they do not appear in `data-v5.csv`.
+they do not appear in `data.csv`.
 
 ACLED publishes one fatality estimate per event (most conservative
 reliable estimate; ACLED warns to employ extreme caution with fatality

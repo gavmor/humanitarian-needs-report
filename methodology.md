@@ -1,8 +1,7 @@
-# Methodology v15 — rho labelled with its sensitivity sweep
+# Methodology — current notes (page v15: rho labelled with its sensitivity sweep)
 
 19 December 2026. Page v15; model untouched (SLURP v8 / spec v9,
-same data JSONs as v14: weighted-v9, coupling-v9, ipc-gap-v9,
-one-picture-v11). No model number changes value. Gavin approved
+same data JSONs as v14: weighted, coupling, ipc-gap, one-picture). No model number changes value. Gavin approved
 2026-12-19: "Put that sentence on the page."
 
 ## Why
@@ -62,7 +61,7 @@ IPC/ACLED vendored files. The builder reads it (asserting the
 rho = 0.5 arm matches the published totals and the need total is
 invariant across arms); the verifier checks the displayed sweep
 numbers against it and cross-checks the rho = 0.5 arm against
-`weighted-v9.json`. The boxes-sum figure (234.3M) is now also read
+`weighted.json`. The boxes-sum figure (234.3M) is now also read
 from `rho-sweep.json` rather than hand-typed; its value is
 unchanged.
 
@@ -89,3 +88,33 @@ before), 815 data-layer checks (809 + 6 rho-sweep), FAIL 0,
 WARN 0, 40 unanchored entries (34 numbers), 1 judgement. See
 number-inventory.md §11 item 16 for the reconciliation. Rebuild
 twice byte-identical; renders checked at 360/768/1280px and print.
+
+
+## Provenance anchors carried forward (declutter, 19 December 2026)
+
+The per-version methodology documents (methodology-v2.md through
+methodology-v15.md) and every other superseded vN file were deleted
+from the tree on 2026-12-19; git history is the ledger, and the last
+cluttered state is tagged `pre-declutter-2026-12-19`. Retrieve any
+deleted file with `git show pre-declutter-2026-12-19:<path>`. The
+figures below are the anchors the current page and verifier still
+cite, carried forward so they survive in the tree:
+
+- Myanmar deaths: ACLED counts 15,468 (2025; the multi-source table
+  in the former methodology-v2.md). The combined fit's P90 (10,727)
+  sits below the ACLED lower bound of at least 13,700.
+- Sudan deaths: of the UCDP organised-violence total 75,174,
+  62,775 are one-sided killings of civilians (OWID / UCDP one-sided
+  component, former methodology-v2.md).
+- Three need figures move to their sources in the v8 correction
+  (former methodology-v8.md): Sudan's low anchor 30.0M → 30.4M,
+  Yemen's low point replaced by the 2026 HNRP revision 22.3M,
+  Myanmar's P10/P90 16.0M/20.0M → 16.2M/21.9M.
+- Cross-vintage need spreads (Syria, Haiti, Gaza & OPT,
+  Afghanistan; Ukraine deliberately not fitted): construction and
+  labelling in the former methodology-v12.md / methodology-v13.md,
+  summarised on the page itself and in `mc-spec.json`'s fits note.
+- IPC gap method (Phase 3+ points against the PiN distributions,
+  gap computed trial by trial): former methodology-v5.md; points
+  and sources in `ipc-provenance.md`, exact numbers in
+  `ipc-gap.json`.

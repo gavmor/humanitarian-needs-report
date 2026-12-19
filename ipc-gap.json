@@ -138,7 +138,7 @@
   }
  },
  "meta": {
-  "slurp": "humanitarian-needs-v2.8.slurp.json",
+  "slurp": "humanitarian-needs.slurp.json",
   "trials": 10000,
   "seed": 1956,
   "method": "IPC Phase 3+ counts as point SIPs alongside the v8 PiN trials; gap PiN - IPC computed trial by trial (nearest-rank percentiles). Recomputed from the SLURP v8 trials \u2014 no copied results file."

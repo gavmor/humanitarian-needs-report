@@ -1,6 +1,6 @@
 {
  "method": "3-term Lower(0) Metalog, least squares on ln(x), M'(y) >= 0 on a 0.001 grid (SLSQP, non-decreasing); from monotone-fit-analysis.py fit_constrained",
- "source": "monotone-fit-analysis.py (mc-spec-v9.json stated points)",
+ "source": "monotone-fit-analysis.py (mc-spec.json stated points)",
  "fits": {
   "Sudan/deaths": {
    "terms": 3,

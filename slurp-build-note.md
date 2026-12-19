@@ -47,7 +47,7 @@ route, as with Syria.
 
 ## What changed
 
-- **Spec `mc-spec-v9.json`** (from v8): only three needs changed,
+- **Spec `mc-spec.json`** (from v8): only three needs changed,
   each from a point to `need_quantiles` with the lower figure at
   P10 and the higher at P50/P90 (the Yemen/Syria pattern): Haiti
   6.4 → (0.1, 6.0), (0.5, 6.4), (0.9, 6.4); Gaza & OPT 3.6 →
@@ -58,7 +58,7 @@ route, as with Syria.
   10,000 trials, rho 0.5, denominator 78,350, all deaths fits and
   all other need fits (incl. Syria's cross-vintage spread):
   unchanged.
-- **Coefficients `constrained-coeffs-v9.json`** (27 fits, same
+- **Coefficients `constrained-coeffs.json`** (27 fits, same
   machinery as v8: `monotone-fit-analysis.py fit_constrained` via
   `export-constrained-coeffs-v9.py`): the only new fits are
   Haiti/need (a = [1.850056, 0.015634, −0.026063]), Gaza & OPT/need
@@ -76,7 +76,7 @@ route, as with Syria.
   Gaza & OPT (3.57) sit slightly below the stated P50 / current
   estimate, while Afghanistan's (22.80) sits ~0.90M above OCHA's
   current 21.9M.
-- **SLURP `humanitarian-needs-v2.8.slurp.json`** (name
+- **SLURP `humanitarian-needs.slurp.json`** (name
   `humanitarian-needs-v2`, version 8, 56 stored SIPs, 10,000
   trials, one shared coherence id
   `5ebf9ace05e4c182c3626abf0effff986673c2cb190a735da8a3303303a3069d`,
@@ -152,8 +152,8 @@ route, as with Syria.
 
 ## Files (this repo)
 
-- `mc-spec-v9.json`, `constrained-coeffs-v9.json`,
-  `humanitarian-needs-v2.8.slurp.json`, `slurp-v8-build-note.md`
+- `mc-spec.json`, `constrained-coeffs.json`,
+  `humanitarian-needs.slurp.json`, `slurp-build-note.md`
   (new)
 - v7 SLURP and v8 spec untouched. `index.html`, builders,
   `rebuild_all.py`, `verify_page.py`, README, methodology and all

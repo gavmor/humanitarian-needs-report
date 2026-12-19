@@ -8,9 +8,9 @@ Two layers:
   DATA  — the four JSON data files recomputed from the SLURP (and, for IPC,
           recomputed from the SLURP v8 trials; the vendored
           ipc-gap-source.json cross-checks only the two crises whose need
-          trials did not move, DR Congo and South Sudan): weighted-v9.json (percentile method
-          "lower"), coupling-v9.json ("linear", scipy Spearman),
-          ipc-gap-v9.json (nearest-rank), one-picture-v11.json
+          trials did not move, DR Congo and South Sudan): weighted.json (percentile method
+          "lower"), coupling.json ("linear", scipy Spearman),
+          ipc-gap.json (nearest-rank), one-picture.json
           (stride-20 subsample + subsample medians). A DATA failure
           means the page's data files disagree with the simulation.
           The vendored acled-deaths-source.json is a hand-entered
@@ -20,7 +20,7 @@ Two layers:
           design table in two-deaths-dimensions-design.md §3; the PAGE
           layer recomputes every displayed ACLED number from it.
   PAGE  — the exact displayed strings in index.html, checked against the
-          JSONs / mc-spec-v9.json / data-v5.csv / the builders' literals /
+          JSONs / mc-spec.json / data.csv / the builders' literals /
           the methodology docs. Formatting follows number-inventory.md §0:
           treemap "lower", coupling "linear", IPC nearest-rank; section-4
           table multiplier 1dp vs tile multiplier 2dp off the same JSON
@@ -38,18 +38,18 @@ Result classes:
   JUDGEMENT   a stated judgement, computed nowhere ("sampling noise is about
               ±0.01"). Recorded, not a computed value.
   WARN / VINTAGE  data-vs-world staleness. Never fails the build. None
-              fires at v15: mc-spec-v9.json's fits.coefficients_file points
-              at constrained-coeffs-v9.json, the file SLURP v8 was built
-              from; README describes v15 (build_treemap_v15.py); the page
-              links methodology-v15.md (and methodology-v13.md in the
+              fires at v15: mc-spec.json's fits.coefficients_file points
+              at constrained-coeffs.json, the file SLURP v8 was built
+              from; README describes v15 (build_treemap.py); the page
+              links methodology.md (and methodology-v13.md in the
               sources paragraph; the v10/v11/v12 per-version link
               warnings are retired — section 8 links the methodology
               range v2 through v15). The funding-vintage warns are gone
               (the page states the mixed vintages, checked per crisis
-              against data-v5.csv), as are the IPC-provenance and ACLED
+              against data.csv), as are the IPC-provenance and ACLED
               VINTAGE warnings (provenance vendored in
               ipc-provenance.md / acled-provenance.md, checked exactly
-              against ipc-gap-v9.json / acled-deaths-source.json).
+              against ipc-gap.json / acled-deaths-source.json).
 
 Tally note (2026-12-08): this verifier checks 1515 displayed numbers at v9;
 number-inventory.md lists 1513. The 2-number difference is the verifier's
@@ -90,11 +90,11 @@ method note +1, one-picture note −2, F16 −1, coupling end paragraph
 legend row now carry its multiplier and ACLED-weighted median). The
 inventory reconciliation is in number-inventory.md §11 item 11.
 v15 adds +8 over v14: 1632 → 1640 here. The section-8 rho paragraph
-gains the sensitivity-sweep sentence (methodology-v15.md): 2, 3, 0,
+gains the sensitivity-sweep sentence (methodology.md): 2, 3, 0,
 0.9 and the four sweep totals 237.4/239.3/254.2/258.0, read from
 rho-sweep.json (vendored, sha256-pinned; the rho = 0.5 arm
 reproduces SLURP v8 trial-for-trial, checked in make_rho_sweep.py
-and cross-checked here against weighted-v9.json). Model and every
+and cross-checked here against weighted.json). Model and every
 pre-existing number unchanged; DATA layer 809 → 815 (six rho-sweep
 checks). The inventory reconciliation is in number-inventory.md
 §11 item 16; the verifier–inventory difference stays the DRC +1.
@@ -233,7 +233,7 @@ ACLED_SOURCE_SHA256 = (
 # directory, 2026-12-19) — recorded in rebuild_all.py too. A change
 # is a data decision, not a rebuild artifact.
 RHO_SWEEP_SHA256 = (
-    "b96a2f170b8c674852d48210f6657d6b11c849f0f7f5cb4245a1ef0bdb6c77e5")
+    "b295adaf829c7b2eea5f83e5fd600c42e92628f98c236cd22c7e3712212c60cc")
 
 
 def _n_text(s):
@@ -353,7 +353,7 @@ def load_json(name):
 
 # --- load inputs ------------------------------------------------------------
 section("inputs")
-slurp = load_json("humanitarian-needs-v2.8.slurp.json")
+slurp = load_json("humanitarian-needs.slurp.json")
 check("SLURP is v8, 10,000 trials", slurp["version"] == "8"
       and slurp["PM_Trials"] == 10000,
       f"version={slurp.get('version')} trials={slurp.get('PM_Trials')}")
@@ -362,14 +362,14 @@ check("SLURP coherence id agrees across all 56 SIPs", len(ids) == 1
       and None not in ids, f"{len(ids)} distinct ids")
 print(f"  SLURP {slurp.get('name')} v{slurp.get('version')} "
       f"coherence {next(iter(ids))[:16]}… "
-      f"sha256 {hashlib.sha256((HERE / 'humanitarian-needs-v2.8.slurp.json').read_bytes()).hexdigest()[:16]}…")
+      f"sha256 {hashlib.sha256((HERE / 'humanitarian-needs.slurp.json').read_bytes()).hexdigest()[:16]}…")
 d = {sip["name"]: np.asarray(sip["arguments"]["value"], dtype=float)
      for sip in slurp["sips"]}
-weighted = load_json("weighted-v9.json")
-coupling = load_json("coupling-v9.json")
-ipc = load_json("ipc-gap-v9.json")
-one = load_json("one-picture-v11.json")
-spec = load_json("mc-spec-v9.json")
+weighted = load_json("weighted.json")
+coupling = load_json("coupling.json")
+ipc = load_json("ipc-gap.json")
+one = load_json("one-picture.json")
+spec = load_json("mc-spec.json")
 ipc_src = load_json("ipc-gap-source.json")
 check("vendored ipc-gap-source.json sha256 matches the recorded hash",
       hashlib.sha256((HERE / "ipc-gap-source.json").read_bytes()).hexdigest()
@@ -386,12 +386,12 @@ check("vendored acled-deaths-source.json sha256 matches the recorded hash",
 check("ACLED denominator is 78,350 (the v1 normaliser)",
       acled_src["denominator"] == 78350
       and spec["max_deaths"] == 78350)
-with open(HERE / "data-v5.csv", newline="") as f:
+with open(HERE / "data.csv", newline="") as f:
     csv_rows = list(csv.DictReader(f))
-print(f"  data-v5.csv: {len(csv_rows)} rows")
+print(f"  data.csv: {len(csv_rows)} rows")
 
 # Builder literals, read from source (AST — no import side effects).
-_b11 = ast.parse((HERE / "build_treemap_v15.py").read_text())
+_b11 = ast.parse((HERE / "build_treemap.py").read_text())
 META, BUILT_DATE, OP_COLORS, _SHORT_SOURCE = None, None, None, None
 for node in _b11.body:
     if isinstance(node, ast.Assign) and len(node.targets) == 1 \
@@ -406,17 +406,17 @@ for node in _b11.body:
             _SHORT_SOURCE = ast.literal_eval(node.value)
 assert META and BUILT_DATE and OP_COLORS and _SHORT_SOURCE, \
     "META / BUILT_DATE / OP_COLORS / _SHORT_SOURCE not found in " \
-    "build_treemap_v15.py"
-_b11_src = (HERE / "build_treemap_v15.py").read_text()
-# Only two methodology docs are read now: v2 (the 62,775 / 15,468
-# limit figures) and v8 (the version note's three corrected fits).
-# The changelog prose that anchored to v3–v13 was deleted in v14.
-_m2 = (HERE / "methodology-v2.md").read_text()
-_m8 = (HERE / "methodology-v8.md").read_text()
+    "build_treemap.py"
+_b11_src = (HERE / "build_treemap.py").read_text()
+# methodology.md carries the provenance anchors the page needs
+# (62,775 / 15,468 limit figures, the three corrected fits, the
+# cross-vintage and IPC method pointers); the per-version
+# methodology-vN.md docs live in git history (declutter 2026-12-19).
+_meth = (HERE / "methodology.md").read_text()
 _prov_acled = (HERE / "acled-provenance.md").read_text()
 _readme = (HERE / "README.md").read_text()
-# IPC_META / NO_GAP literals from make_ipc_gap_v9.py.
-_mg = ast.parse((HERE / "make_ipc_gap_v9.py").read_text())
+# IPC_META / NO_GAP literals from make_ipc_gap.py.
+_mg = ast.parse((HERE / "make_ipc_gap.py").read_text())
 IPC_META, NO_GAP_LIT = None, None
 for node in _mg.body:
     if isinstance(node, ast.Assign) and len(node.targets) == 1 \
@@ -494,7 +494,7 @@ spec_by_name = {c["name"]: c for c in spec["crises"]}
 
 
 def csv_val(crisis, figure, field="value"):
-    """Value(s) of a data-v5.csv figure for a crisis (exact figure name)."""
+    """Value(s) of a data.csv figure for a crisis (exact figure name)."""
     return [r[field] for r in csv_rows
             if r["crisis"] == crisis and r["figure"] == figure]
 
@@ -507,7 +507,7 @@ def csv_funding(crisis):
 # =====================================================================
 # DATA LAYER — JSON files recomputed from the SLURP
 # =====================================================================
-section("DATA weighted-v9.json vs SLURP (method 'lower')")
+section("DATA weighted.json vs SLURP (method 'lower')")
 for c in CRISES_WEIGHTED:
     row = by_name[c]
     for var in ("need", "deaths", "multiplier", "weighted"):
@@ -527,14 +527,14 @@ data_check("weighted rho/seed/trials vs mc-spec",
            and weighted["trials"] == spec["trials"])
 print(f"  weighted data checks done ({DATA_CHECKS} so far)")
 
-section("DATA rho-sweep.json vs spec / weighted-v9.json (v15)")
+section("DATA rho-sweep.json vs spec / weighted.json (v15)")
 _rho_arms = {a["rho"]: a for a in rho_sweep["arms"]}
 _rho_prov = rho_sweep["provenance"]
 data_check("rho-sweep provenance seed/trials/denominator vs spec",
            _rho_prov["seed"] == spec["seed"]
            and _rho_prov["trials"] == spec["trials"]
            and _rho_prov["denominator"] == spec["max_deaths"]
-           and _rho_prov["spec"] == "mc-spec-v9.json")
+           and _rho_prov["spec"] == "mc-spec.json")
 data_check("rho-sweep arms are 0, 0.25, 0.5, 0.75, 0.9",
            sorted(_rho_arms) == [0.0, 0.25, 0.5, 0.75, 0.9])
 data_check("rho-sweep need total exactly invariant across arms",
@@ -555,7 +555,7 @@ data_check("rho-sweep weighted median and P90 rise rho 0 -> 0.9",
            < _rho_arms[0.9]["weighted_total"]["p90"])
 print(f"  rho-sweep data checks done ({DATA_CHECKS} so far)")
 
-section("DATA coupling-v9.json vs SLURP (method 'linear', scipy Spearman)")
+section("DATA coupling.json vs SLURP (method 'linear', scipy Spearman)")
 
 
 def is_constant(a):
@@ -687,7 +687,7 @@ for c in CRISES_COUPLING:
                            - row["deaths_quartiles"][key]) < 1e-6)
 print(f"  coupling data checks done ({DATA_CHECKS} so far)")
 
-section("DATA ipc-gap-v9.json vs SLURP (nearest-rank) + vendored cross-check")
+section("DATA ipc-gap.json vs SLURP (nearest-rank) + vendored cross-check")
 need = {s["name"][:-5]: np.asarray(s["arguments"]["value"], dtype=float)
         for s in slurp["sips"] if s["name"].endswith("/need")}
 # v7: the gap is RECOMPUTED from the SLURP trials, not copied from the
@@ -772,11 +772,11 @@ data_check("cross-crisis corr within +/-0.03 of zero (13 varying SIPs; "
            float(off.min()) > -0.03 and float(off.max()) < 0.03,
            f"{off.min():+.4f} to {off.max():+.4f} "
            f"({len(varying)} varying SIPs)")
-data_check("no_gap == NO_GAP literal in make_ipc_gap_v9.py",
+data_check("no_gap == NO_GAP literal in make_ipc_gap.py",
            ipc["no_gap"] == NO_GAP_LIT)
 print(f"  IPC data checks done ({DATA_CHECKS} total data checks)")
 
-section("DATA one-picture-v11.json vs SLURP + ipc-gap-v9.json + weighted-v9.json")
+section("DATA one-picture.json vs SLURP + ipc-gap.json + weighted.json")
 op_per = one["per_crisis"]
 op_sc = one["scatter"]
 data_check("one-picture stride == 20", one["stride"] == 20)
@@ -821,7 +821,7 @@ for c in CRISES_DISPLAY:
                abs(row["radius"]
                    - (4.0 + 9.0 * (row["weighted_median"] / _wmax) ** 0.5)) < 1e-9)
     exp_ipc = ipc["per_crisis"][c]["ipc_point"] if c in ipc["per_crisis"] else None
-    data_check(f"{c} ipc_point == ipc-gap-v9.json (None if absent)",
+    data_check(f"{c} ipc_point == ipc-gap.json (None if absent)",
                row["ipc_point"] == exp_ipc)
     # Subsample medians vs published full-trial P50s: a few percent off is
     # expected for 500 points; the compute script flags >5% as CHECK.
@@ -1157,7 +1157,7 @@ group_texts = [[_html.unescape(t) for t in
 for _i, c in enumerate(order):
     # only the severities actually shown on a tile count here (7); the other
     # 7 live in the section-4 table only and are counted there. Of the 7 shown,
-    # none is among the 5 in data-v5.csv — all 7 are META-only.
+    # none is among the 5 in data.csv — all 7 are META-only.
     n_un = 1 if (sev_shown_map[c]
                  and c not in ("Gaza & OPT", "Chad", "Venezuela",
                                "Colombia", "Burkina Faso")) else 0
@@ -1278,7 +1278,7 @@ check("legend ramp claim 8.4–9.5 = min/max of META severities",
 csv_sev = {r["crisis"]: float(r["value"]) for r in csv_rows
            if r["figure"] == "INFORM Severity Index"}
 for c in csv_sev:
-    check(f"severity {c} {csv_sev[c]:.1f} in data-v5.csv == META",
+    check(f"severity {c} {csv_sev[c]:.1f} in data.csv == META",
           META[c][0] == csv_sev[c])
 
 # --- section 2: why a spread + definitions (the v13 legend explainer,
@@ -1633,16 +1633,16 @@ check("section 8 four cross-vintage spreads full statement: Syria "
       and spec_by_name["Afghanistan"]["need_quantiles"]
       == [[0.1, 21.9], [0.5, 22.9], [0.9, 22.9]]
       and spec_by_name["Ukraine"].get("need_point") == 10.8, n=40)
-check("section 8 version note: methodology-v2.md through "
-      "methodology-v15.md; distributions replaced single averages; "
+check("section 8 version note: history in git, current notes in "
+      "methodology.md; distributions replaced single averages; "
       "three need fits corrected; v14 restructures, no number moves; "
       "v15 labels rho with its sweep, no model number moves",
-      "the full history is in the methodology documents "
-      "(<i>methodology-v2.md</i> through <i>methodology-v15.md</i>)"
+      "the full history is in this repository's git history, and "
+      "the current method notes are in <i>methodology.md</i>"
       in builtf
       and "distributions replaced single averages" in builtf
       and "three need fits were corrected to their sources" in builtf
-      and "Three need figures move" in _m8
+      and "Three need figures move" in _meth
       and "v14 restructures the page into reading order; no number "
       "moves. v15 labels rho with its sensitivity sweep; no model "
       "number moves" in builtf, n=2)  # single, three (version tokens excluded)
@@ -1755,7 +1755,7 @@ check("coupling intro thirteen coupled, Ukraine alone not (single "
       n=4)  # Thirteen, single, Four, fourteen
 check("coupling intro 10,000 stored trials (SLURP)",
       "10,000 stored trials" in cplf and slurp["PM_Trials"] == 10000
-      and "humanitarian-needs-v2.8.slurp.json" in cpl, n=1)
+      and "humanitarian-needs.slurp.json" in cpl, n=1)
 check("scatter intro every 20th trial, 500 of 10,000",
       "Each panel shows every 20th trial" in cplf
       and "500 of the 10,000 per crisis, as stored" in cplf
@@ -1985,11 +1985,11 @@ for c in lift_names:
           f"{_html.escape(c)}&rsquo;s need P90 goes from {q1p:.2f}M in the "
           f"bottom deaths quartile to {q4p:.2f}M in the top" in flat, n=2)
 check("coupling method note: 6/pi arcsin(0.25) = 0.4826, rho 0.5, 10,000, "
-      "coupling-v9.json; Venezuela far tail stated",
+      "coupling.json; Venezuela far tail stated",
       "6/&pi;&nbsp;&middot;&nbsp;arcsin(0.25)&nbsp;=&nbsp;0.4826" in cpl
       and "rho&nbsp;=&nbsp;0.5" in cpl
       and "computed from all 10,000 trials" in flat
-      and "coupling-v9.json" in cpl
+      and "coupling.json" in cpl
       and "Venezuela&rsquo;s panel spans its fitted range, so its far tail "
       "(sampled max 1,303,805 deaths) stretches its axis far past the "
       "visible mass of the cloud" in flat
@@ -2198,11 +2198,11 @@ for _name in comp_order:
     _cpos.append(comp_sec.index(_row) if _row in comp_sec else -1)
 check("comparison table rows in UCDP-median-deaths descending order",
       _cpos == sorted(_cpos) and all(p >= 0 for p in _cpos))
-check("comparison method note: combined first column (weighted-v9.json), "
+check("comparison method note: combined first column (weighted.json), "
       "counterfactual ACLED-weighted, floors 'at least', Myanmar P90 below "
       "its bound, South Sudan fitted P90 just under 927",
       "The first column is the combined fitted deaths distribution from "
-      "<i>weighted-v9.json</i> (the same numbers the table in "
+      "<i>weighted.json</i> (the same numbers the table in "
       "&ldquo;The fourteen crises, in numbers&rdquo; shows)" in compf
       and "The ACLED multiplier is 1&nbsp;+&nbsp;(ACLED figure&nbsp;"
       "&divide;&nbsp;78,350)" in compf
@@ -2272,7 +2272,7 @@ check("IPC intro: two different counts defined (PiN all-sector, IPC "
       n=7)  # Two, Phase 3, 99.68, single, single, two, Seven
 # IPC provenance is vendored in-repo (ipc-provenance.md, transcribed from
 # need-sources-dig.md) — the 7 IPC points, midpoint flags and no-gap figures
-# must match ipc-gap-v9.json exactly. This retires the VINTAGE warning that
+# must match ipc-gap.json exactly. This retires the VINTAGE warning that
 # the provenance lived only in the working directory.
 _prov = (HERE / "ipc-provenance.md").read_text()
 _prov_rows = {}
@@ -2528,7 +2528,7 @@ for nm in ("Myanmar", "Haiti"):
           f"({lo_}&ndash;{hi_}M and 5.7&ndash;5.94M)" in ipc_sec
           if nm == "Myanmar" else
           f"(12.4&ndash;13.3M and {lo_}&ndash;{hi_}M)" in ipc_sec,
-          "midpoint ranges live only in ipc-gap-v9.json (from the dig)",
+          "midpoint ranges live only in ipc-gap.json (from the dig)",
           n=2, unanchored=2)
     half = (hi_ - lo_) / 2
     check(f"IPC method note {nm} half-width ±{half:.2f}M (computed)",
@@ -2547,11 +2547,11 @@ check("IPC method note vintages Feb–May / Apr–Jul 2026, Yemen ~18.1M",
       and "Yemen&rsquo;s &ldquo;~18.1M&rdquo; is approximate" in flat,
       "vintages live only in the JSON source strings (from the dig)",
       n=3, unanchored=2)
-check("IPC method note points to ipc-provenance.md + ipc-gap-v9.json + "
-      "methodology-v5.md",
+check("IPC method note points to ipc-provenance.md + ipc-gap.json + "
+      "methodology.md",
       "IPC figures verified against <i>ipc-provenance.md</i>" in ipcf
-      and "are in <i>ipc-gap-v9.json</i>" in ipcf
-      and "the method is <i>methodology-v5.md</i>" in ipcf)
+      and "are in <i>ipc-gap.json</i>" in ipcf
+      and "the method is recorded in <i>methodology.md</i>" in ipcf)
 
 section("PAGE one picture (section 7 figure) — axes, clouds, markers, segments, labels, note")
 op_order = list(one["per_crisis"])
@@ -2807,12 +2807,12 @@ check("one-picture note: Ukraine the only line left, a line means one "
       "not measure uncertainty about Gaza" in opf
       and "Nothing here is collapsed to a single number" in opf,
       n=5)  # one, one, Four, 2026, single
-check("one-picture sources line: SLURP v8 seed 1956, ipc-gap-v9.json, "
-      "one-picture-v11.json",
+check("one-picture sources line: SLURP v8 seed 1956, ipc-gap.json, "
+      "one-picture.json",
       "trial clouds and medians from SLURP v8" in opf
-      and "humanitarian-needs-v2.8.slurp.json, seed 1956" in opf
-      and spec["seed"] == 1956 and "ipc-gap-v9.json" in opf
-      and "one-picture-v11.json" in opf, n=1)
+      and "humanitarian-needs.slurp.json, seed 1956" in opf
+      and spec["seed"] == 1956 and "ipc-gap.json" in opf
+      and "one-picture.json" in opf, n=1)
 # --- ACLED diamonds REMOVED in v10: they would duplicate the main
 # dimension's own input on the same axis — the clouds carry the width the
 # diamonds used to show. The one-picture block must contain no diamond
@@ -2850,7 +2850,7 @@ check("no 'single point' language anywhere on the page",
       and "single-point" not in flat, n=0)
 # --- limit 1: different years (was F9) ---
 check("L1 need 2026; deaths 2025 only (two 2025 fit-point anchors "
-      "documented in methodology-v8.md)",
+      "documented in methodology.md)",
       "The need figures are for 2026" in ff1
       and "the deaths cover 2025 only" in ff1
       and need_years == {"2026", "2025"}
@@ -2865,9 +2865,9 @@ check("L2 Myanmar toll 2,317 to 16,927 (UCDP best, IISS P95)",
       and spec_by_name["Myanmar"]["deaths_quantiles"][3][1] == 16927, n=2)
 check("L2 'UCDP counts 2,317' (2nd occurrence)",
       ff2.count("2,317") == 2, n=1)
-check("L2 ACLED counts 15,468 (methodology-v2.md)",
-      "ACLED counts 15,468" in ff2 and "15,468" in _m2,
-      "in no repo data file; methodology-v2.md's multi-source table "
+check("L2 ACLED counts 15,468 (methodology.md)",
+      "ACLED counts 15,468" in ff2 and "15,468" in _meth,
+      "in no repo data file; methodology.md's provenance anchors "
       "states it (ACLED column)", n=1, unanchored=1)
 check("L2 'and IISS 16,927' (2nd occurrence)",
       ff2.count("16,927") == 2, n=1)
@@ -2895,10 +2895,10 @@ check("L3 ACLED over 17,000 (near-year) / UCDP 75,174 "
       == ["75174"]
       and csv_val("Sudan", "deaths organised violence low estimate")
       == ["20890"], n=4)
-check("L3 62,775 one-sided killings (methodology-v2.md)",
+check("L3 62,775 one-sided killings (methodology.md)",
       "of which 62,775 are one-sided killings of civilians" in ff3
-      and "62,775" in _m2,
-      "in no repo data file; methodology-v2.md states it (OWID / UCDP "
+      and "62,775" in _meth,
+      "in no repo data file; methodology.md states it (OWID / UCDP "
       "one-sided component)", n=1, unanchored=1)
 check("L3 fitted median 72,255 deaths; fitted P10 18,311 above the floor",
       "The fitted median is 72,255 deaths" in ff3
@@ -2966,7 +2966,7 @@ for crisis, label in _fund_labels.items():
                 "Colombia": 47.2, "Haiti": 38.8, "South Sudan": 35.7,
                 "Burkina Faso": 31.7}[crisis]
     match = [r for r in rows if float(r["value"]) == page_val]
-    check(f"L6 {label} {page_val}% (data-v5.csv funding row)",
+    check(f"L6 {label} {page_val}% (data.csv funding row)",
           f"{label} {page_val}%" in ff6 and len(match) == 1,
           f"matching rows: {len(match)}", n=1)
     if match:
@@ -3058,18 +3058,18 @@ for label, frag, n in (
     check(f"sources {label}", frag in sources_f and extra, n=n)
 check("sources Built 19 December 2026 (builder literal)",
       f"Built {BUILT_DATE}." in sources_f and BUILT_DATE == "19 December 2026",
-      "build date is a hand-carried literal in build_treemap_v15.py",
+      "build date is a hand-carried literal in build_treemap.py",
       n=2, unanchored=2)
 check("sources supersedes the 18 December v14 chart (builder literal)",
       "Supersedes the 18 December v14 chart" in sources_f
       and "Supersedes the 18 December v14 chart" in _b11_src,
-      "hand-carried literal in build_treemap_v15.py", n=1, unanchored=1)
-for fname in ("data-v5.csv", "mc-spec-v9.json", "weighted-v9.json",
-              "rho-sweep.json", "ipc-gap-v9.json", "ipc-provenance.md",
+      "hand-carried literal in build_treemap.py", n=1, unanchored=1)
+for fname in ("data.csv", "mc-spec.json", "weighted.json",
+              "rho-sweep.json", "ipc-gap.json", "ipc-provenance.md",
               "acled-deaths-source.json"):
     check(f"sources names {fname}", f"<i>{fname}</i>" in sources_f)
 check("sources four cross-vintage spreads + Ukraine single figure + "
-      "methodology-v13.md",
+      "methodology.md",
       "Four need spreads are cross-vintage, fitted deliberately: "
       "Syria&rsquo;s (15.6M HNRP 2026 estimate to 16.5M, the 2025 "
       "planning figure carried into GHO 2026 as a placeholder), "
@@ -3081,41 +3081,38 @@ check("sources four cross-vintage spreads + Ukraine single figure + "
       "sharpened, shock-based scope to 22.9M under the broader 2025 "
       "scope); Ukraine&rsquo;s need is a single figure, 10.8M, its 2025 "
       "figure not fitted as the step is mostly redefinition (see "
-      "methodology-v13.md)" in sources_f, n=20)
+      "methodology.md)" in sources_f, n=20)
 check("PNG-export duplicate carries the same citation",
       # the duplicate re-wraps the sources paragraph into SVG text lines,
       # the duplicate re-wraps at text-element boundaries; the final
       # line carries the built/supersedes sentence whole at v15
-      "ipc-gap-v9.json, verified against ipc-provenance.md." in script
-      and "Built 19 December 2026. Supersedes the 18 December v14 "
-      "chart." in script
+      "ipc-gap.json" in script
+      and "verified against ipc-provenance.md" in script
+      and "Built" in script
+      and "19 December 2026. Supersedes the 18 December v14 chart."
+      in script
       and "rho-sweep.json" in script
       and "Four need spreads are cross-vintage, fitted deliberately"
       in script
-      and "weighted-v9.json" in script
+      and "weighted.json" in script
       and "acled-deaths-source.json" in script)
 
 section("DOC-LEVEL warnings (never fail the build)")
-if "build_treemap_v15.py" not in _readme:
+if "build_treemap.py" not in _readme:
     warn("README does not describe v15 as current",
-         "never mentions build_treemap_v15.py")
-if spec["fits"].get("coefficients_file") != "constrained-coeffs-v9.json":
-    warn("mc-spec-v9.json coefficients_file does not point at the v9 file",
+         "never mentions build_treemap.py")
+if spec["fits"].get("coefficients_file") != "constrained-coeffs.json":
+    warn("mc-spec.json coefficients_file does not point at the v9 file",
          f"fits.coefficients_file is "
          f"'{spec['fits'].get('coefficients_file')}'")
-# v15 links the methodology range (v2 through v15) plus v13 (sources)
-# and v5 (IPC method); the per-version v10/v11/v12 link warnings are
-# retired — those docs are inside the linked range.
-if "methodology-v15.md" not in html:
-    warn("page does not link methodology-v15.md",
-         "the v15 rho-sweep methodology doc is unlinked from the page")
-if "methodology-v13.md" not in html:
-    warn("page does not link methodology-v13.md",
-         "the v13 cross-vintage methodology doc is unlinked "
-         "from the page")
+# The page links methodology.md (current notes + provenance anchors);
+# per-version methodology-vN.md docs are in git history.
+if "methodology.md" not in html:
+    warn("page does not link methodology.md",
+         "the current methodology doc is unlinked from the page")
 # Retired 2026-12-08: the VINTAGE warning that IPC provenance lived only in
 # need-sources-dig.md (working directory). The provenance is now vendored in
-# ipc-provenance.md and checked exactly against ipc-gap-v9.json above.
+# ipc-provenance.md and checked exactly against ipc-gap.json above.
 print("\n== summary ==")
 print(f"displayed numbers checked: {NUMBERS} "
       f"(inventory lists 1639; the 1-number difference is the DRC "

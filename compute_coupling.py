@@ -2,8 +2,8 @@
 """Compute the need-deaths coupling displays from the v2.8 SLURP trial arrays.
 
 Everything here is computed from the coupled trial arrays in
-humanitarian-needs-v2.8.slurp.json — never from quantile summaries.
-Writes coupling-v9.json (the numbers the page displays) and prints a
+humanitarian-needs.slurp.json — never from quantile summaries.
+Writes coupling.json (the numbers the page displays) and prints a
 verification report.
 
 v9: Haiti, Gaza & OPT and Afghanistan need cross-vintage spreads
@@ -33,8 +33,8 @@ import numpy as np
 from scipy.stats import spearmanr
 
 HERE = Path(__file__).resolve().parent
-SLURP = HERE / "humanitarian-needs-v2.8.slurp.json"
-OUT = HERE / "coupling-v9.json"
+SLURP = HERE / "humanitarian-needs.slurp.json"
+OUT = HERE / "coupling.json"
 
 CRISES = ["Sudan", "Yemen", "Myanmar", "DR Congo", "South Sudan",
           "Chad", "Colombia", "Burkina Faso",
@@ -224,7 +224,7 @@ def main():
               f"{sub_n.min():.2f}-{sub_n.max():.2f} (full "
               f"{need.min():.2f}-{need.max():.2f})")
 
-    out = {"source": "humanitarian-needs-v2.8.slurp.json (10,000 trials)",
+    out = {"source": "humanitarian-needs.slurp.json (10,000 trials)",
            "coupled_crises": coupled,
            "degenerate": degenerate,
            "spearman_mean": float(np.mean(vals)),

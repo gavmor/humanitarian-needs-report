@@ -3,8 +3,8 @@
 
 The sweep (2026-12-19, ~/workspace/humanitarian-treemap/
 rho-sensitivity-sweep.md) re-ran the SLURP v8 sampling path with only
-the Gaussian-copula rho varied: spec mc-spec-v9.json, marginals from
-constrained-coeffs-v9.json verbatim, seed 1956, 10,000 trials,
+the Gaussian-copula rho varied: spec mc-spec.json, marginals from
+constrained-coeffs.json verbatim, seed 1956, 10,000 trials,
 multiplier 1 + deaths/78,350. The per-arm need/deaths trial arrays
 live in the working directory (rho-sweep/trials-rho-*.bin, float64,
 shape (14 crises, 2, 10000), crisis order in rho-sweep/names.txt);
@@ -60,7 +60,7 @@ def main():
     assert len(names) == 14, names
 
     # Sanity gate: rho = 0.5 reproduces SLURP v8 trial-for-trial.
-    slurp = json.load(open(HERE / "humanitarian-needs-v2.8.slurp.json"))
+    slurp = json.load(open(HERE / "humanitarian-needs.slurp.json"))
     sd = {s["name"]: np.asarray(s["arguments"]["value"], dtype=float)
           for s in slurp["sips"]}
     need5, deaths5 = load(0.5, names)
@@ -96,14 +96,14 @@ def main():
                      "re-run with only the Gaussian-copula rho varied; "
                      "marginals, seed and trials unchanged, so the "
                      "rho = 0.5 arm is the published run."),
-            "spec": "mc-spec-v9.json",
-            "coefficients": "constrained-coeffs-v9.json",
+            "spec": "mc-spec.json",
+            "coefficients": "constrained-coeffs.json",
             "seed": 1956,
             "trials": 10000,
             "denominator": DENOM,
             "percentile_method": "nearest-rank (ceil(p*n)-1)",
             "gate": ("rho = 0.5 arm reproduces SLURP v8 "
-                     "(humanitarian-needs-v2.8.slurp.json) "
+                     "(humanitarian-needs.slurp.json) "
                      "trial-for-trial, max abs deviation 0 across all "
                      "need/deaths SIPs; need draws bit-identical in "
                      "every arm (need is the first copula dimension), "

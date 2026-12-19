@@ -2,8 +2,8 @@
 """Compute the one-picture scatter data from the v2.8 SLURP trial arrays.
 
 Everything here is computed from the stored trial arrays in
-humanitarian-needs-v2.8.slurp.json — never from quantile summaries.
-Writes one-picture-v11.json (the numbers the page displays) and prints a
+humanitarian-needs.slurp.json — never from quantile summaries.
+Writes one-picture.json (the numbers the page displays) and prints a
 verification report.
 
 v11: Haiti's, Gaza & OPT's and Afghanistan's needs are fitted
@@ -27,7 +27,7 @@ crisis is a point in either dimension any more, so no crisis collapses to
 a line or a single stored point.
 
 Medians are statistics.median of the 500-point subsample (not the
-published full-trial P50s in weighted-v9.json): the marker sits at the
+published full-trial P50s in weighted.json): the marker sits at the
 centre of the cloud as drawn. The subsample medians are cross-checked
 against the published P50s in the report below — a few percent off is
 expected for a 500-point subsample and is not an error.
@@ -37,10 +37,10 @@ import statistics
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SLURP = HERE / "humanitarian-needs-v2.8.slurp.json"
-IPC = HERE / "ipc-gap-v9.json"
-PUB = HERE / "weighted-v9.json"
-OUT = HERE / "one-picture-v11.json"
+SLURP = HERE / "humanitarian-needs.slurp.json"
+IPC = HERE / "ipc-gap.json"
+PUB = HERE / "weighted.json"
+OUT = HERE / "one-picture.json"
 
 CRISES = ["Sudan", "Yemen", "Afghanistan", "Syria", "Myanmar", "DR Congo",
           "Ukraine", "South Sudan", "Haiti", "Gaza & OPT", "Chad",
@@ -103,7 +103,7 @@ def main():
     print(f"  crises present: {len(per_crisis)} / 14; IPC segments: {n_seg}")
     assert len(per_crisis) == 14 and n_seg == 7
 
-    out = {"source": "humanitarian-needs-v2.8.slurp.json (10,000 trials)",
+    out = {"source": "humanitarian-needs.slurp.json (10,000 trials)",
            "stride": STRIDE,
            "scatter_note": "every 20th trial (500 points per crisis)",
            "per_crisis": per_crisis,

@@ -1,28 +1,28 @@
 {
  "method": "3-term Lower(0) Metalog, least squares on ln(x), M'(y) >= 0 on a 0.001 grid (SLSQP, non-decreasing); from monotone-fit-analysis.py fit_constrained",
- "source": "monotone-fit-analysis.py (mc-spec-v2.json stated points)",
+ "source": "monotone-fit-analysis.py (mc-spec-v9.json stated points)",
  "fits": {
   "Sudan/deaths": {
    "terms": 3,
    "bounds": "Lower(0)",
    "coefficients": [
-    11.16549889008478,
-    0.29718077266779064,
-    -0.44534497760841707
+    11.175365704640294,
+    0.3892773091418717,
+    -0.648969727567874
    ],
-   "was_already_monotone": true,
-   "min_scaled_deriv_constrained": 0.030045345728285378
+   "was_already_monotone": false,
+   "min_scaled_deriv_constrained": -2.486194125572716e-07
   },
   "Sudan/need": {
    "terms": 3,
    "bounds": "Lower(0)",
    "coefficients": [
-    3.5062497793149405,
-    0.02817217056051272,
-    -0.046966225424119025
+    3.5075307981930703,
+    0.02496369829029992,
+    -0.04161733576060611
    ],
    "was_already_monotone": false,
-   "min_scaled_deriv_constrained": -1.7992696541013764e-08
+   "min_scaled_deriv_constrained": -1.5943544245250463e-08
   },
   "Yemen/deaths": {
    "terms": 3,
@@ -39,66 +39,89 @@
    "terms": 3,
    "bounds": "Lower(0)",
    "coefficients": [
-    3.1188771674071694,
-    0.052485550189433156,
-    -0.08749940571355705
+    3.13642378850824,
+    0.008537839347810182,
+    -0.014233553164916962
    ],
    "was_already_monotone": false,
-   "min_scaled_deriv_constrained": -3.352090230390736e-08
+   "min_scaled_deriv_constrained": -5.452854692084008e-09
   },
   "Afghanistan/deaths": {
-   "terms": 2,
+   "terms": 3,
    "bounds": "Lower(0)",
    "coefficients": [
-    5.8051349689164855,
-    2.8583194906498984e-16
+    5.805134968916486,
+    0.3585287496348011,
+    0.19978620319936585
    ],
    "was_already_monotone": true,
-   "min_scaled_deriv_constrained": 2.8583194906498984e-16
+   "min_scaled_deriv_constrained": 0.2386891300776395
+  },
+  "Afghanistan/need": {
+   "terms": 3,
+   "bounds": "Lower(0)",
+   "coefficients": [
+    3.1268185365035457,
+    0.010815908843895357,
+    -0.01803135515731688
+   ],
+   "was_already_monotone": false,
+   "min_scaled_deriv_constrained": -6.9077874254031e-09
   },
   "Syria/deaths": {
    "terms": 3,
    "bounds": "Lower(0)",
    "coefficients": [
-    8.145839612936841,
-    0.04050889959827962,
-    -0.005161014999097088
+    8.178150268137717,
+    0.20871462739824165,
+    0.3479511178821439
    ],
-   "was_already_monotone": true,
-   "min_scaled_deriv_constrained": 0.037413119889190265
+   "was_already_monotone": false,
+   "min_scaled_deriv_constrained": -1.332995959724137e-07
+  },
+  "Syria/need": {
+   "terms": 3,
+   "bounds": "Lower(0)",
+   "coefficients": [
+    2.7979356594577975,
+    0.013586894493944497,
+    -0.022650904666562728
+   ],
+   "was_already_monotone": false,
+   "min_scaled_deriv_constrained": -8.677530506651099e-09
   },
   "Myanmar/deaths": {
    "terms": 3,
    "bounds": "Lower(0)",
    "coefficients": [
-    7.757219090793468,
-    0.2840342336314919,
-    0.47351750253853214
+    7.916961135061012,
+    0.3802590921680691,
+    0.6339353300440673
    ],
    "was_already_monotone": false,
-   "min_scaled_deriv_constrained": -1.8140390584120425e-07
+   "min_scaled_deriv_constrained": -2.428597554726686e-07
   },
   "Myanmar/need": {
    "terms": 3,
    "bounds": "Lower(0)",
    "coefficients": [
-    2.7993801092734603,
-    0.0529589387778167,
-    0.08828859854864483
+    2.8141685891862376,
+    0.07302822835200637,
+    0.12174639606618756
    ],
    "was_already_monotone": false,
-   "min_scaled_deriv_constrained": -3.382324101353085e-08
+   "min_scaled_deriv_constrained": -4.664087732697553e-08
   },
   "DR Congo/deaths": {
    "terms": 3,
    "bounds": "Lower(0)",
    "coefficients": [
-    9.189367897183677,
-    0.2995956256218491,
-    0.4994601200078654
+    9.123910643977794,
+    0.3295734749151531,
+    0.5113989271038764
    ],
-   "was_already_monotone": false,
-   "min_scaled_deriv_constrained": -1.9134248691043965e-07
+   "was_already_monotone": true,
+   "min_scaled_deriv_constrained": 0.02281629206348118
   },
   "DR Congo/need": {
    "terms": 3,
@@ -115,23 +138,23 @@
    "terms": 3,
    "bounds": "Lower(0)",
    "coefficients": [
-    11.440167059922958,
-    0.10428390233044765,
-    0.11359545607371332
+    11.4258591249839,
+    0.11004891694320287,
+    0.11375673534637333
    ],
    "was_already_monotone": true,
-   "min_scaled_deriv_constrained": 0.03614488161082634
+   "min_scaled_deriv_constrained": 0.041813154574916536
   },
   "South Sudan/deaths": {
    "terms": 3,
    "bounds": "Lower(0)",
    "coefficients": [
-    6.493753839851687,
-    0.06463888746993016,
-    0.09057266506059707
+    6.4962572484047225,
+    0.09154546482179494,
+    0.15261674382316143
    ],
-   "was_already_monotone": true,
-   "min_scaled_deriv_constrained": 0.01030984197368627
+   "was_already_monotone": false,
+   "min_scaled_deriv_constrained": -5.846726522373835e-08
   },
   "South Sudan/need": {
    "terms": 3,
@@ -155,27 +178,49 @@
    "was_already_monotone": false,
    "min_scaled_deriv_constrained": -7.96088007598561e-08
   },
+  "Haiti/need": {
+   "terms": 3,
+   "bounds": "Lower(0)",
+   "coefficients": [
+    1.8500561142917649,
+    0.015633560628180148,
+    -0.026062930829827333
+   ],
+   "was_already_monotone": false,
+   "min_scaled_deriv_constrained": -9.984673057100713e-09
+  },
   "Gaza & OPT/deaths": {
    "terms": 3,
    "bounds": "Lower(0)",
    "coefficients": [
-    9.56628156100908,
-    0.055404218798240194,
-    0.09236515957959626
+    9.587189609074683,
+    0.06799874071848344,
+    0.11336166584256234
    ],
    "was_already_monotone": false,
-   "min_scaled_deriv_constrained": -3.538496592958573e-08
+   "min_scaled_deriv_constrained": -4.342869870666011e-08
+  },
+  "Gaza & OPT/need": {
+   "terms": 3,
+   "bounds": "Lower(0)",
+   "coefficients": [
+    1.2725184956428828,
+    0.021077297922727316,
+    -0.035138262543307236
+   ],
+   "was_already_monotone": false,
+   "min_scaled_deriv_constrained": -1.3461420186877682e-08
   },
   "Chad/deaths": {
    "terms": 3,
    "bounds": "Lower(0)",
    "coefficients": [
-    5.159055299214528,
-    0.05379258463211196,
-    -0.03439067676323005
+    5.159055299214529,
+    0.11349614592796399,
+    0.11486822647640102
    ],
    "was_already_monotone": true,
-   "min_scaled_deriv_constrained": 0.03316370459125092
+   "min_scaled_deriv_constrained": 0.04459366748003547
   },
   "Chad/need": {
    "terms": 3,
@@ -192,11 +237,22 @@
    "terms": 2,
    "bounds": "Lower(0)",
    "coefficients": [
-    0.693147180559945,
-    3.572899363312373e-17
+    3.0848053662457273,
+    1.088490548647186
    ],
    "was_already_monotone": true,
-   "min_scaled_deriv_constrained": 3.572899363312373e-17
+   "min_scaled_deriv_constrained": 1.088490548647186
+  },
+  "Venezuela/need": {
+   "terms": 3,
+   "bounds": "Lower(0)",
+   "coefficients": [
+    2.51769647261099,
+    0.18991204704744888,
+    -0.038178045361442176
+   ],
+   "was_already_monotone": true,
+   "min_scaled_deriv_constrained": 0.16701135441560747
   },
   "Colombia/deaths": {
    "terms": 3,

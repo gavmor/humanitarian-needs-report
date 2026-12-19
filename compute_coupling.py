@@ -1,10 +1,30 @@
 #!/usr/bin/env python3
-"""Compute the need-deaths coupling displays from the v2.2 SLURP trial arrays.
+"""Compute the need-deaths coupling displays from the v2.8 SLURP trial arrays.
 
 Everything here is computed from the coupled trial arrays in
-humanitarian-needs-v2.2.slurp.json — never from quantile summaries.
-Writes coupling-v3.json (the numbers the page displays) and prints a
+humanitarian-needs-v2.8.slurp.json — never from quantile summaries.
+Writes coupling-v9.json (the numbers the page displays) and prints a
 verification report.
+
+v9: Haiti, Gaza & OPT and Afghanistan need cross-vintage spreads
+(spec v9, SLURP v8; Syria's v12 spread unchanged) — Haiti (0.1, 6.0),
+(0.5, 6.4), (0.9, 6.4), Gaza & OPT (0.1, 3.3), (0.5, 3.6), (0.9, 3.6)
+(saturation caveat: the step is a West Bank reassessment, Gaza at its
+whole population in both vintages), Afghanistan (0.1, 21.9),
+(0.5, 22.9), (0.9, 22.9); deliberate relaxation of the same-vintage
+rule, labelled cross-vintage. Each gains a Spearman of its own, so the
+coupling goes from 10 coupled + 4 need-point to 13 coupled + 1
+need-point (Ukraine, deliberately not fitted — its -14.6% step is
+mostly redefinition). The ten previously coupled crises' Spearman must
+come out identical to coupling-v8.json: their trial arrays are
+bit-identical to SLURP v7.
+
+A deaths-point crisis has no Spearman (undefined, not zero) and no
+meaningful deaths quartiles: conditioning on a constant deaths figure
+conditions on nothing, so every deaths-quartile cell of the conditional
+table is the overall need distribution, and the quartile cut-offs are all
+the point itself. No crisis is deaths-point in v9; the branch is kept
+defensively.
 """
 import json
 from pathlib import Path
@@ -13,8 +33,8 @@ import numpy as np
 from scipy.stats import spearmanr
 
 HERE = Path(__file__).resolve().parent
-SLURP = HERE / "humanitarian-needs-v2.2.slurp.json"
-OUT = HERE / "coupling-v3.json"
+SLURP = HERE / "humanitarian-needs-v2.8.slurp.json"
+OUT = HERE / "coupling-v9.json"
 
 CRISES = ["Sudan", "Yemen", "Myanmar", "DR Congo", "South Sudan",
           "Chad", "Colombia", "Burkina Faso",
@@ -80,9 +100,7 @@ def main():
         elif nc:
             kinds[c] = "need-point"
         elif dc:
-            # Not present in this data: deaths a point, need a distribution.
-            # Fail loudly rather than ship a display shape nobody designed.
-            raise ValueError(f"{c}: deaths point-valued but need varies")
+            kinds[c] = "deaths-point"
         else:
             kinds[c] = "coupled"
         if kinds[c] != "coupled":
@@ -90,7 +108,9 @@ def main():
                 "kind": kinds[c],
                 "reason": ("need and deaths are both single published "
                            "figures (points)" if kinds[c] == "both-points" else
-                           "need is a single published figure (point)"),
+                           "need is a single published figure (point)"
+                           if kinds[c] == "need-point" else
+                           "deaths are a single published figure (point)"),
             }
     coupled = [c for c in CRISES if kinds[c] == "coupled"]
     print(f"coupled ({len(coupled)}): {', '.join(coupled)}")
@@ -118,11 +138,36 @@ def main():
     # Degenerate rows: no Spearman is computed for a constant (it is
     # undefined, not zero). need-point crises keep real deaths quartiles and a
     # flat conditional row; both-points crises are a single point in both
-    # dimensions, with quartiles and range set to that point.
+    # dimensions, with quartiles and range set to that point. A deaths-point
+    # crisis keeps a real need range and a vertical scatter, but its
+    # conditional row cannot be computed by ranking constant deaths: the
+    # quartile split would be an arbitrary slice of the trial order. Every
+    # quartile cell is the overall need distribution instead — conditioning
+    # on a constant is no conditioning at all.
     for c in CRISES:
         if kinds[c] == "coupled":
             continue
         deaths, need = d[f"{c}/deaths"], d[f"{c}/need"]
+        if kinds[c] == "deaths-point":
+            deaths_c = round(float(np.median(deaths)))
+            overall = {"p10": pct(need, 10), "p50": pct(need, 50),
+                       "p90": pct(need, 90), "deaths_p50": deaths_c}
+            row = {
+                "kind": kinds[c],
+                "spearman": None,
+                "deaths_constant": deaths_c,
+                "deaths_quartiles": {"q1": deaths_c, "q2": deaths_c,
+                                     "q3": deaths_c},
+                "deaths_range": [deaths_c, deaths_c],
+                "need_range": [float(need.min()), float(need.max())],
+                "need_given_deaths_quartile": {q: dict(overall) for q in
+                                               ("Q1", "Q2", "Q3", "Q4")},
+            }
+            rows[c] = row
+            print(f"{c:12s} {kinds[c]}: deaths = {deaths_c:,}; need "
+                  f"{overall['p10']:.2f}/{overall['p50']:.2f}/"
+                  f"{overall['p90']:.2f}M in every deaths quartile")
+            continue
         need_c = float(need[0])
         cond = cond_rows(deaths, need)
         row = {
@@ -153,9 +198,11 @@ def main():
     print("Gaussian-copula expectation at rho=0.5: 6/pi*asin(0.25) = "
           f"{6 / np.pi * np.arcsin(0.25):.4f}")
 
-    # Scatter subsample: every 20th trial -> 500 points per crisis, except the
-    # two both-points crises, whose 10,000 trials coincide at one point.
-    # Verify the subsample keeps the extremes of each crisis.
+    # Scatter subsample: every 20th trial -> 500 points per crisis. A
+    # deaths-point crisis would plot as a vertical line at its deaths
+    # point (none in v9); a both-points crisis, if one ever recurred,
+    # would collapse to its single point. Verify the subsample keeps the
+    # extremes of each crisis.
     stride = 20
     scatter = {}
     for c in CRISES:
@@ -177,16 +224,14 @@ def main():
               f"{sub_n.min():.2f}-{sub_n.max():.2f} (full "
               f"{need.min():.2f}-{need.max():.2f})")
 
-    out = {"source": "humanitarian-needs-v2.2.slurp.json (10,000 trials)",
+    out = {"source": "humanitarian-needs-v2.8.slurp.json (10,000 trials)",
            "coupled_crises": coupled,
            "degenerate": degenerate,
            "spearman_mean": float(np.mean(vals)),
            "gaussian_expectation_rho_0.5": float(6 / np.pi * np.arcsin(0.25)),
            "per_crisis": rows,
            "scatter_stride": stride,
-           "scatter_note": ("every 20th trial (500 points) except Afghanistan "
-                            "and Venezuela, whose 10,000 trials coincide at a "
-                            "single point (1 point stored)"),
+           "scatter_note": "every 20th trial (500 points per crisis)",
            "scatter": scatter}
     json.dump(out, open(OUT, "w"), indent=1)
     print(f"wrote {OUT}")

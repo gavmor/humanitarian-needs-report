@@ -36,11 +36,13 @@ stay points; cross-vintage fitting is not extended to them.
 - **SLURP `humanitarian-needs-v2.7.slurp.json`** (name
   `humanitarian-needs-v2`, version 7, 56 stored SIPs, 10,000 trials,
   one shared coherence id
-  `84cb2e486edf4f46521ac4fa43cb1f67dad6d0d6927ddf5ba82ec0f873cdee44`,
+  `da2181b890052d38605811aaa4bcd46fb03d5845ef4144af1307232476218517`,
   content hash
   `77975c1ebc451e64047b13ae50a1c7a845242f418c3c6c49848e87a2aae31546`,
-  printed by the builder from the committed file via sipkit's
-  `Slurp::content_hash`). Provenance carries the cross-vintage
+  printed by the builder via sipkit's `Slurp::content_hash`; the
+  coherence id is as persisted in the file — the builder's
+  `CoherenceId::to_hex()` print hashes the digest again and does not
+  match the persisted form). Provenance carries the cross-vintage
   labelling above. Built with `rerun-slurp-v7` (same sampling path as
   v6 — same HDR seeds, copula, counter scheme).
 

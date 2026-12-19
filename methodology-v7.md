@@ -127,6 +127,20 @@ against OCHA's own current 2026 figure (`need-sources-dig.md`, § Syria).
 Syria's weighted area moves 17.23M → 16.29M at the median (sampled
 16.23/16.29/16.35M); its deaths distribution is unchanged.
 
+**Correction (2026-12-18):** "pre-revision GHO 2026 figure" above is
+wrong. The GHO 2026 Syria triple (PiN 16.5M, targeted 10.3M, $3.2B) is
+the 2025 planning figure carried forward as a placeholder while HNRP
+2026 was unfinished — OCHA's Syria page said it was "currently using
+2025 planning figures", and UNICEF's 2026 HAC appeal, headlining the
+same 16.5M, states "The figures are sourced from HNRP 2025"
+(https://www.unicef.org/media/177106/file/2026-HAC-Syrian-Arab-Republic.pdf).
+The April 2026 HNRP 15.6M is the first actual 2026-vintage estimate, not
+a revision of a prior 2026 estimate. So the 16.5/15.6 pair is
+cross-vintage and cannot be fitted as a within-vintage revision spread
+under the same-vintage rule; Syria stays a need-point at 15.6M. (Checked
+2026-12-18 when Gavin approved fitting that pair as a pilot; the
+provenance check stopped it.)
+
 ## What moved (v6 → v7)
 
 Only Venezuela, Syria, and the totals they feed. Everything else is

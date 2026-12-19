@@ -3,25 +3,27 @@
 
 Single entry point for the humanitarian-needs-report build:
 
-    SLURP v6 (input, NOT regenerated)
-      ├─ compute_weighted_v7.py  ──▶ weighted-v7.json
-      ├─ compute_coupling_v7.py  ──▶ coupling-v7.json
-      ├─ make_ipc_gap_v7.py      ──▶ ipc-gap-v7.json   (recomputed from the
-      │                                                 SLURP v6 trials;
+    SLURP v7 (input, NOT regenerated)
+      ├─ compute_weighted_v8.py  ──▶ weighted-v8.json
+      ├─ compute_coupling_v8.py  ──▶ coupling-v8.json
+      ├─ make_ipc_gap_v8.py      ──▶ ipc-gap-v8.json   (recomputed from the
+      │                                                 SLURP v7 trials;
       │                                                 ipc-gap-source.json
       │                                                 is a cross-check only;
-      │                                                 numbers identical to
-      │                                                 ipc-gap-v6.json —
-      │                                                 need trials bit-identical)
-      ├─ compute_one_picture_v9.py ──▶ one-picture-v9.json
-      │                              (reads ipc-gap-v7.json + weighted-v7.json)
-      └─ build_treemap_v11.py    ──▶ index.html
+      │                                                 per-crisis numbers
+      │                                                 identical to
+      │                                                 ipc-gap-v8.json — Syria
+      │                                                 is not in the IPC set)
+      ├─ compute_one_picture_v10.py ──▶ one-picture-v10.json
+      │                              (reads ipc-gap-v8.json + weighted-v8.json)
+      └─ build_treemap_v12.py    ──▶ index.html
                          (reads acled-deaths-source.json for the ACLED
                           comparison material; the deaths dimension is the
-                          combined UCDP + ACLED distribution, SLURP v6 /
-                          spec v7 — see methodology-v10.md; the v11
-                          changes are prose + section order only, per
-                          methodology-v11.md)
+                          combined UCDP + ACLED distribution, SLURP v7 /
+                          spec v8 — see methodology-v10.md for the deaths
+                          span and methodology-v12.md for Syria's
+                          cross-vintage need spread; v11's prose +
+                          section order kept)
 
 Run:  python3 rebuild_all.py [--skip-page] [--report-only]
   --skip-page    regenerate the three JSON data files but not index.html
@@ -35,14 +37,14 @@ script on unchanged inputs reproduces all four outputs byte-for-byte.
 The SLURP itself is an INPUT, not regenerated: its coherence id is freshly
 random on every run by design (CoherenceId::fresh_stored() in rerun-slurp-v4),
 so regenerating it would change the file without changing any trial. See
-build-audit.md §5. To regenerate the SLURP from the spec, use rerun-slurp-v6
+build-audit.md §5. To regenerate the SLURP from the spec, use rerun-slurp-v7
 in the working directory (needs the sipkit checkout); that path is NOT part
 of this build.
 
 Known-stale inputs are surfaced in the build report only — no data value is
-changed here (none are known at v11: mc-spec-v7.json's
-fits.coefficients_file points at constrained-coeffs-v7.json, the file SLURP
-v6 was built from; see verify_page.py WARN/VINTAGE).
+changed here (none are known at v12: mc-spec-v8.json's
+fits.coefficients_file points at constrained-coeffs-v8.json, the file SLURP
+v7 was built from; see verify_page.py WARN/VINTAGE).
 """
 import hashlib
 import json
@@ -52,8 +54,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 
-SLURP = HERE / "humanitarian-needs-v2.6.slurp.json"
-SPEC = HERE / "mc-spec-v7.json"
+SLURP = HERE / "humanitarian-needs-v2.7.slurp.json"
+SPEC = HERE / "mc-spec-v8.json"
 DATA_CSV = HERE / "data-v5.csv"
 IPC_SOURCE = HERE / "ipc-gap-source.json"
 ACLED_SOURCE = HERE / "acled-deaths-source.json"
@@ -74,16 +76,16 @@ ACLED_SOURCE_SHA256 = (
     "47fbf240669019c9bee7331b3c627ae8ab8a01a26e2cbd496402f122c1ec7d14")
 
 GENERATORS = [
-    ("weighted", ["python3", "compute_weighted_v7.py",
-                  "humanitarian-needs-v2.6.slurp.json", "weighted-v7.json"]),
-    ("coupling", ["python3", "compute_coupling_v7.py"]),
-    ("ipc-gap", ["python3", "make_ipc_gap_v7.py"]),
-    ("one-picture", ["python3", "compute_one_picture_v9.py"]),
-    ("page", ["python3", "build_treemap_v11.py"]),
+    ("weighted", ["python3", "compute_weighted_v8.py",
+                  "humanitarian-needs-v2.7.slurp.json", "weighted-v8.json"]),
+    ("coupling", ["python3", "compute_coupling_v8.py"]),
+    ("ipc-gap", ["python3", "make_ipc_gap_v8.py"]),
+    ("one-picture", ["python3", "compute_one_picture_v10.py"]),
+    ("page", ["python3", "build_treemap_v12.py"]),
 ]
 
-OUTPUTS = ["weighted-v7.json", "coupling-v7.json", "ipc-gap-v7.json",
-           "one-picture-v9.json", "index.html"]
+OUTPUTS = ["weighted-v8.json", "coupling-v8.json", "ipc-gap-v8.json",
+           "one-picture-v10.json", "index.html"]
 
 
 def sha256(path):
@@ -149,17 +151,17 @@ def build_report(slurp, spec):
     print()
     print("KNOWN-STALE INPUTS (surfaced, not changed — see verify_page.py "
           "WARN/VINTAGE):")
-    print("  - None known at v11: mc-spec-v7.json's fits.coefficients_file "
-          "points at constrained-coeffs-v7.json, the file SLURP v6 was "
-          "built from (slurp-v6-build-note.md).")
+    print("  - None known at v12: mc-spec-v8.json's fits.coefficients_file "
+          "points at constrained-coeffs-v8.json, the file SLURP v7 was "
+          "built from (slurp-v7-build-note.md).")
     print("  - Footnote-11 funding: the page states the mixed vintages "
           "(four as of about 1 December 2026; Colombia August 2026, "
           "South Sudan 4 September 2026, Haiti 26 July 2026):")
     for crisis, value, asof in funding_vintages():
         print(f"      {crisis}: {value}% (as of {asof})")
-    print("  - The page links methodology-v11.md and methodology-v10.md "
-          "and methodology-v5.md; methodology-v9.md is cited for the "
-          "second count of deaths, "
+    print("  - The page links methodology-v12.md and methodology-v11.md "
+          "and methodology-v10.md and methodology-v5.md; "
+          "methodology-v9.md is cited for the second count of deaths, "
           "methodology-v8.md for the three corrected need fits, "
           "methodology-v7.md for the Venezuela/Syria change.")
     print("  - IPC points' provenance is vendored in ipc-provenance.md "
@@ -198,9 +200,9 @@ def main(argv):
     for path in (SLURP, SPEC, DATA_CSV, IPC_SOURCE, ACLED_SOURCE):
         if not path.exists():
             raise SystemExit(f"missing input: {path}")
-    for script in ("compute_weighted_v7.py", "compute_coupling_v7.py",
-                   "make_ipc_gap_v7.py", "compute_one_picture_v9.py",
-                   "build_treemap_v11.py"):
+    for script in ("compute_weighted_v8.py", "compute_coupling_v8.py",
+                   "make_ipc_gap_v8.py", "compute_one_picture_v10.py",
+                   "build_treemap_v12.py"):
         if not (HERE / script).exists():
             raise SystemExit(f"missing generator: {script}")
     if sha256(IPC_SOURCE) != IPC_SOURCE_SHA256:

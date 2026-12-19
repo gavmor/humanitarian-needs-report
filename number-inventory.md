@@ -1,18 +1,18 @@
-# Displayed-number inventory — humanitarian-needs-report v15 (page v15, verifier tally 1640)
+# Displayed-number inventory — humanitarian-needs-report v16 (page v16, verifier tally 1953)
 
 Spec for a whole-page verifier. Every number visible on the page, mapped to its
 source. Status: **V** = an existing verifier check directly establishes the displayed
 string; **P** = the value is established (JSON vs SLURP, or the same value in another
 rendering) but the exact displayed string is not checked; **U** = no existing verifier
-covers it. Verifiers in repo: `verify_page.py` (whole page, v15 — every section), plus the
+covers it. Verifiers in repo: `verify_page.py` (whole page, v16 — every section), plus the
 older `verify_coupling_v4.py` (coupling) and `verify_ipc_v5.py` (IPC) —
 both deleted in the 2026-12-19 declutter and recoverable from git history
 (tag `pre-declutter-2026-12-19`), as are all other superseded vN filenames
 cited below; current files carry unversioned names (`weighted.json`,
 `mc-spec.json`, `data.csv`, …).
 
-Counts (see §10 for the tally): **1,639 displayed numbers** in total.
-The verifier checks 1,640: the 1-number difference is the known overweight in its
+Counts (see §10 for the tally): **1,952 displayed numbers** in total.
+The verifier checks 1,953: the 1-number difference is the known overweight in its
 DRC "Only 32 trials" check (n=4 for a 3-number string, +1), left open — see §11 items 6
 and 15. The Venezuela net overweight from item 9 is gone (see item 11).
 Geometry-encoded values (tile areas, quartile-marker coordinates, gap bars, one-picture
@@ -1257,12 +1257,13 @@ markers are non-numeric and excluded.
 | Comparison (§6, "Two counts of deaths") | 282 | 282 |
 | IPC gap (§5) | 182 | 183 |
 | One picture (§7 opening figure) | 125 | 125 |
-| Limits (§9, 9 items) | 58 | 58 |
+| Attribution (mechanism bars, top mechanism/party) | 312 | 312 |
+| Limits (§10, 9 items) | 59 | 59 |
 | Sources paragraph | 39 | 39 |
-| **Total** | **1,639** | **1,640** |
+| **Total** | **1,952** | **1,953** |
 
-Arithmetic: 13+80+381+479+282+182+125+58+39 = 1,639 displayed; the verifier weighs
-1,640. The 1-number difference is the verifier's DRC "Only 32 trials" overweight
+Arithmetic: 13+80+381+479+282+182+125+312+59+39 = 1,952 displayed; the verifier weighs
+1,953. The 1-number difference is the verifier's DRC "Only 32 trials" overweight
 (n=4 for a 3-number string, +1) in the IPC block, left open; see §11 items 6 and 15.
 Counting rule: every displayed occurrence counts separately (a value in both tile text
 and the section-4 table counts twice; a geometry encoding counts alongside its text
@@ -1271,8 +1272,8 @@ P10/P50/P90/P05/P95, version tokens, filenames) and the fixed terms "one-picture
 "one-sided" do not (§11 item 10). The 7,000 scatter dots and the one-picture's 7,000
 cloud dots are classes, not rows, and are excluded — their coordinates are checked
 against `coupling.json` / `one-picture.json`. Data-layer checks (JSON vs SLURP
-and vendored sources, not displayed numbers): 815 (809 through v14, +6 rho-sweep
-checks at v15). Unanchored:
+and vendored sources, not displayed numbers): 912 (815 through v15, +97
+attribution checks at v16). Unanchored:
 34 numbers in 40 entries (the 14 extra entries are the zero-number section-4 driver
 rows); judgements: 1 (sampling noise ±0.01).
 
@@ -1652,3 +1653,21 @@ described the v11 page and are superseded by §11 items 12–15):
     (item 6); no `n=` weight was adjusted to hit a total. Unanchored and
     judgements unchanged (34 numbers / 40 entries; 1). Builder literals now
     read from `build_treemap.py`.
+
+17. **v16 reconciliation (2026-12-19):** inventory 1,639 → 1,952 (+313),
+    verifier 1,640 → 1,953 (+313). New attribution section ("Who
+    publications point at, and how", after the coupling section; methods
+    sections renumber in reading order only — headings are unnumbered):
+    estimand totals (2025, 1,043 claims, 425 publications), per-crisis
+    publication/claim counts, per-condition claim counts (n=), bar segment
+    percentages ≥9%, and each crisis's largest-mechanism and
+    most-pointed-at-party shares with 95% bootstrap intervals — all read
+    from `attribution-summary.json`, recomputed from
+    `attribution-corpus.csv` in the DATA layer. Limit 8 rewritten
+    (attribution shares are not blame; +1 for 2025). Sources paragraph
+    names the two attribution files (filenames not counted); built/
+    supersedes roll to 19 December v15 at the same count. DATA layer
+    815 → 912: corpus/summary sha256 pins, granularity-rule uniqueness,
+    per-crisis n and mechanism shares recomputed from the CSV. The
+    verifier–inventory difference stays the DRC +1 only. No model number
+    changes value.

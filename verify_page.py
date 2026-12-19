@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Whole-page verifier for the humanitarian-needs-report (page v15).
+"""Whole-page verifier for the humanitarian-needs-report (page v16).
 
 Recomputes every displayed number from the inputs and fails (non-zero exit,
 listing each mismatch) on any page-vs-data disagreement.
@@ -89,6 +89,10 @@ method note +1, one-picture note −2, F16 −1, coupling end paragraph
 −1) and dynamic table-row counts (South Sudan's comparison row and
 legend row now carry its multiplier and ACLED-weighted median). The
 inventory reconciliation is in number-inventory.md §11 item 11.
+v16 adds +313 over v15: 1640 -> 1953 here (attribution section bars,
+top-mechanism/party intervals, estimand totals, L8 rewrite, sources
+filenames; DATA layer 815 -> 912: corpus/summary sha pins, granularity
+rule, per-crisis n and mechanism shares recomputed from the CSV).
 v15 adds +8 over v14: 1632 → 1640 here. The section-8 rho paragraph
 gains the sensitivity-sweep sentence (methodology.md): 2, 3, 0,
 0.9 and the four sweep totals 237.4/239.3/254.2/258.0, read from
@@ -215,7 +219,7 @@ FAILS = []
 WARNS = []
 UNANCHORED = []
 JUDGEMENTS = []
-NUMBERS = 0        # displayed numbers checked (verifier tally 1640 at v15; see docstring note)
+NUMBERS = 0        # displayed numbers checked (verifier tally 1953 at v16; see docstring note)
 UNANCH_NUM = 0     # of NUMBERS, unanchored
 JUDGE_NUM = 0      # of NUMBERS, judgements
 DATA_CHECKS = 0    # JSON-vs-SLURP checks (not displayed numbers)
@@ -471,7 +475,10 @@ comp_start = html.index('<section class="coupling acled-comp">')
 comp_sec = html[comp_start:html.index("</section>", comp_start) + 10]
 compf = re.sub(r"\s+", " ", comp_sec)
 cpl_start, cpl = _section_slice(
-    "How need and deaths move together", "How this was built")
+    "How need and deaths move together", "Who publications point at, and how")
+attr_start, attr_sec = _section_slice(
+    "Who publications point at, and how", "How this was built")
+attrf = re.sub(r"\s+", " ", attr_sec)
 cplf = re.sub(r"\s+", " ", cpl)
 # The one-picture block inside section 7: from its H3 to the scatter
 # panels' H3. op_sec includes the intro prose and div.one-picture.
@@ -2786,8 +2793,9 @@ check("one-picture note: DR Congo runs up, 26.5M vs about 15M, 99.68%",
 check("one-picture note: factions/causes not drawn (see Limits); the "
       "seven without an IPC figure have no segment; marker size is "
       "median weighted need, display choice only",
-      "Factions and causes are not drawn: they are unmeasured claims, "
-      "not counts (see &ldquo;Limits&rdquo;)" in opf
+      "Factions and causes are not drawn here: they are claims, not "
+      "counts, and get their own section below (&ldquo;Who publications "
+      "point at, and how&rdquo;)" in opf
       and "The seven crises without an IPC figure have no segment" in opf
       and len(op_order) - len(ipc_crises) == 7
       and "Marker size is median weighted need; it is a display "
@@ -2995,11 +3003,13 @@ check("L7 ACLED figures do not share one window, scope, or vintage "
       "and there is no ACLED total across crises on this page" in ff7,
       n=4)  # one, three, Two, one
 # --- limit 8: factions and causes (new in v14) ---
-check("L8 factions and causes are not drawn (unmeasured claims, "
-      "nothing to couple them to yet)",
-      "<b>Factions and causes are not drawn.</b> They are unmeasured "
-      "claims, not counts, and there is nothing here to couple them "
-      "to yet" in ff8, n=0)
+check("L8 attribution shares are not blame (defined 2025 corpus, "
+      "not coupled to simulation)",
+      "<b>Attribution shares are not blame.</b> The attribution section "
+      "counts who publications point at, in a defined 2025 corpus; it does "
+      "not measure causation, responsibility, or how much suffering any "
+      "party or mechanism produced, and it is not coupled to the simulation."
+      in ff8, n=1)
 # --- limit 9: 'deaths' means the combined distribution (was F15) ---
 check("L9 'deaths' means the combined distribution; Colombia/Haiti "
       "UCDP-only; Ukraine P05 78,350 ACLED; Myanmar P95 16,927 IISS",
@@ -3060,13 +3070,14 @@ check("sources Built 19 December 2026 (builder literal)",
       f"Built {BUILT_DATE}." in sources_f and BUILT_DATE == "19 December 2026",
       "build date is a hand-carried literal in build_treemap.py",
       n=2, unanchored=2)
-check("sources supersedes the 18 December v14 chart (builder literal)",
-      "Supersedes the 18 December v14 chart" in sources_f
-      and "Supersedes the 18 December v14 chart" in _b11_src,
+check("sources supersedes the 19 December v15 chart (builder literal)",
+      "Supersedes the 19 December v15 chart" in sources_f
+      and "Supersedes the 19 December v15 chart" in _b11_src,
       "hand-carried literal in build_treemap.py", n=1, unanchored=1)
 for fname in ("data.csv", "mc-spec.json", "weighted.json",
               "rho-sweep.json", "ipc-gap.json", "ipc-provenance.md",
-              "acled-deaths-source.json"):
+              "acled-deaths-source.json", "attribution-corpus.csv",
+              "attribution-summary.json"):
     check(f"sources names {fname}", f"<i>{fname}</i>" in sources_f)
 check("sources four cross-vintage spreads + Ukraine single figure + "
       "methodology.md",
@@ -3089,13 +3100,86 @@ check("PNG-export duplicate carries the same citation",
       "ipc-gap.json" in script
       and "verified against ipc-provenance.md" in script
       and "Built" in script
-      and "19 December 2026. Supersedes the 18 December v14 chart."
+      and "19 December 2026. Supersedes the 19 December v15 chart."
       in script
       and "rho-sweep.json" in script
       and "Four need spreads are cross-vintage, fitted deliberately"
       in script
       and "weighted.json" in script
       and "acled-deaths-source.json" in script)
+
+
+section("PAGE attribution (v16 mechanism bars)")
+import hashlib as _hl
+_attr_csv = list(csv.DictReader(open(HERE / "attribution-corpus.csv")))
+_attr = load_json("attribution-summary.json")
+data_check("attribution corpus sha256 pinned",
+           _hl.sha256((HERE / "attribution-corpus.csv").read_bytes()).hexdigest()
+           == "14344fdeefe2fbc2c379e2cb1dfac2387e0de58182f1c91695325964d041d2fa")
+data_check("attribution summary sha256 pinned",
+           _hl.sha256((HERE / "attribution-summary.json").read_bytes()).hexdigest()
+           == "6943be60d180b80eecde398a8ed3e235aeaf7dbf22c15d641724e82ecd5e8cfa")
+# granularity rule holds in vendored corpus: <=1 claim per pub x condition x party, no mentioned
+_keys = [(r["crisis"], r["pub_id"], r["condition"], r["party_attributed"]) for r in _attr_csv]
+data_check("attribution granularity: unique pub x condition x party, no passing mentions",
+           len(_keys) == len(set(_keys))
+           and all(r["stance_strength"] != "mentioned" for r in _attr_csv))
+for _cname, _e in _attr["crises"].items():
+    _sub = [r for r in _attr_csv if r["crisis"] == _cname]
+    data_check(f"attribution {_cname} n pubs/claims recomputed from CSV",
+               _e["n_claims"] == len(_sub)
+               and _e["n_publications"] == len(set(r["pub_id"] for r in _sub)))
+    for _mech, _d in _e["mechanism_shares"].items():
+        _k = sum(1 for r in _sub if r["mechanism"] == _mech)
+        data_check(f"attribution {_cname} mechanism {_mech} share recomputed",
+                   _d["claims"] == _k and abs(_d["share"] - _k / len(_sub)) < 0.0001)
+_MECH_LABEL = {"direct-violence": "direct violence", "siege-blockade": "siege/blockade",
+               "aid-obstruction": "aid obstruction", "economic-policy": "economic policy",
+               "governance-failure": "governance failure", "climate": "climate",
+               "other": "other"}
+_tot_pubs = sum(e["n_publications"] for e in _attr["crises"].values())
+_tot_claims = sum(e["n_claims"] for e in _attr["crises"].values())
+check("attribution estimand sentence + totals on figure",
+      "<b>These bars are shares of attribution claims in a defined 2025 "
+      "corpus &mdash; who publications point at, not blame or causation.</b>"
+      in attrf
+      and f"We coded {_tot_claims:,} claims from {_tot_pubs} publications"
+      in attrf, n=_n_text(f"2025 {_tot_claims:,} {_tot_pubs}"))
+_attr_n = 0
+for _cname in CRISES_DISPLAY:
+    _e = _attr["crises"][_cname]
+    _frag = (f'{_cname.replace("&", "&amp;")}'
+             + (' <span class="attr-frame">English-language frame</span>'
+                if _cname in ("Syria", "Afghanistan") else "")
+             + f' <span class="attr-npub">{_e["n_publications"]} publications, '
+               f'{_e["n_claims"]} claims</span>')
+    _ok = _frag in attrf
+    _attr_n += 2
+    for _cond in ("need", "hunger", "deaths", "displacement"):
+        _bc = _e["mechanism_by_condition"][_cond]
+        _ok = _ok and f'<span class="attr-n">n={_bc["n_claims"]}</span>' in attrf
+        _attr_n += 1
+        for _mech, _d in _bc["mechanisms"].items():
+            if _d["claims"] and 100 * _d["share"] >= 9:
+                _ok = _ok and (f'title="{_MECH_LABEL[_mech]} '
+                               f'{100*_d["share"]:.0f}%">{100*_d["share"]:.0f}%<'
+                               in attrf)
+                _attr_n += 1
+    _tm, _td = max(_e["mechanism_shares"].items(), key=lambda kv: kv[1]["share"])
+    _tp, _pd = max(_e["overall"].items(), key=lambda kv: kv[1]["share"])
+    _top = (f'Largest mechanism: {_MECH_LABEL[_tm]} {100*_td["share"]:.0f}% '
+            f'(95% interval {100*_td["ci95"][0]:.0f}&ndash;{100*_td["ci95"][1]:.0f}%). '
+            f'Most-pointed-at party: {_tp.replace("&", "&amp;")} '
+            f'{100*_pd["share"]:.0f}% ({100*_pd["ci95"][0]:.0f}'
+            f'&ndash;{100*_pd["ci95"][1]:.0f}%).')
+    _ok = _ok and _top in attrf
+    _attr_n += 7  # 95, share, lo, hi, share, lo, hi
+    check(f"attribution {_cname} bars + top mechanism/party", _ok, n=0)
+NUMBERS += _attr_n
+check("attribution method note: corpus/summary named, not wired into simulation",
+      "<i>attribution-corpus.csv</i>" in attrf
+      and "<i>attribution-summary.json</i>" in attrf
+      and "Nothing here is wired into the" in attrf, n=0)
 
 section("DOC-LEVEL warnings (never fail the build)")
 if "build_treemap.py" not in _readme:
@@ -3115,7 +3199,7 @@ if "methodology.md" not in html:
 # ipc-provenance.md and checked exactly against ipc-gap.json above.
 print("\n== summary ==")
 print(f"displayed numbers checked: {NUMBERS} "
-      f"(inventory lists 1639; the 1-number difference is the DRC "
+      f"(inventory lists 1952; the 1-number difference is the DRC "
       f"overweight, left open — see docstring note; "
       f"unanchored {UNANCH_NUM} numbers ({len(UNANCHORED)} entries; "
       f"the 14 extra entries are the zero-number section-4 driver rows), "

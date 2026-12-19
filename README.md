@@ -43,7 +43,7 @@ errors — and averaging them would hide that. Myanmar's 2025 deaths run 2,317
 (Metalogs), sampled 10,000 times, and the chart shows the medians with P10–P90
 frames.
 
-The current model (page v15, 19 December 2026): deaths are one combined
+The current model (page v16, 19 December 2026): deaths are one combined
 distribution spanning UCDP organised-violence and ACLED political-violence
 counts — a span across two definitions, labelled that way throughout, not
 an estimate of one quantity. Four need spreads are cross-vintage (Syria,
@@ -51,7 +51,11 @@ Haiti, Gaza & OPT, Afghanistan), each labelled wherever it appears; Ukraine's
 need stays a single published figure. Need and deaths are coupled at
 rho = 0.5, a judgement call the page labels with its sensitivity sweep
 (rho 0 → 0.9 moves the weighted median 237.4M → 239.3M; no finding changes).
-See `methodology.md` for the current method notes and provenance anchors.
+Page v16 adds a mechanism attribution section ("Who publications point
+at, and how"): shares of attribution claims in a defined 2025 corpus
+(1,043 claims, 425 publications) — who publications point at, not blame
+or causation; not coupled to the simulation. See `methodology.md` for
+the current method notes and provenance anchors.
 
 ## History
 
@@ -67,7 +71,7 @@ Retrieve any superseded file with:
     git show pre-declutter-2026-12-19:methodology-v13.md
     git log --oneline --all -- methodology-v13.md   # its own history
 
-Page versions v2–v15 (2–19 December 2026) are summarised in the page's
+Page versions v2–v16 (2–19 December 2026) are summarised in the page's
 own version note (§8, "How this was built") and in the commit history.
 
 ## Files
@@ -88,6 +92,9 @@ own version note (§8, "How this was built") and in the commit history.
   (quantile points, rho, seed) and the constrained Metalog fit
   coefficients the SLURP was built from.
 - `data.csv` — every figure with its source and what it actually counts.
+- `attribution-corpus.csv`, `attribution-summary.json` — the coded
+  attribution claims (URL per row) and generated shares/intervals behind
+  the mechanism bars; vendored, sha256-pinned.
 - `acled-deaths-source.json` / `acled-provenance.md` — the vendored ACLED
   political-violence deaths figures and their sources.
 - `ipc-gap-source.json` / `ipc-provenance.md` — the vendored IPC-gap
